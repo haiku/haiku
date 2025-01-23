@@ -17,21 +17,6 @@
 	\brief BTranslator class definition.
 */
 
-/*!
-	\file TranslationDefs.h
-	\ingroup translation
-	\ingroup libtranslation
-	\brief Defines structures and preprocessor macros that are used by the
-		translation kit.
-*/
-
-/*!
-	\file TranslatorFormats.h
-	\ingroup translation
-	\ingroup libtranslation
-	\brief Defines identifiers and structures for data formats and configuration
-		messages.
-*/
 
 /*!
 	\class BTranslator
@@ -144,7 +129,7 @@
 	\brief Pure virtual. Returns the version of the translator.
 
 	The correct way to format the version is using the
-	\c B_TRANSLATION_MAKE_VERSION macro from TranslationDefs.h.
+	\c ::B_TRANSLATION_MAKE_VERSION macro from TranslationDefs.h.
 
 	\returns The version of the translator.
 
@@ -310,3 +295,22 @@
 */
 
 //! @}
+
+
+/*!
+	\fn extern "C" BTranslator* make_nth_translator(int32 n, image_id you,
+		uint32 flags, ...)
+	\brief Prototype of the C function to instantiate a translator to be used
+		by BTranslatorRoster.
+
+	You can implement this function in your translator add-on.
+
+	\param[in] n The translator to return.
+	\param[in] you The identifier of the add-on's image that contains the code.
+		 (Currently unused).
+	\param[in] flags Configuration flags. (Currently unused).
+
+	\return A pointer to the BTranslator subclass, or \c NULL if you cannot make
+		another kind of translator.
+	\since BeOS R5
+*/

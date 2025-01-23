@@ -1,0 +1,219 @@
+/*
+ * Copyright 2026 Haiku, Inc. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ *
+ * Authors:
+ *		cafeina
+ *
+ * Corresponds:
+ *		headers/os/translation/TranslationDefs.h   hrev60006
+ */
+
+
+/*!
+	\file TranslationDefs.h
+	\ingroup translation
+	\ingroup libtranslation
+	\brief Defines structures and preprocessor macros that are used by the
+		Translation Kit.
+*/
+
+
+/*!
+	\name Translation API version
+*/
+
+//! @{
+
+/*!
+	\def B_TRANSLATION_CURRENT_VERSION
+	\brief The current version of the Translation API.
+	\since BeOS R3
+*/
+
+
+/*!
+	\def B_TRANSLATION_MIN_VERSION
+	\brief The minimum supported version of the Translation API.
+	\since BeOS R3
+*/
+
+//! @}
+
+
+/*!
+	\name Translators' version macros
+*/
+
+//! @{
+
+/*!
+	\def B_TRANSLATION_MAKE_VERSION
+	\brief Macro to build a version number for translators.
+
+	A version number of <tt>major.minor.revision</tt> is converted into a single
+	int32 number. The resulting value then can be used by BTranslator derived
+	classes and queried using the overloaded versions of
+	BTranslator::TranslatorVersion().
+
+	\since Haiku R1
+*/
+
+
+/*!
+	\def B_TRANSLATION_MAJOR_VERSION
+	\brief Macro to decode the version major number from a translator version number.
+	\since Haiku R1
+*/
+
+
+/*!
+	\def B_TRANSLATION_MINOR_VERSION
+	\brief Macro to decode the version minor number from a translator version number.
+	\since Haiku R1
+*/
+
+
+/*!
+	\def B_TRANSLATION_REVISION_VERSION
+	\brief Macro to decode the version revision number from a translator version number.
+	\since Haiku R1
+*/
+
+//! @}
+
+
+/*!
+	\var extern const char* B_TRANSLATOR_MIME_TYPE
+	\brief Undocumented.
+	\since BeOS R3
+*/
+
+
+/*!
+	\typedef unsigned long translator_id
+	\brief Defines a type to identify translators.
+	\since BeOS R3
+*/
+
+/*!
+	\struct translation_format
+	\ingroup translation
+	\ingroup libtranslation
+	\brief Represents an input or output media format supported by a translator.
+	\since BeOS R3
+
+	\var uint32 translation_format::type
+	\brief A unique constant to identify the specific data format.
+	\since BeOS R3
+
+	\var uint32 translation_format::group
+	\brief The category or general media type of the format.
+
+	For example, a bitmap image, a sound, or text. See the TranslatorGroups
+	enumeration for all the defined groups.
+
+	\since BeOS R3
+
+	\var float translation_format::quality
+	\brief The ability of the format to encode all the information
+		expected from its media group.
+
+	The value spans from 0.0 (lowest) to 1.0 (maximum) ability to represent
+	the information of the media group.
+
+	\since BeOS R3
+
+	\var float translation_format::capability
+	\brief The ability of the translator to decode the informations of the format.
+
+	The value spans from 0.0 (lowest) to 1.0 (maximum) ability to extract the
+	information and features of the format.
+
+	\since BeOS R3
+
+	\var char translation_format::MIME
+	\brief The MIME type string of the format.
+
+	This may be a better way to identify the format instead of the \a type field.
+
+	For example: \c "image/x-be-bitmap".
+
+	\since BeOS R3
+
+	\var char translation_format::name
+	\brief A descriptive name for the format.
+
+	This can include information about the translator.
+
+	For example: \c "Be Bitmap Format (BMPTranslator)".
+
+	\since BeOS R3
+*/
+
+
+/*!
+	\struct translator_info
+	\ingroup translation
+	\ingroup libtranslation
+	\brief Represents the information of the most suitable format of a translator
+		to handle a data translation operation.
+
+	This structure shares most of the fields of translation_format, but includes
+	an additional translator_id member that uniquely identifies the translator
+	intended to make the data translation of the format.
+
+	\since BeOS R3
+
+	\var uint32 translator_info::type
+	\brief A unique constant to identify the specific data format.
+	\since BeOS R3
+
+	\var translator_id translator_info::translator
+	\brief The identifier of the translator the information of this structure
+		is about.
+	\since BeOS R3
+
+	\var uint32 translator_info::group
+	\brief The category or general media type of the format.
+
+	For example, a bitmap image, a sound, or text. See the TranslatorGroups
+	enumeration for all the defined groups.
+
+	\since BeOS R3
+
+	\var float translator_info::quality
+	\brief The ability of the format to encode all the information
+		expected from its media group.
+
+	The value spans from 0.0 (lowest) to 1.0 (maximum) ability to represent
+	the information of the media group.
+
+	\since BeOS R3
+
+	\var float translator_info::capability
+	\brief The ability of the translator to decode the informations of the format.
+
+	The value spans from 0.0 (lowest) to 1.0 (maximum) ability to extract the
+	information and features of the format.
+
+	\since BeOS R3
+
+	\var char translator_info::MIME
+	\brief The MIME type string of the format.
+
+	This may be a better way to identify the format instead of the \a type field.
+
+	For example: \c "image/x-be-bitmap".
+
+	\since BeOS R3
+
+	\var char translator_info::name
+	\brief A descriptive name for the format.
+
+	This can include information about the translator.
+
+	For example: \c "Be Bitmap Format (BMPTranslator)".
+
+	\since BeOS R3
+*/
