@@ -640,6 +640,8 @@ void ieee80211_clean_nodes(struct ieee80211com *, int);
 void ieee80211_setup_htcaps(struct ieee80211_node *, const uint8_t *,
     uint8_t);
 void ieee80211_clear_htcaps(struct ieee80211_node *);
+uint8_t ieee80211_node_ht_secondary_channel_offset(struct ieee80211_node *);
+uint8_t ieee80211_node_vht_channel_width(struct ieee80211_node *);
 int ieee80211_setup_htop(struct ieee80211_node *, const uint8_t *,
     uint8_t, int);
 void ieee80211_setup_vhtcaps(struct ieee80211_node *, const uint8_t *,
