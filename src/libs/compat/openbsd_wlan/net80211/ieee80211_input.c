@@ -1,4 +1,4 @@
-/*	$OpenBSD: ieee80211_input.c,v 1.258 2026/01/30 04:25:52 gnezdo Exp $	*/
+/*	$OpenBSD: ieee80211_input.c,v 1.266 2026/12/10 18:09:15 armani Exp $	*/
 /*	$NetBSD: ieee80211_input.c,v 1.24 2004/05/31 11:12:24 dyoung Exp $	*/
 
 /*-
@@ -87,6 +87,7 @@ int	ieee80211_parse_edca_params_body(struct ieee80211com *,
 	    const u_int8_t *);
 int	ieee80211_parse_edca_params(struct ieee80211com *, const u_int8_t *);
 int	ieee80211_parse_wmm_params(struct ieee80211com *, const u_int8_t *);
+int	ieee80211_parse_wmm_qosinfo(const u_int8_t *, u_int8_t *);
 enum	ieee80211_cipher ieee80211_parse_rsn_cipher(const u_int8_t *);
 enum	ieee80211_akm ieee80211_parse_rsn_akm(const u_int8_t *);
 int	ieee80211_parse_rsn_body(struct ieee80211com *, const u_int8_t *,
@@ -164,8 +165,10 @@ ieee80211_input_hwdecrypt(struct ieee80211com *ic, struct ieee80211_node *ni,
 	int hdrlen;
 
 	k = ieee80211_get_rxkey(ic, m, ni);
-	if (k == NULL)
+	if (k == NULL) {
+		m_freem(m);
 		return NULL;
+	}
 	
 	wh = mtod(m, struct ieee80211_frame *);
 	hdrlen = ieee80211_get_hdrlen(wh);
@@ -191,15 +194,18 @@ ieee80211_input_hwdecrypt(struct ieee80211com *ic, struct ieee80211_node *ni,
 		}
 		if (ieee80211_ccmp_get_pn(&pn, &prsc, m, k) != 0) {
 			ic->ic_stats.is_ccmp_dec_errs++;
+			m_freem(m);
 			return NULL;
 		}
 		if (rxi->rxi_flags & IEEE80211_RXI_HWDEC_SAME_PN) {
 			if (pn < *prsc) {
 				ic->ic_stats.is_ccmp_replays++;
+				m_freem(m);
 				return NULL;
 			}
 		} else if (pn <= *prsc) {
 			ic->ic_stats.is_ccmp_replays++;
+			m_freem(m);
 			return NULL;
 		}
 
@@ -221,15 +227,19 @@ ieee80211_input_hwdecrypt(struct ieee80211com *ic, struct ieee80211_node *ni,
 			 */
 			break;
 		}
-		if (ieee80211_tkip_get_tsc(&pn, &prsc, m, k) != 0)
+		if (ieee80211_tkip_get_tsc(&pn, &prsc, m, k) != 0) {
+			m_freem(m);
 			return NULL;
+		}
 		if (rxi->rxi_flags & IEEE80211_RXI_HWDEC_SAME_PN) {
 			if (pn < *prsc) {
 				ic->ic_stats.is_tkip_replays++;
+				m_freem(m);
 				return NULL;
 			}
 		} else if (pn <= *prsc) {
 			ic->ic_stats.is_tkip_replays++;
+			m_freem(m);
 			return NULL;
 		}
 
@@ -369,8 +379,13 @@ ieee80211_inputm(struct ifnet *ifp, struct mbuf *m, struct ieee80211_node *ni,
 		    IEEE80211_QOS_ACK_POLICY_BA ||
 		    (qos & IEEE80211_QOS_ACK_POLICY_MASK) ==
 		    IEEE80211_QOS_ACK_POLICY_NORMAL)) {
-			/* go through A-MPDU reordering */
+			/*
+			 * Go through A-MPDU reordering. An EAPOL frame may
+			 * disassociate the node.
+			 */
+			ni = ieee80211_ref_node(ni);
 			ieee80211_input_ba(ic, m, ni, tid, rxi, ml);
+			ieee80211_release_node(ic, ni);
 			return;	/* don't free m! */
 		} else if (ba_state == IEEE80211_BA_REQUESTED &&
 		    (qos & IEEE80211_QOS_ACK_POLICY_MASK) ==
@@ -380,8 +395,11 @@ ieee80211_inputm(struct ifnet *ifp, struct mbuf *m, struct ieee80211_node *ni,
 			 * block ack agreement was requested but not
 			 * yet confirmed by us should still contribute
 			 * to the sequence number for this tid.
+			 * An EAPOL frame may disassociate the node.
 			 */
+			ni = ieee80211_ref_node(ni);
 			ieee80211_input_ba(ic, m, ni, tid, rxi, ml);
+			ieee80211_release_node(ic, ni);
 			return;	/* don't free m! */
 		}
 	}
@@ -883,6 +901,10 @@ ieee80211_input_ba(struct ieee80211com *ic, struct mbuf *m,
 			    (ba->ba_winstart + count) & 0xfff, ml);
 			ieee80211_input_ba_flush(ic, ni, ba, ml);
 		}
+		if (ba->ba_state == IEEE80211_BA_INIT) {
+			m_freem(m);
+			return;
+		}
 	}
 	/* WinStartB <= SN <= WinEndB */
 
@@ -920,23 +942,34 @@ ieee80211_input_ba_seq(struct ieee80211com *ic, struct ieee80211_node *ni,
 	struct ifnet *ifp = &ic->ic_if;
 	struct ieee80211_rx_ba *ba = &ni->ni_rx_ba[tid];
 	struct ieee80211_frame *wh;
+	struct ieee80211_rxinfo *rxi = NULL;
+	struct mbuf *m = NULL;
 	uint16_t seq;
 	int i = 0;
 
+	/*
+	 * The node can be disassociated if an EAPOL frame is received (failed
+	 * group key updates or TKIP MIC failures).
+	 */
+	ni = ieee80211_ref_node(ni);
 	while (i++ < ba->ba_winsize) {
 		/* gaps may exist */
-		if (ba->ba_buf[ba->ba_head].m != NULL) {
-			wh = mtod(ba->ba_buf[ba->ba_head].m,
-			    struct ieee80211_frame *);
+		m = ba->ba_buf[ba->ba_head].m;
+		if (m != NULL) {
+			wh = mtod(m, struct ieee80211_frame *);
 			KASSERT(ieee80211_has_seq(wh));
 			seq = letoh16(*(u_int16_t *)wh->i_seq) >>
 			    IEEE80211_SEQ_SEQ_SHIFT;
 			if (!SEQ_LT(seq, max_seq))
 				break;
-			ieee80211_inputm(ifp, ba->ba_buf[ba->ba_head].m,
-			    ni, &ba->ba_buf[ba->ba_head].rxi, ml);
+			rxi = &ba->ba_buf[ba->ba_head].rxi;
 			ba->ba_buf[ba->ba_head].m = NULL;
 			ba->ba_gapwait--;
+			ieee80211_inputm(ifp, m, ni, rxi, ml);
+			if (ba->ba_state == IEEE80211_BA_INIT) {
+				ieee80211_release_node(ic, ni);
+				return;
+			}
 		} else
 			ic->ic_stats.is_ht_rx_ba_frame_lost++;
 		ba->ba_head = (ba->ba_head + 1) % IEEE80211_BA_MAX_WINSZ;
@@ -944,6 +977,7 @@ ieee80211_input_ba_seq(struct ieee80211com *ic, struct ieee80211_node *ni,
 		ba->ba_winstart = (ba->ba_winstart + 1) & 0xfff;
 	}
 	ba->ba_winend = (ba->ba_winstart + ba->ba_winsize - 1) & 0xfff;
+	ieee80211_release_node(ic, ni);
 }
 
 /* Flush a consecutive sequence of frames from the reorder buffer. */
@@ -953,17 +987,28 @@ ieee80211_input_ba_flush(struct ieee80211com *ic, struct ieee80211_node *ni,
 
 {
 	struct ifnet *ifp = &ic->ic_if;
+	struct ieee80211_rxinfo *rxi = NULL;
+	struct mbuf *m = NULL;
+
+	if (ba->ba_state == IEEE80211_BA_INIT)
+		return;
 
 	/* Do not re-arm the gap timeout if we made no progress. */
 	if (ba->ba_buf[ba->ba_head].m == NULL)
 		return;
 
 	/* pass reordered MPDUs up to the next MAC process */
-	while (ba->ba_buf[ba->ba_head].m != NULL) {
-		ieee80211_inputm(ifp, ba->ba_buf[ba->ba_head].m, ni,
-		    &ba->ba_buf[ba->ba_head].rxi, ml);
+	/* an EAPOL frame may disassociate the node */
+	ni = ieee80211_ref_node(ni);
+	while ((m = ba->ba_buf[ba->ba_head].m) != NULL) {
+		rxi = &ba->ba_buf[ba->ba_head].rxi;
 		ba->ba_buf[ba->ba_head].m = NULL;
 		ba->ba_gapwait--;
+		ieee80211_inputm(ifp, m, ni, rxi, ml);
+		if (ba->ba_state == IEEE80211_BA_INIT) {
+			ieee80211_release_node(ic, ni);
+			return;
+		}
 
 		ba->ba_head = (ba->ba_head + 1) % IEEE80211_BA_MAX_WINSZ;
 		/* move window forward */
@@ -975,6 +1020,7 @@ ieee80211_input_ba_flush(struct ieee80211com *ic, struct ieee80211_node *ni,
 		timeout_del(&ba->ba_gap_to);
 	if (ba->ba_gapwait)
 		timeout_add_msec(&ba->ba_gap_to, IEEE80211_BA_GAP_TIMEOUT);
+	ieee80211_release_node(ic, ni);
 }
 
 /* 
@@ -1034,6 +1080,8 @@ ieee80211_ba_move_window(struct ieee80211com *ic, struct ieee80211_node *ni,
 {
 	struct ifnet *ifp = &ic->ic_if;
 	struct ieee80211_rx_ba *ba = &ni->ni_rx_ba[tid];
+	struct ieee80211_rxinfo *rxi = NULL;
+	struct mbuf *m = NULL;
 	int count;
 
 	/* assert(WinStartB <= SSN) */
@@ -1041,13 +1089,20 @@ ieee80211_ba_move_window(struct ieee80211com *ic, struct ieee80211_node *ni,
 	count = (ssn - ba->ba_winstart) & 0xfff;
 	if (count > ba->ba_winsize)	/* no overlap */
 		count = ba->ba_winsize;
+	/* an EAPOL frame may disassociate the node */
+	ni = ieee80211_ref_node(ni);
 	while (count-- > 0) {
 		/* gaps may exist */
-		if (ba->ba_buf[ba->ba_head].m != NULL) {
-			ieee80211_inputm(ifp, ba->ba_buf[ba->ba_head].m, ni,
-			    &ba->ba_buf[ba->ba_head].rxi, ml);
+		m = ba->ba_buf[ba->ba_head].m;
+		if (m != NULL) {
+			rxi = &ba->ba_buf[ba->ba_head].rxi;
 			ba->ba_buf[ba->ba_head].m = NULL;
 			ba->ba_gapwait--;
+			ieee80211_inputm(ifp, m, ni, rxi, ml);
+			if (ba->ba_state == IEEE80211_BA_INIT) {
+				ieee80211_release_node(ic, ni);
+				return;
+			}
 		} else
 			ic->ic_stats.is_ht_rx_ba_frame_lost++;
 		ba->ba_head = (ba->ba_head + 1) % IEEE80211_BA_MAX_WINSZ;
@@ -1057,6 +1112,7 @@ ieee80211_ba_move_window(struct ieee80211com *ic, struct ieee80211_node *ni,
 	ba->ba_winend = (ba->ba_winstart + ba->ba_winsize - 1) & 0xfff;
 
 	ieee80211_input_ba_flush(ic, ni, ba, ml);
+	ieee80211_release_node(ic, ni);
 }
 
 void
@@ -1310,6 +1366,7 @@ ieee80211_amsdu_decap(struct ieee80211com *ic, struct mbuf *m,
 			/* stop processing A-MSDU subframes */
 			ic->ic_stats.is_rx_decap++;
 			ml_purge(&subframes);
+			m_freem(n);
 			m_freem(m);
 			return;
 		}
@@ -1322,8 +1379,17 @@ ieee80211_amsdu_decap(struct ieee80211com *ic, struct mbuf *m,
 		m_adj(m, pad);
 	}
 	
-	while ((n = ml_dequeue(&subframes)) != NULL)
+	/* an EAPOL frame may disassociate the node */
+	ni = ieee80211_ref_node(ni);
+	while ((n = ml_dequeue(&subframes)) != NULL) {
+		if (ni->ni_state == IEEE80211_STA_COLLECT) {
+			m_freem(n);
+			ml_purge(&subframes);
+			break;
+		}
 		ieee80211_enqueue_data(ic, n, ni, mcast, ml);
+	}
+	ieee80211_release_node(ic, ni);
 
 	m_freem(m);
 }
@@ -1385,6 +1451,32 @@ ieee80211_parse_wmm_params(struct ieee80211com *ic, const u_int8_t *frm)
 		return IEEE80211_REASON_IE_INVALID;
 	}
 	return ieee80211_parse_edca_params_body(ic, frm + 8);
+}
+
+int
+ieee80211_parse_wmm_qosinfo(const u_int8_t *frm, u_int8_t *qosinfo)
+{
+	if (frm[1] < 7)
+		return IEEE80211_REASON_IE_INVALID;
+
+	*qosinfo = frm[8];
+	return 0;
+}
+
+void
+ieee80211_setup_uapsd(struct ieee80211com *ic, struct ieee80211_node *ni,
+    int peer_uapsd)
+{
+	if (peer_uapsd && (ic->ic_userflags & IEEE80211_F_UAPSD) &&
+	    (ni->ni_flags & IEEE80211_NODE_QOS)) {
+		ni->ni_flags |= IEEE80211_NODE_UAPSD;
+		ni->ni_uapsd_ac = ic->ic_uapsd_ac;
+		ni->ni_uapsd_maxsp = ic->ic_uapsd_maxsp;
+	} else {
+		ni->ni_flags &= ~IEEE80211_NODE_UAPSD;
+		ni->ni_uapsd_ac = 0;
+		ni->ni_uapsd_maxsp = 0;
+	}
 }
 
 enum ieee80211_cipher
@@ -1623,11 +1715,12 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 {
 	struct ieee80211_node *ni;
 	const struct ieee80211_frame *wh;
-	const u_int8_t *frm, *efrm;
+	const u_int8_t *frm, *efrm, *csa, *xcsa;
 	const u_int8_t *tstamp, *ssid, *rates, *xrates, *edcaie, *wmmie, *tim;
-	const u_int8_t *rsnie, *wpaie, *htcaps, *htop, *vhtcaps, *vhtop;
+	const u_int8_t *rsnie, *wpaie, *htcaps, *htop, *vhtcaps, *vhtop, *hecaps, *heop;
 	u_int16_t capinfo, bintval;
-	u_int8_t chan, bchan, erp;
+	u_int8_t chan, bchan, erp, wmm_qosinfo;
+	int has_wmm_qosinfo = 0;
 	int is_new;
 
 	/*
@@ -1666,7 +1759,7 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 	capinfo = LE_READ_2(frm); frm += 2;
 
 	ssid = rates = xrates = edcaie = wmmie = rsnie = wpaie = tim = NULL;
-	htcaps = htop = vhtcaps = vhtop = NULL;
+	htcaps = htop = vhtcaps = vhtop = hecaps = heop = csa = xcsa = NULL;
 	if (rxi->rxi_chan)
 		bchan = rxi->rxi_chan;
 	else
@@ -1702,6 +1795,20 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 			}
 			erp = frm[2];
 			break;
+		case IEEE80211_ELEMID_CSA:
+			if (frm[1] < 3) {
+				ic->ic_stats.is_rx_elem_toosmall++;
+				break;
+			}
+			csa = frm;
+			break;
+		case IEEE80211_ELEMID_XCSA:
+			if (frm[1] < 4) {
+				ic->ic_stats.is_rx_elem_toosmall++;
+				break;
+			}
+			xcsa = frm;
+			break;
 		case IEEE80211_ELEMID_RSN:
 			rsnie = frm;
 			break;
@@ -1724,6 +1831,20 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 			break;
 		case IEEE80211_ELEMID_VHTOP:
 			vhtop = frm;
+			break;
+		case IEEE80211_ELEMID_EXTENSION:
+			if (frm[1] < 1) {
+				ic->ic_stats.is_rx_elem_toosmall++;
+				break;
+			}
+			switch (frm[2]) {
+			case IEEE80211_ELEMID_EXT_HECAPS:
+				hecaps = frm;
+				break;
+			case IEEE80211_ELEMID_EXT_HEOP:
+				heop = frm;
+				break;
+			}
 			break;
 		case IEEE80211_ELEMID_TIM:
 			if (frm[1] < 4) {
@@ -1788,12 +1909,20 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 		return;
 	}
 
+	if ((ni = ieee80211_find_node(ic, wh->i_addr2)) == NULL) {
+		ni = ieee80211_alloc_node(ic, wh->i_addr2);
+		if (ni == NULL)
+			return;
+		is_new = 1;
+	} else
+		is_new = 0;
+
 #ifdef IEEE80211_DEBUG
 	if (ieee80211_debug > 1 &&
-	    (ni == NULL || ic->ic_state == IEEE80211_S_SCAN ||
+	    (is_new || ic->ic_state == IEEE80211_S_SCAN ||
 	    (ic->ic_flags & IEEE80211_F_BGSCAN))) {
 		printf("%s: %s%s on chan %u (bss chan %u) ",
-		    __func__, (ni == NULL ? "new " : ""),
+		    __func__, (is_new ? "new " : ""),
 		    isprobe ? "probe response" : "beacon",
 		    chan, bchan);
 		ieee80211_print_essid(ssid + 2, ssid[1]);
@@ -1803,15 +1932,10 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 	}
 #endif
 
-	if ((ni = ieee80211_find_node(ic, wh->i_addr2)) == NULL) {
-		ni = ieee80211_alloc_node(ic, wh->i_addr2);
-		if (ni == NULL)
-			return;
-		is_new = 1;
-	} else
-		is_new = 0;
-
 	ni->ni_chan = &ic->ic_channels[chan];
+	ni->ni_flags &= ~IEEE80211_NODE_CSA;
+	if (csa != NULL || xcsa != NULL)
+		ni->ni_flags |= IEEE80211_NODE_CSA;
 
 	if (htcaps)
 		ieee80211_setup_htcaps(ni, htcaps + 2, htcaps[1]);
@@ -1822,11 +1946,18 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 		if (vhtop && !ieee80211_setup_vhtop(ni, vhtop + 2, vhtop[1], 1))
 			vhtop = NULL; /* invalid VHTOP */
 	}
+	if (hecaps)
+		ieee80211_setup_hecaps(ni, hecaps + 3, hecaps[1] - 1);
+	if (heop && !ieee80211_setup_heop(ni, heop + 3, heop[1] - 1, 1))
+		heop = NULL; /* invalid HEOP */
 
 	if (tim) {
 		ni->ni_dtimcount = tim[2];
 		ni->ni_dtimperiod = tim[3];
 	}
+	if (wmmie != NULL &&
+	    ieee80211_parse_wmm_qosinfo(wmmie, &wmm_qosinfo) == 0)
+		has_wmm_qosinfo = 1;
 
 	/*
 	 * When operating in station mode, check for state updates
@@ -1844,8 +1975,9 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 			    ether_sprintf((u_int8_t *)wh->i_addr2),
 			    ni->ni_erp, erp));
 			if ((ic->ic_curmode == IEEE80211_MODE_11G ||
-			    (ic->ic_curmode == IEEE80211_MODE_11N &&
-			    IEEE80211_IS_CHAN_2GHZ(ni->ni_chan))) &&
+			    ((ic->ic_curmode == IEEE80211_MODE_11N ||
+			      ic->ic_curmode == IEEE80211_MODE_11AX) &&
+			     IEEE80211_IS_CHAN_2GHZ(ni->ni_chan))) &&
 			    (erp & IEEE80211_ERP_USE_PROTECTION))
 				ic->ic_flags |= IEEE80211_F_USEPROT;
 			else
@@ -1936,10 +2068,17 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 		else
 			ni->ni_flags &= ~IEEE80211_NODE_QOS;
 	}
+	ieee80211_setup_uapsd(ic, ni, has_wmm_qosinfo &&
+	    (wmm_qosinfo & IEEE80211_WMM_IE_AP_QOSINFO_UAPSD));
 
 	if (ic->ic_state == IEEE80211_S_SCAN ||
 	    (ic->ic_flags & IEEE80211_F_BGSCAN)) {
 		struct ieee80211_rsnparams rsn, wpa;
+
+		if (edcaie != NULL || wmmie != NULL)
+			ni->ni_flags |= IEEE80211_NODE_QOS;
+		else
+			ni->ni_flags &= ~IEEE80211_NODE_QOS;
 
 		ni->ni_rsnprotos = IEEE80211_PROTO_NONE;
 		ni->ni_supported_rsnprotos = IEEE80211_PROTO_NONE;
@@ -1960,6 +2099,9 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, struct mbuf *m,
 			ni->ni_supported_rsnprotos |= IEEE80211_PROTO_WPA;
 			ni->ni_supported_rsnakms |= wpa.rsn_akms;
 		}
+
+		ieee80211_setup_uapsd(ic, ni, has_wmm_qosinfo &&
+		    (wmm_qosinfo & IEEE80211_WMM_IE_AP_QOSINFO_UAPSD));
 
 		/*
 		 * If the AP advertises both WPA and RSN IEs (WPA1+WPA2),
@@ -2062,7 +2204,7 @@ ieee80211_recv_probe_req(struct ieee80211com *ic, struct mbuf *m,
 {
 	const struct ieee80211_frame *wh;
 	const u_int8_t *frm, *efrm;
-	const u_int8_t *ssid, *rates, *xrates, *htcaps, *vhtcaps;
+	const u_int8_t *ssid, *rates, *xrates, *htcaps, *vhtcaps, *hecaps;
 	u_int8_t rate;
 
 	if (ic->ic_opmode == IEEE80211_M_STA ||
@@ -2073,7 +2215,7 @@ ieee80211_recv_probe_req(struct ieee80211com *ic, struct mbuf *m,
 	frm = (const u_int8_t *)&wh[1];
 	efrm = mtod(m, u_int8_t *) + m->m_len;
 
-	ssid = rates = xrates = htcaps = vhtcaps = NULL;
+	ssid = rates = xrates = htcaps = vhtcaps = hecaps = NULL;
 	while (frm + 2 <= efrm) {
 		if (frm + 2 + frm[1] > efrm) {
 			ic->ic_stats.is_rx_elem_toosmall++;
@@ -2094,6 +2236,14 @@ ieee80211_recv_probe_req(struct ieee80211com *ic, struct mbuf *m,
 			break;
 		case IEEE80211_ELEMID_VHTCAPS:
 			vhtcaps = frm;
+			break;
+		case IEEE80211_ELEMID_EXTENSION:
+			if (frm[1] < 1) {
+				ic->ic_stats.is_rx_elem_toosmall++;
+				break;
+			}
+			if (frm[2] == IEEE80211_ELEMID_EXT_HECAPS)
+				hecaps = frm;
 			break;
 		}
 		frm += 2 + frm[1];
@@ -2149,6 +2299,10 @@ ieee80211_recv_probe_req(struct ieee80211com *ic, struct mbuf *m,
 		ieee80211_setup_vhtcaps(ni, vhtcaps + 2, vhtcaps[1]);
 	else
 		ieee80211_clear_vhtcaps(ni);
+	if (hecaps)
+		ieee80211_setup_hecaps(ni, hecaps + 3, hecaps[1] - 1);
+	else
+		ieee80211_clear_hecaps(ni);
 	IEEE80211_SEND_MGMT(ic, ni, IEEE80211_FC0_SUBTYPE_PROBE_RESP, 0);
 }
 #endif	/* IEEE80211_STA_ONLY */
@@ -2219,7 +2373,7 @@ ieee80211_recv_assoc_req(struct ieee80211com *ic, struct mbuf *m,
 	const struct ieee80211_frame *wh;
 	const u_int8_t *frm, *efrm;
 	const u_int8_t *ssid, *rates, *xrates, *rsnie, *wpaie, *wmeie;
-	const u_int8_t *htcaps, *vhtcaps;
+	const u_int8_t *htcaps, *vhtcaps, *hecaps;
 	u_int16_t capinfo, bintval;
 	int resp, status = 0;
 	struct ieee80211_rsnparams rsn;
@@ -2253,7 +2407,7 @@ ieee80211_recv_assoc_req(struct ieee80211com *ic, struct mbuf *m,
 	} else
 		resp = IEEE80211_FC0_SUBTYPE_ASSOC_RESP;
 
-	ssid = rates = xrates = rsnie = wpaie = wmeie = htcaps = vhtcaps = NULL;
+	ssid = rates = xrates = rsnie = wpaie = wmeie = htcaps = vhtcaps = hecaps = NULL;
 	while (frm + 2 <= efrm) {
 		if (frm + 2 + frm[1] > efrm) {
 			ic->ic_stats.is_rx_elem_toosmall++;
@@ -2279,6 +2433,14 @@ ieee80211_recv_assoc_req(struct ieee80211com *ic, struct mbuf *m,
 			break;
 		case IEEE80211_ELEMID_VHTCAPS:
 			vhtcaps = frm;
+			break;
+		case IEEE80211_ELEMID_EXTENSION:
+			if (frm[1] < 1) {
+				ic->ic_stats.is_rx_elem_toosmall++;
+				break;
+			}
+			if (frm[2] == IEEE80211_ELEMID_EXT_HECAPS)
+				hecaps = frm;
 			break;
 		case IEEE80211_ELEMID_VENDOR:
 			if (frm[1] < 4) {
@@ -2535,6 +2697,10 @@ ieee80211_recv_assoc_req(struct ieee80211com *ic, struct mbuf *m,
 		ieee80211_setup_vhtcaps(ni, vhtcaps + 2, vhtcaps[1]);
 	else
 		ieee80211_clear_vhtcaps(ni);
+	if (hecaps)
+		ieee80211_setup_hecaps(ni, hecaps + 3, hecaps[1] - 1);
+	else
+		ieee80211_clear_hecaps(ni);
  end:
 	if (status != 0) {
 		IEEE80211_SEND_MGMT(ic, ni, resp, status);
@@ -2563,9 +2729,10 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, struct mbuf *m,
 	const struct ieee80211_frame *wh;
 	const u_int8_t *frm, *efrm;
 	const u_int8_t *rates, *xrates, *edcaie, *wmmie, *htcaps, *htop;
-	const u_int8_t *vhtcaps, *vhtop;
+	const u_int8_t *vhtcaps, *vhtop, *hecaps, *heop;
 	u_int16_t capinfo, status, associd;
-	u_int8_t rate;
+	u_int8_t rate, wmm_qosinfo;
+	int has_wmm_qosinfo = 0;
 
 	if (ic->ic_opmode != IEEE80211_M_STA ||
 	    ic->ic_state != IEEE80211_S_ASSOC) {
@@ -2598,7 +2765,7 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, struct mbuf *m,
 	associd = LE_READ_2(frm); frm += 2;
 
 	rates = xrates = edcaie = wmmie = htcaps = htop = NULL;
-	vhtcaps = vhtop = NULL;
+	vhtcaps = vhtop = hecaps = heop = NULL;
 	while (frm + 2 <= efrm) {
 		if (frm + 2 + frm[1] > efrm) {
 			ic->ic_stats.is_rx_elem_toosmall++;
@@ -2626,6 +2793,20 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, struct mbuf *m,
 		case IEEE80211_ELEMID_VHTOP:
 			vhtop = frm;
 			break;
+		case IEEE80211_ELEMID_EXTENSION:
+			if (frm[1] < 1) {
+				ic->ic_stats.is_rx_elem_toosmall++;
+				break;
+			}
+			switch (frm[2]) {
+			case IEEE80211_ELEMID_EXT_HECAPS:
+				hecaps = frm;
+				break;
+			case IEEE80211_ELEMID_EXT_HEOP:
+				heop = frm;
+				break;
+			}
+			break;
 		case IEEE80211_ELEMID_VENDOR:
 			if (frm[1] < 4) {
 				ic->ic_stats.is_rx_elem_toosmall++;
@@ -2639,6 +2820,9 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, struct mbuf *m,
 		}
 		frm += 2 + frm[1];
 	}
+	if (wmmie != NULL &&
+	    ieee80211_parse_wmm_qosinfo(wmmie, &wmm_qosinfo) == 0)
+		has_wmm_qosinfo = 1;
 	/* supported rates element is mandatory */
 	if (rates == NULL || rates[1] > IEEE80211_RATE_MAXSIZE) {
 		DPRINTF(("invalid supported rates element\n"));
@@ -2667,6 +2851,8 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, struct mbuf *m,
 		else	/* for Reassociation */
 			ni->ni_flags &= ~IEEE80211_NODE_QOS;
 	}
+	ieee80211_setup_uapsd(ic, ni, has_wmm_qosinfo &&
+	    (wmm_qosinfo & IEEE80211_WMM_IE_AP_QOSINFO_UAPSD));
 	if (htcaps)
 		ieee80211_setup_htcaps(ni, htcaps + 2, htcaps[1]);
 	if (htop)
@@ -2679,9 +2865,16 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, struct mbuf *m,
 			vhtop = NULL; /* invalid VHTOP */
 	}
 	ieee80211_vht_negotiate(ic, ni);
+	if (hecaps)
+		ieee80211_setup_hecaps(ni, hecaps + 3, hecaps[1] - 1);
+	if (heop && !ieee80211_setup_heop(ni, heop + 3, heop[1] - 1, 0))
+		heop = NULL; /* invalid HEOP */
+	ieee80211_he_negotiate(ic, ni);
 
-	/* Hop into 11n/11ac modes after associating to a HT/VHT AP. */
-	if (ni->ni_flags & IEEE80211_NODE_VHT)
+	/* Hop into 11n/11ac/11ax modes after associating to a HT/VHT/HE AP. */
+	if (ni->ni_flags & IEEE80211_NODE_HE)
+		ieee80211_setmode(ic, IEEE80211_MODE_11AX);
+	else if (ni->ni_flags & IEEE80211_NODE_VHT)
 		ieee80211_setmode(ic, IEEE80211_MODE_11AC);
 	else if (ni->ni_flags & IEEE80211_NODE_HT)
 		ieee80211_setmode(ic, IEEE80211_MODE_11N);
@@ -2709,8 +2902,9 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, struct mbuf *m,
 	 * Honor ERP protection.
 	 */
 	if ((ic->ic_curmode == IEEE80211_MODE_11G ||
-	    (ic->ic_curmode == IEEE80211_MODE_11N &&
-	    IEEE80211_IS_CHAN_2GHZ(ni->ni_chan))) &&
+	    ((ic->ic_curmode == IEEE80211_MODE_11N ||
+	      ic->ic_curmode == IEEE80211_MODE_11AX) &&
+	     IEEE80211_IS_CHAN_2GHZ(ni->ni_chan))) &&
 	    (ni->ni_erp & IEEE80211_ERP_USE_PROTECTION))
 		ic->ic_flags |= IEEE80211_F_USEPROT;
 	else
