@@ -4,7 +4,8 @@
 #include <cppunit/Portability.h>
 #include <string>
 
-namespace CppUnit {
+CPPUNIT_NS_BEGIN
+
 
 class Exception;
 class SourceLine;
@@ -20,7 +21,7 @@ class Test;
  * TestFailure assumes lifetime control for any exception
  * passed to it.
  */
-class CPPUNIT_API TestFailure
+class CPPUNIT_API TestFailure 
 {
 public:
   TestFailure( Test *failedTest,
@@ -39,8 +40,6 @@ public:
 
   virtual std::string failedTestName() const;
 
-  virtual std::string toString() const;
-
   virtual TestFailure *clone() const;
 
 protected:
@@ -48,12 +47,12 @@ protected:
   Exception *m_thrownException;
   bool m_isError;
 
-private:
-  TestFailure( const TestFailure &other );
-  TestFailure &operator =( const TestFailure& other );
+private: 
+  TestFailure( const TestFailure &other ); 
+  TestFailure &operator =( const TestFailure& other ); 
 };
 
 
-} // namespace CppUnit
+CPPUNIT_NS_END
 
 #endif // CPPUNIT_TESTFAILURE_H

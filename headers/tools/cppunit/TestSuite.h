@@ -18,6 +18,8 @@ public:
 
 	virtual void run(CppUnit::TestResult *result);
 	virtual int countTestCases() const;
+  	virtual int getChildTestCount() const;
+  	virtual Test *doGetChildTestAt(int index) const;
 	virtual std::string getName() const;
 	virtual std::string toString() const;
 

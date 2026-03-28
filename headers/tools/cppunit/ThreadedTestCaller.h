@@ -95,8 +95,8 @@ BThreadedTestCaller<TestClass, ExpectedException>::addThread(std::string threadN
 		fThreads[threadName] = new BThreadManager<TestClass, ExpectedException>(threadName, fObject, method, fThreadSem);
 	} else {
 		// Duplicate name, throw an exception
-		throw CppUnit::Exception("BThreadedTestCaller::addThread() - Attempt to add thread under duplicated name ('"
-			+ threadName + "')");
+		throw CppUnit::Exception(CppUnit::Message("BThreadedTestCaller::addThread() - Attempt to add thread under duplicated name ('"
+			+ threadName + "')"));
 	}
 }
 
@@ -114,7 +114,7 @@ BThreadedTestCaller<TestClass, ExpectedException>::run(CppUnit::TestResult *resu
 	result->startTest(this);
 
 	if (fThreads.size() <= 0)
-		throw CppUnit::Exception("BThreadedTestCaller::run() -- No threads added to BThreadedTestCaller()");
+		throw CppUnit::Exception(CppUnit::Message("BThreadedTestCaller::run() -- No threads added to BThreadedTestCaller()"));
 
 	try {
 		setUp();
@@ -136,7 +136,7 @@ BThreadedTestCaller<TestClass, ExpectedException>::run(CppUnit::TestResult *resu
 			// thus the initial thread count is equal the number of threads.
 			fThreadSem = create_sem(fThreads.size(), "ThreadSem");
 			if (fThreadSem < B_OK)
-				throw CppUnit::Exception("BThreadedTestCaller::run() -- Error creating fThreadSem");
+				throw CppUnit::Exception(CppUnit::Message("BThreadedTestCaller::run() -- Error creating fThreadSem"));
 
 			// Launch all the threads.
 			for (typename ThreadManagerMap::iterator i = fThreads.begin();
@@ -145,7 +145,7 @@ BThreadedTestCaller<TestClass, ExpectedException>::run(CppUnit::TestResult *resu
 	    	{
 	    		status_t err = i->second->LaunchThread(result);
 				if (err != B_OK)
-					result->addError(this, new CppUnit::Exception("Error launching thread '" + i->second->getName() + "'"));
+					result->addError(this, new CppUnit::Exception(CppUnit::Message("Error launching thread '" + i->second->getName() + "'")));
 //				printf("Launch(%s)\n", i->second->getName().c_str());
 			}
 

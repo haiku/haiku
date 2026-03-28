@@ -1,13 +1,9 @@
 #include <cppunit/TestFailure.h>
 #include <cppunit/TextTestProgressListener.h>
-#include <iostream>
+#include <cppunit/portability/Stream.h>
 
 
-using std::cerr;
-using std::endl;
-
-namespace CppUnit
-{
+CPPUNIT_NS_BEGIN
 
 
 TextTestProgressListener::TextTestProgressListener()
@@ -20,28 +16,30 @@ TextTestProgressListener::~TextTestProgressListener()
 }
 
 
-void
-TextTestProgressListener::startTest( Test *test )
+void 
+TextTestProgressListener::startTest( Test * )
 {
-  cerr << ".";
-  cerr.flush();
+  stdCOut() << ".";
+  stdCOut().flush();
 }
 
 
-void
+void 
 TextTestProgressListener::addFailure( const TestFailure &failure )
 {
-  cerr << ( failure.isError() ? "E" : "F" );
-  cerr.flush();
+  stdCOut() << ( failure.isError() ? "E" : "F" );
+  stdCOut().flush();
 }
 
 
-void
-TextTestProgressListener::done()
+void 
+TextTestProgressListener::endTestRun( Test *, 
+                                      TestResult * )
 {
-  cerr  <<  endl;
-  cerr.flush();
+  stdCOut()  <<  "\n";
+  stdCOut().flush();
 }
 
-} //  namespace CppUnit
+
+CPPUNIT_NS_END
 

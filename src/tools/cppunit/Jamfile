@@ -28,28 +28,47 @@ SharedLibrary libcppunit.so :
 	ThreadedTestCase.cpp
 
 	# cppunit
+	AdditionalMessage.cpp
 	Asserter.cpp
+	BriefTestProgressListener.cpp
 	CompilerOutputter.cpp
+	DefaultProtector.cpp
 	Exception.cpp
-	NotEqualException.cpp
+	Message.cpp
+	ProtectorChain.cpp
+	Protector.cpp
 	RepeatedTest.cpp
 	SourceLine.cpp
+	StringTools.cpp
 	SynchronizedObject.cpp
 	TestAssert.cpp
 	TestCase.cpp
+	TestCaseDecorator.cpp
+	TestComposite.cpp
+	Test.cpp
+	TestDecorator.cpp
 	TestFactoryRegistry.cpp
 	TestFailure.cpp
-	TestResult.cpp
+	TestLeaf.cpp
+	TestNamer.cpp
+	TestPath.cpp
 	TestResultCollector.cpp
+	TestResult.cpp
 	TestRunner.cpp
 	TestSetUp.cpp
-	TestSucessListener.cpp
+	TestSuccessListener.cpp
+	TestSuiteBuilderContext.cpp
 	TestSuite.cpp
 	TextOutputter.cpp
 	TextTestProgressListener.cpp
 	TextTestResult.cpp
+	TextTestRunner.cpp
 	TypeInfoHelper.cpp
+	UnixDynamicLibraryManager.cpp
+	XmlDocument.cpp
+	XmlElement.cpp
 	XmlOutputter.cpp
+	XmlOutputterHook.cpp
 	: be [ TargetLibstdc++ ]
 ;
 

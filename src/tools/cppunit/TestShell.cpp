@@ -27,6 +27,7 @@
 using std::cout;
 using std::endl;
 using std::set;
+using std::string;
 
 _EXPORT BTestShell *BTestShell::fGlobalShell = NULL;
 const char BTestShell::indent[] = "  ";
@@ -461,7 +462,7 @@ BTestShell::PrintResults() {
 				     ++iFailure)
 				{
 					if (!(*iFailure)->isError()) {
-						cout << "    " << (*iFailure)->toString() << endl;
+						cout << "    " << (*iFailure)->failedTestName() << ": " << (*iFailure)->thrownException()->what() << endl;
 						if ((*iFailure)->sourceLine().isValid()) {
 							cout << "        in " << (*iFailure)->sourceLine().fileName()
 								<< ":" << (*iFailure)->sourceLine().lineNumber() << endl;
@@ -476,7 +477,7 @@ BTestShell::PrintResults() {
 				     ++iFailure)
 				{
 					if ((*iFailure)->isError()) {
-						cout << "    " << (*iFailure)->toString() << endl;
+						cout << "    " << (*iFailure)->failedTestName() << ": " << (*iFailure)->thrownException()->what() << endl;
 						if ((*iFailure)->sourceLine().isValid()) {
 							cout << "        in " << (*iFailure)->sourceLine().fileName()
 								<< ":" << (*iFailure)->sourceLine().lineNumber() << endl;

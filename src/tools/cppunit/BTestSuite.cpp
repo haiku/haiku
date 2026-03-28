@@ -63,6 +63,37 @@ BTestSuite::countTestCases() const {
 }
 
 
+_EXPORT
+int
+BTestSuite::getChildTestCount() const {
+	int count = 0;
+
+	for ( map<string, CppUnit::Test *>::const_iterator it = fTests.begin();
+		   it != fTests.end();
+		     ++it )
+		count++;
+
+	return count;
+}
+
+
+_EXPORT
+CppUnit::Test*
+BTestSuite::doGetChildTestAt(int index) const {
+	int count = 0;
+
+	for ( map<string, CppUnit::Test *>::const_iterator it = fTests.begin();
+		   it != fTests.end();
+		     ++it ) {
+		count++;
+		if (count == index) {
+			return it->second;
+		}
+	}
+	return NULL;
+}
+
+
 // Adds a test to the suite.
 _EXPORT
 void

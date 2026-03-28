@@ -33,6 +33,12 @@
 #define CPPUNIT_HAVE_RTTI  1
 #endif
 
+#ifndef CPPUNIT_HAVE_GCC_ABI_DEMANGLE
+#if __GNUC__ >= 4
+#define CPPUNIT_HAVE_GCC_ABI_DEMANGLE 1
+#endif
+#endif
+
 /* define if the compiler has stringstream */
 #ifndef CPPUNIT_HAVE_SSTREAM
 #if __GNUC__ >= 4
@@ -57,10 +63,9 @@
 #define CPPUNIT_USE_TYPEINFO_NAME  CPPUNIT_HAVE_RTTI
 #endif
 
-/* Version number of package */
-#ifndef CPPUNIT_VERSION
-#define CPPUNIT_VERSION  "1.8.0"
-#endif
+// #ifndef CPPUNIT_HAVE_CPP_CAST
+// #define CPPUNIT_HAVE_CPP_CAST 1
+// #endif
 
 /* _INCLUDE_CPPUNIT_CONFIG_AUTO_H */
 #endif

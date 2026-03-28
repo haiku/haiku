@@ -10,18 +10,18 @@
  * Used to write your own assertion macros.
  * \see Asserter for example of usage.
  */
-#define CPPUNIT_SOURCELINE() ::CppUnit::SourceLine( __FILE__, __LINE__ )
+#define CPPUNIT_SOURCELINE() CPPUNIT_NS::SourceLine( __FILE__, __LINE__ )
 
 
-namespace CppUnit
-{
+CPPUNIT_NS_BEGIN
+
 
 /*! \brief Represents a source line location.
  * \ingroup CreatingNewAssertions
  * \ingroup BrowsingCollectedTestResult
  *
  * Used to capture the failure location in assertion.
- *
+ * 
  * Use the CPPUNIT_SOURCELINE() macro to construct that object. Typically used when
  * writing an assertion macro in association with Asserter.
  *
@@ -32,8 +32,13 @@ class CPPUNIT_API SourceLine
 public:
   SourceLine();
 
+  // Ensure thread-safe copy by detaching the string buffer.
+  SourceLine( const SourceLine &other );
+
   SourceLine( const std::string &fileName,
               int lineNumber );
+
+  SourceLine &operator =( const SourceLine &other );
 
   /// Destructor.
   virtual ~SourceLine();
@@ -53,8 +58,6 @@ private:
 };
 
 
-} // namespace CppUnit
-
-
+CPPUNIT_NS_END
 
 #endif  // CPPUNIT_SOURCELINE_H

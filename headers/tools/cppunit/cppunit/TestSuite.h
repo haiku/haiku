@@ -8,19 +8,14 @@
 #pragma warning( disable: 4251 )  // X needs to have dll-interface to be used by clients of class Z
 #endif
 
-#include <cppunit/Test.h>
+#include <cppunit/TestComposite.h>
 #include <vector>
-#include <string>
 
-using std::string;
-using std::vector;
+CPPUNIT_NS_BEGIN
 
-namespace CppUnit {
-
-class TestResult;
 
 #if CPPUNIT_NEED_DLL_DECL
-  template class CPPUNIT_API vector<Test *>;
+//  template class CPPUNIT_API std::vector<Test *>;
 #endif
 
 
@@ -35,43 +30,48 @@ class TestResult;
  * suite->addTest(new CppUnit::TestCaller<MathTest> (
  *                  "testDivideByZero", testDivideByZero));
  * \endcode
- * Note that TestSuites assume lifetime
+ * Note that \link TestSuite TestSuites \endlink assume lifetime
  * control for any tests added to them.
  *
  * TestSuites do not register themselves in the TestRegistry.
- * \see Test
+ * \see Test 
  * \see TestCaller
  */
-
-
-class CPPUNIT_API TestSuite : public Test
+class CPPUNIT_API TestSuite : public TestComposite
 {
 public:
-  TestSuite( string name = "" );
+  /*! Constructs a test suite with the specified name.
+   */
+  TestSuite( std::string name = "" );
+
   ~TestSuite();
 
-  void run( TestResult *result );
-  int countTestCases() const;
-  string getName() const;
-  string toString() const;
-
+  /*! Adds the specified test to the suite.
+   * \param test Test to add. Must not be \c NULL.
+    */
   void addTest( Test *test );
-  const vector<Test *> &getTests() const;
 
+  /*! Returns the list of the tests (DEPRECATED).
+   * \deprecated Use getChildTestCount() & getChildTestAt() of the 
+   *             TestComposite interface instead.
+   * \return Reference on a vector that contains the tests of the suite.
+   */
+  const std::vector<Test *> &getTests() const;
+
+  /*! Destroys all the tests of the suite.
+   */
   virtual void deleteContents();
 
-private:
-  TestSuite( const TestSuite &other );
-  TestSuite &operator =( const TestSuite &other );
+  int getChildTestCount() const;
+
+  Test *doGetChildTestAt( int index ) const;
 
 private:
-  vector<Test *> m_tests;
-  const string m_name;
+  std::vector<Test *> m_tests;
 };
 
 
-} // namespace CppUnit
-
+CPPUNIT_NS_END
 
 #if CPPUNIT_NEED_DLL_DECL
 #pragma warning( pop )

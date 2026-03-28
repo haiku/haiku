@@ -1,74 +1,46 @@
-#if HAVE_CMATH
-#   include <cmath>
-#else
-#   include <math.h>
-#endif
-
 #include <cppunit/TestAssert.h>
-#include <cppunit/NotEqualException.h>
+#include <cppunit/portability/FloatingPoint.h>
+
+CPPUNIT_NS_BEGIN
 
 
-namespace CppUnit {
-
-
-#ifdef CPPUNIT_ENABLE_SOURCELINE_DEPRECATED
-/// Check for a failed general assertion 
 void 
-TestAssert::assertImplementation( bool condition,
-                                  string conditionExpression,
-                                  long lineNumber,
-                                  string fileName )
+assertDoubleEquals( double expected,
+                    double actual,
+                    double delta,
+                    SourceLine sourceLine,
+                    const std::string &message )
 {
-  Asserter::failIf( condition, 
-                    conditionExpression, 
-                    SourceLine( fileName, lineNumber ) );
-}
+  AdditionalMessage msg( "Delta   : " + 
+                         assertion_traits<double>::toString(delta) );
+  msg.addDetail( AdditionalMessage(message) );
 
+  bool equal;
+  if ( floatingPointIsFinite(expected)  &&  floatingPointIsFinite(actual) )
+      equal = fabs( expected - actual ) <= delta;
+  else
+  {
+    // If expected or actual is not finite, it may be +inf, -inf or NaN (Not a Number).
+    // Value of +inf or -inf leads to a true equality regardless of delta if both
+    // expected and actual have the same value (infinity sign).
+    // NaN Value should always lead to a failed equality.
+    if ( floatingPointIsUnordered(expected)  ||  floatingPointIsUnordered(actual) )
+    { 
+       equal = false;  // expected or actual is a NaN
+    }
+    else // ordered values, +inf or -inf comparison
+    {
+       equal = expected == actual;
+    }
+  }
 
-/// Reports failed equality
-void 
-TestAssert::assertNotEqualImplementation( string expected,
-                                          string actual,
-                                          long lineNumber,
-                                          string fileName )
-{
-  Asserter::failNotEqual( expected, 
-                          actual, 
-                          SouceLine( fileName, lineNumber ), "" );
-}
-
-
-/// Check for a failed equality assertion
-void 
-TestAssert::assertEquals( double expected, 
-                          double actual, 
-                          double delta,
-                          long lineNumber,
-                          string fileName )
-{ 
-  if (fabs (expected - actual) > delta) 
-    assertNotEqualImplementation( assertion_traits<double>::toString(expected),
-                                  assertion_traits<double>::toString(actual),
-                                  lineNumber, 
-                                  fileName ); 
-}
-
-#else  // CPPUNIT_ENABLE_SOURCELINE_DEPRECATED
-
-void 
-TestAssert::assertDoubleEquals( double expected,
-                                double actual,
-                                double delta,
-                                SourceLine sourceLine )
-{
-  Asserter::failNotEqualIf( fabs( expected - actual ) > delta,
+  Asserter::failNotEqualIf( !equal,
                             assertion_traits<double>::toString(expected),
                             assertion_traits<double>::toString(actual),
-                            sourceLine );
+                            sourceLine, 
+                            msg, 
+                            "double equality assertion failed" );
 }
 
 
-#endif
-
-
-}
+CPPUNIT_NS_END

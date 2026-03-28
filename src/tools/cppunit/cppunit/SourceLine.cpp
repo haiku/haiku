@@ -1,22 +1,40 @@
 #include <cppunit/SourceLine.h>
 
 
-using std::string;
+CPPUNIT_NS_BEGIN
 
-namespace CppUnit
-{
 
 SourceLine::SourceLine() :
+    m_fileName(),
     m_lineNumber( -1 )
 {
 }
 
 
-SourceLine::SourceLine( const string &fileName,
-                        int lineNumber ) :
-    m_fileName( fileName ),
-    m_lineNumber( lineNumber )
+SourceLine::SourceLine( const SourceLine &other )
+   : m_fileName( other.m_fileName.c_str() )
+   , m_lineNumber( other.m_lineNumber )
 {
+}
+
+
+SourceLine::SourceLine( const std::string &fileName,
+                        int lineNumber )
+   : m_fileName( fileName.c_str() )
+   , m_lineNumber( lineNumber )
+{
+}
+
+
+SourceLine &
+SourceLine::operator =( const SourceLine &other )
+{
+   if ( this != &other )
+   {
+      m_fileName = other.m_fileName.c_str();
+      m_lineNumber = other.m_lineNumber;
+   }
+   return *this;
 }
 
 
@@ -25,28 +43,28 @@ SourceLine::~SourceLine()
 }
 
 
-bool
+bool 
 SourceLine::isValid() const
 {
   return !m_fileName.empty();
 }
 
 
-int
+int 
 SourceLine::lineNumber() const
 {
   return m_lineNumber;
 }
 
 
-string
+std::string 
 SourceLine::fileName() const
 {
   return m_fileName;
 }
 
 
-bool
+bool 
 SourceLine::operator ==( const SourceLine &other ) const
 {
   return m_fileName == other.m_fileName  &&
@@ -54,11 +72,11 @@ SourceLine::operator ==( const SourceLine &other ) const
 }
 
 
-bool
+bool 
 SourceLine::operator !=( const SourceLine &other ) const
 {
   return !( *this == other );
 }
 
 
-} // namespace CppUnit
+CPPUNIT_NS_END

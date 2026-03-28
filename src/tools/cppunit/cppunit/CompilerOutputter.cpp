@@ -1,22 +1,23 @@
-#include <algorithm>
-#include <cppunit/NotEqualException.h>
+#include <cppunit/config/SourcePrefix.h>
+#include <cppunit/Exception.h>
 #include <cppunit/SourceLine.h>
 #include <cppunit/TestFailure.h>
 #include <cppunit/TestResultCollector.h>
 #include <cppunit/CompilerOutputter.h>
+#include <algorithm>
+#include <cppunit/tools/StringTools.h>
 
 
-using std::endl;
-using std::ostream;
-using std::string;
+CPPUNIT_NS_BEGIN
 
-namespace CppUnit
-{
 
 CompilerOutputter::CompilerOutputter( TestResultCollector *result,
-                                      ostream &stream ) :
-    m_result( result ),
-    m_stream( stream )
+                                      OStream &stream,
+                                      const std::string &locationFormat )
+    : m_result( result )
+    , m_stream( stream )
+    , m_locationFormat( locationFormat )
+    , m_wrapColumn( CPPUNIT_WRAP_COLUMN )
 {
 }
 
@@ -26,35 +27,39 @@ CompilerOutputter::~CompilerOutputter()
 }
 
 
-CompilerOutputter *
-CompilerOutputter::defaultOutputter( TestResultCollector *result,
-                                     ostream &stream )
+void 
+CompilerOutputter::setLocationFormat( const std::string &locationFormat )
 {
-  return new CompilerOutputter( result, stream );
-// For automatic adpatation...
-//  return new CPPUNIT_DEFAULT_OUTPUTTER( result, stream );
+  m_locationFormat = locationFormat;
 }
 
 
-void
+CompilerOutputter *
+CompilerOutputter::defaultOutputter( TestResultCollector *result,
+                                     OStream &stream )
+{
+  return new CompilerOutputter( result, stream );
+}
+
+
+void 
 CompilerOutputter::write()
 {
   if ( m_result->wasSuccessful() )
-    printSucess();
+    printSuccess();
   else
     printFailureReport();
 }
 
 
-void
-CompilerOutputter::printSucess()
+void 
+CompilerOutputter::printSuccess()
 {
-  m_stream  << "OK (" << m_result->runTests()  << ")"
-            <<  endl;
+  m_stream  << "OK (" << m_result->runTests()  << ")\n";
 }
 
 
-void
+void 
 CompilerOutputter::printFailureReport()
 {
   printFailuresList();
@@ -62,7 +67,7 @@ CompilerOutputter::printFailureReport()
 }
 
 
-void
+void 
 CompilerOutputter::printFailuresList()
 {
   for ( int index =0; index < m_result->testFailuresTotal(); ++index)
@@ -72,7 +77,7 @@ CompilerOutputter::printFailuresList()
 }
 
 
-void
+void 
 CompilerOutputter::printFailureDetail( TestFailure *failure )
 {
   printFailureLocation( failure->sourceLine() );
@@ -81,126 +86,131 @@ CompilerOutputter::printFailureDetail( TestFailure *failure )
   printFailureMessage( failure );
 }
 
-
-void
+ 
+void 
 CompilerOutputter::printFailureLocation( SourceLine sourceLine )
 {
-  if ( sourceLine.isValid() )
-    m_stream  <<  sourceLine.fileName()
-              <<  "("  << sourceLine.lineNumber()  << ") : ";
-  else
+  if ( !sourceLine.isValid() )
+  {
     m_stream  <<  "##Failure Location unknown## : ";
+    return;
+  }
+
+  std::string location;
+  for ( unsigned int index = 0; index < m_locationFormat.length(); ++index )
+  {
+    char c = m_locationFormat[ index ];
+    if ( c == '%'  &&  ( index+1 < m_locationFormat.length() ) )
+    {
+      char command = m_locationFormat[index+1];
+      if ( processLocationFormatCommand( command, sourceLine ) )
+      {
+        ++index;
+        continue;
+      }
+    }
+
+    m_stream  << c;
+  }
 }
 
 
-void
+bool 
+CompilerOutputter::processLocationFormatCommand( char command, 
+                                                 const SourceLine &sourceLine )
+{
+  switch ( command )
+  {
+  case 'p':
+    m_stream  <<  sourceLine.fileName();
+    return true;
+  case 'l':
+    m_stream  <<  sourceLine.lineNumber();
+    return true;
+  case 'f':
+    m_stream  <<  extractBaseName( sourceLine.fileName() );
+    return true;
+  }
+  
+  return false;
+}
+
+
+std::string 
+CompilerOutputter::extractBaseName( const std::string &fileName ) const
+{
+  int indexLastDirectorySeparator = fileName.find_last_of( '/' );
+  
+  if ( indexLastDirectorySeparator < 0 )
+    indexLastDirectorySeparator = fileName.find_last_of( '\\' );
+  
+  if ( indexLastDirectorySeparator < 0 )
+    return fileName;
+
+  return fileName.substr( indexLastDirectorySeparator +1 );
+}
+
+
+void 
 CompilerOutputter::printFailureType( TestFailure *failure )
 {
   m_stream  <<  (failure->isError() ? "Error" : "Assertion");
 }
 
 
-void
+void 
 CompilerOutputter::printFailedTestName( TestFailure *failure )
 {
-  m_stream  <<  endl;
-  m_stream  <<  "Test name: "  <<  failure->failedTestName();
+  m_stream  <<  "\nTest name: "  <<  failure->failedTestName();
 }
 
 
-void
+void 
 CompilerOutputter::printFailureMessage( TestFailure *failure )
 {
-  m_stream  <<  endl;
+  m_stream  <<  "\n";
   Exception *thrownException = failure->thrownException();
-  if ( thrownException->isInstanceOf( NotEqualException::type() ) )
-    printNotEqualMessage( thrownException );
-  else
-    printDefaultMessage( thrownException );
-  m_stream  <<  endl;
+  m_stream  << thrownException->message().shortDescription()  <<  "\n";
+
+  std::string message = thrownException->message().details();
+  if ( m_wrapColumn > 0 )
+    message = StringTools::wrap( message, m_wrapColumn );
+
+  m_stream  <<  message  <<  "\n";
 }
 
 
-void
-CompilerOutputter::printNotEqualMessage( Exception *thrownException )
-{
-  NotEqualException *e = (NotEqualException *)thrownException;
-  m_stream  <<  wrap( "- Expected : " + e->expectedValue() );
-  m_stream  <<  endl;
-  m_stream  <<  wrap( "- Actual   : " + e->actualValue() );
-  m_stream  <<  endl;
-  if ( !e->additionalMessage().empty() )
-  {
-    m_stream  <<  wrap( e->additionalMessage() );
-    m_stream  <<  endl;
-  }
-}
-
-
-void
-CompilerOutputter::printDefaultMessage( Exception *thrownException )
-{
-  string wrappedMessage = wrap( thrownException->what() );
-  m_stream  <<  wrappedMessage  << endl;
-}
-
-
-void
+void 
 CompilerOutputter::printStatistics()
 {
-  m_stream  <<  "Failures !!!"  <<  endl;
+  m_stream  <<  "Failures !!!\n";
   m_stream  <<  "Run: "  <<  m_result->runTests()  << "   "
             <<  "Failure total: "  <<  m_result->testFailuresTotal()  << "   "
             <<  "Failures: "  <<  m_result->testFailures()  << "   "
             <<  "Errors: "  <<  m_result->testErrors()
-            <<  endl;
+            <<  "\n";
 }
 
 
-string
-CompilerOutputter::wrap( string message )
+void 
+CompilerOutputter::setWrapColumn( int wrapColumn )
 {
-  Lines lines = splitMessageIntoLines( message );
-  string wrapped;
-  for ( Lines::iterator it = lines.begin(); it != lines.end(); ++it )
-  {
-    string line( *it );
-    const int maxLineLength = 80;
-    int index =0;
-    while ( index < (int)line.length() )
-    {
-      string line( line.substr( index, maxLineLength ) );
-      wrapped += line;
-      index += maxLineLength;
-      if ( index < (int)line.length() )
-        wrapped += "\n";
-    }
-    wrapped += '\n';
-  }
-  return wrapped;
+  m_wrapColumn = wrapColumn;
 }
 
 
-CompilerOutputter::Lines
-CompilerOutputter::splitMessageIntoLines( string message )
+void 
+CompilerOutputter::setNoWrap()
 {
-  Lines lines;
-
-  string::iterator itStart = message.begin();
-  while ( true )
-  {
-    string::iterator itEol = find( itStart,
-                                             message.end(),
-                                             '\n' );
-    lines.push_back( message.substr( itStart - message.begin(),
-                                     itEol - itStart ) );
-    if ( itEol == message.end() )
-      break;
-    itStart = itEol +1;
-  }
-  return lines;
+  m_wrapColumn = 0;
 }
 
 
+int 
+CompilerOutputter::wrapColumn() const
+{
+  return m_wrapColumn;
+}
 
-}  // namespace CppUnit
+
+CPPUNIT_NS_END

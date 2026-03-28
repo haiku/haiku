@@ -1,44 +1,59 @@
 #include <cppunit/Portability.h>
-
-#if CPPUNIT_USE_TYPEINFO_NAME
+#include <cppunit/extensions/TypeInfoHelper.h>
 
 #include <string>
-#include <cppunit/extensions/TypeInfoHelper.h>
-#if __GNUC__ > 2
+
+#if CPPUNIT_HAVE_GCC_ABI_DEMANGLE
+#include <cstdlib>
 #include <cxxabi.h>
 #endif
 
 
-using std::string;
-using std::type_info;
+CPPUNIT_NS_BEGIN
 
-namespace CppUnit {
-
-string
-TypeInfoHelper::getClassName( const type_info &info )
+std::string 
+TypeInfoHelper::getClassName( const std::type_info &info )
 {
-    static const string classPrefix( "class " );
-    string name( info.name() );
+#if defined(CPPUNIT_HAVE_GCC_ABI_DEMANGLE)  &&  CPPUNIT_HAVE_GCC_ABI_DEMANGLE
 
-#if __GNUC__ > 2
-    int status = 0;
-    char* demangled_ptr = abi::__cxa_demangle(info.name(), NULL, NULL, &status);
-    if (status == 0) {
-        name = demangled_ptr;
-    }
-#endif
+  int status = 0;
+  char* c_name = 0;
 
-    bool has_class_prefix = 0 ==
-#if CPPUNIT_FUNC_STRING_COMPARE_STRING_FIRST
-	name.compare( classPrefix, 0, classPrefix.length() );
-#else
-    name.compare( 0, classPrefix.length(), classPrefix );
-#endif
+  const char* c_origName = info.name();
+  if(c_origName[0] == '*')
+      ++c_origName;
+  c_name = abi::__cxa_demangle( c_origName, 0, 0, &status ); 
 
-    return has_class_prefix ? name.substr( classPrefix.length() ) : name;
+  std::string name;
+  if(c_name)
+  {
+      name = std::string( c_name );
+      free( c_name );  
+  }
+  else
+  {
+      name = std::string( c_origName );
+  }
+
+#else   // CPPUNIT_HAVE_GCC_ABI_DEMANGLE
+
+  static std::string classPrefix( "class " );
+  std::string name( info.name() );
+
+  // Work around gcc 3.0 bug: strip number before type name.
+  unsigned int firstNotDigitIndex = 0;
+  while ( firstNotDigitIndex < name.length()  &&
+          name[firstNotDigitIndex] >= '0'  &&
+          name[firstNotDigitIndex] <= '9' )
+    ++firstNotDigitIndex;
+  name = name.substr( firstNotDigitIndex );
+
+  if ( name.substr( 0, classPrefix.length() ) == classPrefix )
+    return name.substr( classPrefix.length() );
+
+#endif  // CPPUNIT_HAVE_GCC_ABI_DEMANGLE
+
+  return name;
 }
 
-
-} //  namespace CppUnit
-
-#endif
+CPPUNIT_NS_END

@@ -1,93 +1,117 @@
 #include <cppunit/Portability.h>
-#include <typeinfo>
+#include <cppunit/Exception.h>
+#include <cppunit/Protector.h>
+#include <cppunit/TestCase.h>
+#include <cppunit/TestResult.h>
 #include <stdexcept>
 
-#include "cppunit/TestCase.h"
-#include "cppunit/Exception.h"
-#include "cppunit/TestResult.h"
+#if defined(CPPUNIT_USE_TYPEINFO_NAME)
+#  include <typeinfo>
+#endif
 
+CPPUNIT_NS_BEGIN
 
-using std::exception;
-using std::string;
-
-namespace CppUnit {
-
-/// Create a default TestResult
-CppUnit::TestResult*
-TestCase::defaultResult()
+/*! \brief Functor to call test case method (Implementation).
+ *
+ * Implementation detail.
+ */
+class TestCaseMethodFunctor : public Functor
 {
-  return new TestResult;
-}
+public:
+  typedef void (TestCase::*Method)();
 
-
-/// Run the test and catch any exceptions that are triggered by it
-void
-TestCase::run( TestResult *result )
-{
-  result->startTest(this);
-
-  try {
-	  setUp();
-
-	  try {
-	    runTest();
-	  }
-	  catch ( Exception &e ) {
-	    Exception *copy = e.clone();
-	    result->addFailure( this, copy );
-	  }
-	  catch ( exception &e ) {
-	    result->addError( this, new Exception( e.what() ) );
-	  }
-	  catch (...) {
-	    Exception *e = new Exception( "caught unknown exception" );
-	    result->addError( this, e );
-	  }
-
-	  try {
-	    tearDown();
-	  }
-	  catch (...) {
-	    result->addError( this, new Exception( "tearDown() failed" ) );
-	  }
-  }
-  catch (...) {
-	  result->addError( this, new Exception( "setUp() failed" ) );
+  TestCaseMethodFunctor( TestCase *target,
+                         Method method )
+     : m_target( target )
+     , m_method( method )
+  {
   }
 
-  result->endTest( this );
-}
+  bool operator()() const
+  {
+    (m_target->*m_method)();
+    return true;
+  }
 
-
-/// A default run method
-TestResult *
-TestCase::run()
-{
-  TestResult *result = defaultResult();
-
-  run (result);
-  return result;
-}
-
-
-/// All the work for runTest is deferred to subclasses
-void
-TestCase::runTest()
-{
-}
+private:
+  TestCase *m_target;
+  Method m_method;
+};
 
 
 /** Constructs a test case.
  *  \param name the name of the TestCase.
  **/
-TestCase::TestCase( string name )
+TestCase::TestCase( const std::string &name )
     : m_name(name)
 {
 }
 
 
+/// Run the test and catch any exceptions that are triggered by it 
+void 
+TestCase::run( TestResult *result )
+{
+  result->startTest(this);
+/*
+  try {
+    setUp();
+
+    try {
+      runTest();
+    }
+    catch ( Exception &e ) {
+      Exception *copy = e.clone();
+      result->addFailure( this, copy );
+    }
+    catch ( std::exception &e ) {
+      result->addError( this, new Exception( Message( "uncaught std::exception", 
+                                                      e.what() ) ) );
+    }
+    catch (...) {
+      Exception *e = new Exception( Message( "uncaught unknown exception" ) );
+      result->addError( this, e );
+    }
+
+    try {
+      tearDown();
+    }
+    catch (...) {
+      result->addError( this, new Exception( Message( "tearDown() failed" ) ) );
+    }
+  }
+  catch (...) {
+    result->addError( this, new Exception( Message( "setUp() failed" ) ) );
+  }
+*/
+  if ( result->protect( TestCaseMethodFunctor( this, &TestCase::setUp ),
+                        this,
+                       "setUp() failed" ) )
+  {
+    result->protect( TestCaseMethodFunctor( this, &TestCase::runTest ),
+                     this );
+  }
+
+  result->protect( TestCaseMethodFunctor( this, &TestCase::tearDown ),
+                   this,
+                   "tearDown() failed" );
+
+  result->endTest( this );
+}
+
+
+/// All the work for runTest is deferred to subclasses 
+void 
+TestCase::runTest()
+{
+}
+
+
 /** Constructs a test case for a suite.
- *  This TestCase is intended for use by the TestCaller and should not
+ * \deprecated This constructor was used by fixture when TestFixture did not exist.
+ *             Have your fixture inherits TestFixture instead of TestCase.
+ * \internal
+ *  This TestCase was intended for use by the TestCaller and should not
  *  be used by a test case for which run() is called.
  **/
 TestCase::TestCase()
@@ -102,37 +126,12 @@ TestCase::~TestCase()
 }
 
 
-/// Returns a count of all the tests executed
-int
-TestCase::countTestCases() const
-{
-  return 1;
-}
-
-
 /// Returns the name of the test case
-string
+std::string 
 TestCase::getName() const
-{
-  return m_name;
+{ 
+  return m_name; 
 }
+  
 
-
-/// Returns the name of the test case instance
-string
-TestCase::toString() const
-{
-  string className;
-
-#if CPPUNIT_USE_TYPEINFO_NAME
-  const std::type_info& thisClass = typeid( *this );
-  className = thisClass.name();
-#else
-  className = "TestCase";
-#endif
-
-  return className + "." + getName();
-}
-
-
-} // namespace CppUnit
+CPPUNIT_NS_END
