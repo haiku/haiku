@@ -558,21 +558,29 @@ InstallerWindow::MessageReceived(BMessage *msg)
 				fBeginButton->SetEnabled(
 					!fDriveSetupLaunched && !fBootManagerLaunched);
 				_DisableInterface(fDriveSetupLaunched || fBootManagerLaunched);
+
+				bool translateAppname = BLocaleRoster::Default()->IsFilesystemTranslationPreferred();
 				if (fDriveSetupLaunched && fBootManagerLaunched) {
-					_SetStatusMessage(B_TRANSLATE("Running BootManager and "
-						"DriveSetup" B_UTF8_ELLIPSIS
-						"\n\nClose both applications to continue with the "
-						"installation."));
+					BString text(B_TRANSLATE(
+						"Running %bootmanager% and %drivesetup%" B_UTF8_ELLIPSIS
+						"\n\nClose both applications to continue with the installation."));
+					text.ReplaceFirst("%bootmanager%",
+						translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+					text.ReplaceFirst("%drivesetup%",
+						translateAppname ? B_TRANSLATE("DriveSetup") : "DriveSetup");
+					_SetStatusMessage(text);
 				} else if (fDriveSetupLaunched) {
-					_SetStatusMessage(B_TRANSLATE("Running DriveSetup"
-						B_UTF8_ELLIPSIS
-						"\n\nClose DriveSetup to continue with the "
-						"installation."));
+					BString text(B_TRANSLATE("Running %drivesetup%" B_UTF8_ELLIPSIS
+						"\n\nClose %drivesetup% to continue with the installation."));
+					text.ReplaceAll("%drivesetup%",
+						translateAppname ? B_TRANSLATE("DriveSetup") : "DriveSetup");
+					_SetStatusMessage(text);
 				} else if (fBootManagerLaunched) {
-					_SetStatusMessage(B_TRANSLATE("Running BootManager"
-						B_UTF8_ELLIPSIS
-						"\n\nClose BootManager to continue with the "
-						"installation."));
+					BString text(B_TRANSLATE("Running %bootmanager%" B_UTF8_ELLIPSIS
+						"\n\nClose %bootmanager% to continue with the installation."));
+					text.ReplaceAll("%bootmanager%",
+						translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+					_SetStatusMessage(text);
 				} else {
 					// If neither DriveSetup nor Bootman is running, we need
 					// to scan partitions in case DriveSetup has quit, or
@@ -606,27 +614,50 @@ InstallerWindow::QuitRequested()
 		// This means Deskbar is not running, i.e. Installer is the only
 		// thing on the screen and we will reboot the machine once it quits.
 
+		bool translateAppname = BLocaleRoster::Default()->IsFilesystemTranslationPreferred();
 		if (fDriveSetupLaunched && fBootManagerLaunched) {
-			BAlert* alert = new BAlert(B_TRANSLATE("Quit BootManager and "
-				"DriveSetup"),	B_TRANSLATE("Please close the BootManager "
-				"and DriveSetup windows before closing the Installer window."),
-				B_TRANSLATE("OK"));
+			BString title(B_TRANSLATE("Quit %bootmanager% and %drivesetup%"));
+			title.ReplaceFirst(
+				"%bootmanager%", translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+			title.ReplaceFirst(
+				"%drivesetup%", translateAppname ? B_TRANSLATE("DriveSetup") : "DriveSetup");
+			BString text(B_TRANSLATE("Please close the %bootmanager% and %drivesetup% windows "
+				"before closing the %installer% window."));
+			text.ReplaceFirst(
+				"%bootmanager%", translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+			text.ReplaceFirst(
+				"%drivesetup%", translateAppname ? B_TRANSLATE("DriveSetup") : "DriveSetup");
+			text.ReplaceFirst("%installer%", B_TRANSLATE_SYSTEM_NAME("Installer"));
+
+			BAlert* alert = new BAlert(title, text, B_TRANSLATE("OK"));
 			alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 			alert->Go();
 			return false;
 		}
 		if (fDriveSetupLaunched) {
-			BAlert* alert = new BAlert(B_TRANSLATE("Quit DriveSetup"),
-				B_TRANSLATE("Please close the DriveSetup window before "
-				"closing the Installer window."), B_TRANSLATE("OK"));
+			BString title(B_TRANSLATE("Quit %drivesetup%"));
+			title.ReplaceFirst(
+				"%drivesetup%", translateAppname ? B_TRANSLATE("DriveSetup") : "DriveSetup");
+			BString text(B_TRANSLATE("Please close the DriveSetup window before closing the "
+				"%installer% window."));
+			text.ReplaceFirst("%installer%", B_TRANSLATE_SYSTEM_NAME("Installer"));
+
+			BAlert* alert = new BAlert(title, text, B_TRANSLATE("OK"));
 			alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 			alert->Go();
 			return false;
 		}
 		if (fBootManagerLaunched) {
-			BAlert* alert = new BAlert(B_TRANSLATE("Quit BootManager"),
-				B_TRANSLATE("Please close the BootManager window before "
-				"closing the Installer window."), B_TRANSLATE("OK"));
+			BString title(B_TRANSLATE("Quit %bootmanager%"));
+			title.ReplaceFirst(
+				"%bootmanager%", translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+			BString text(B_TRANSLATE("Please close the %bootmanager% window before closing the "
+				"%installer% window."));
+			text.ReplaceFirst(
+				"%bootmanager%", translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+			text.ReplaceFirst("%installer%", B_TRANSLATE_SYSTEM_NAME("Installer"));
+
+			BAlert* alert = new BAlert(title, text, B_TRANSLATE("OK"));
 			alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 			alert->Go();
 			return false;
@@ -691,9 +722,12 @@ InstallerWindow::_LaunchDriveSetup()
 		BEntry entry(path.Path());
 		entry_ref ref;
 		if (entry.GetRef(&ref) != B_OK || be_roster->Launch(&ref) != B_OK) {
-			BAlert* alert = new BAlert("error", B_TRANSLATE("DriveSetup, the "
-				"application to configure disk partitions, could not be "
-				"launched."), B_TRANSLATE("OK"));
+			bool translateAppname = BLocaleRoster::Default()->IsFilesystemTranslationPreferred();
+			BString text(B_TRANSLATE("%drivesetup%, the application to configure disk partitions, "
+				"could not be launched."));
+			text.ReplaceFirst(
+				"%drivesetup%", translateAppname ? B_TRANSLATE("DriveSetup") : "DriveSetup");
+			BAlert* alert = new BAlert("error", text, B_TRANSLATE("OK"));
 			alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 			alert->Go();
 		}
@@ -720,11 +754,16 @@ InstallerWindow::_LaunchBootManager()
 		BEntry entry(path.Path());
 		entry_ref ref;
 		if (entry.GetRef(&ref) != B_OK || be_roster->Launch(&ref) != B_OK) {
-			BAlert* alert = new BAlert(
-				B_TRANSLATE("Failed to launch BootManager"),
-				B_TRANSLATE("BootManager, the application to configure the "
-					"Haiku boot menu, could not be launched."),
-				B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT);
+			bool translateAppname = BLocaleRoster::Default()->IsFilesystemTranslationPreferred();
+			BString title(B_TRANSLATE("Failed to launch %bootmanager%"));
+			title.ReplaceFirst(
+				"%bootmanager%", translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+			BString text(B_TRANSLATE("%bootmanager%, the application to configure the Haiku "
+				"boot menu, could not be launched."));
+			text.ReplaceFirst(
+				"%bootmanager%", translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+			BAlert* alert = new BAlert(title, text,	B_TRANSLATE("OK"),
+				NULL, NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT);
 			alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 			alert->Go();
 		}

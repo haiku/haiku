@@ -32,7 +32,7 @@ EULAWindow::EULAWindow()
 {
 	BString infoText;
 	infoText << B_TRANSLATE(
-		"Welcome to the Haiku Installer!\n\n");
+		"Welcome to Haiku's %installer%!\n\n");
 	infoText << B_TRANSLATE(
 		"IMPORTANT INFORMATION BEFORE INSTALLING HAIKU\n\n");
 	infoText << B_TRANSLATE(
@@ -44,27 +44,36 @@ EULAWindow::EULAWindow()
 		"emulator), you may want to prepare a hard disk partition from "
 		"another OS (you could, for example, use a GParted Live-CD, which "
 		"can also resize existing partitions to make room).\n"
-		"You can also set up partitions by launching DriveSetup from "
-		"Installer, but you won't be able to resize existing partitions with "
-		"it. While DriveSetup has been quite thoroughly tested over the "
+		"You can also set up partitions by launching %drivesetup% from "
+		"%installer%, but you won't be able to resize existing partitions with "
+		"it. While %drivesetup% has been quite thoroughly tested over the "
 		"years, it's recommended to have up-to-date backups of the other "
 		"partitions on your system. Just in case" B_UTF8_ELLIPSIS);
 	infoText << "\n\n\n";
 	infoText << B_TRANSLATE(
-		"2)   The Installer will make the Haiku partition itself bootable, "
+		"2)   The %installer% will make the Haiku partition itself bootable, "
 		"but takes no steps to integrate Haiku into an existing boot menu. "
 		"If you have GRUB already installed, you can add Haiku to it.\n"
 		"For details, please consult the guide on booting Haiku on our "
 		"website at https://www.haiku-os.org/guides/booting.\n"
-		"Or you can set up a boot menu from Installer's \"Tools\" menu, see "
-		"the Haiku User Guide's topic on the application \"BootManager\"."
+		"Or you can set up a boot menu from %installer%'s \"Tools\" menu, see "
+		"the Haiku User Guide's topic on the application \"%bootmanager%\"."
 		"\n\n\n");
 	infoText << B_TRANSLATE(
 		"3)   When you successfully boot into Haiku for the first time, make "
 		"sure to read our \"User Guide\" and take the \"Quick Tour\". There "
-		"are links on the Desktop and in WebPositive's bookmarks.\n\n");
+		"are links on the Desktop and in %webpositive%'s bookmarks.\n\n");
 	infoText << B_TRANSLATE(
 		"Have fun and thanks for trying out Haiku!");
+
+	infoText.ReplaceAll("%installer%", B_TRANSLATE_SYSTEM_NAME("Installer"));
+	bool translateAppname = BLocaleRoster::Default()->IsFilesystemTranslationPreferred();
+	infoText.ReplaceFirst("%bootmanager%",
+		translateAppname ? B_TRANSLATE("BootManager") : "BootManager");
+	infoText.ReplaceAll("%drivesetup%",
+		translateAppname ? B_TRANSLATE("DriveSetup") : "DriveSetup");
+	infoText.ReplaceFirst("%webpositive%",
+		translateAppname ? B_TRANSLATE("WebPositive") : "WebPositive");
 
 	BTextView* textView = new BTextView("eula", be_plain_font, NULL, B_WILL_DRAW);
 	textView->SetInsets(10, 10, 10, 10);
