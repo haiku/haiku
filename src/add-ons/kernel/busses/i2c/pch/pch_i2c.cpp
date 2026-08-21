@@ -405,11 +405,16 @@ init_bus(device_node* node, void** bus_cookie)
 		B_KERNEL_READ_AREA | B_KERNEL_WRITE_AREA,
 		(void **)&bus->registers);
 
-	// init bus
+	// Initialize the bus
+	// TODO this register doesn't seem to exist in Intel 500 series documentation?
 	uint32 version = read32(bus->registers + PCH_IC_COMP_VERSION);
 	TRACE_ALWAYS("version 0x%" B_PRIx32 "\n", version);
 
 	if (bus->version >= PCH_SKYLAKE) {
+		// According to Intel we should tell the device about its own physical address
+		write32(bus->registers + PCH_SUP_REMAP_ADDR_LO, bus->base_addr);
+		write32(bus->registers + PCH_SUP_REMAP_ADDR_HI, bus->base_addr >> 32);
+
 		bus->capabilities = read32(bus->registers + PCH_SUP_CAPABLITIES);
 		TRACE_ALWAYS("init_bus() 0x%" B_PRIx32 " (0x%" B_PRIx32 ")\n",
 			(bus->capabilities >> PCH_SUP_CAPABLITIES_TYPE_SHIFT) & PCH_SUP_CAPABLITIES_TYPE_MASK,

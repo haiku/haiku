@@ -17,7 +17,7 @@
 #define PCH_IC_CON_SLAVE_DISABLE	0x40
 #define PCH_IC_CON_TX_EMPTY_CTRL	0x100
 #define PCH_IC_TAR				0x04
-#define PCH_IC_HS_MADDR			0x08
+#define PCH_IC_HS_MADDR			0x0c
 #define PCH_IC_DATA_CMD			0x10
 #define PCH_IC_DATA_CMD_READ		(1 << 8)
 #define PCH_IC_DATA_CMD_STOP		(1 << 9)
@@ -72,6 +72,8 @@
 #define PCH_IC_ENABLE_STATUS	0x9c
 #define PCH_IC_FS_SPKLEN		0xa0
 #define PCH_IC_CLR_RESTRART_DET	0xa8
+
+// TODO this "COMP" section is not present in 500 series documentation?
 #define PCH_IC_COMP_PARAM1		0xf4
 #define PCH_IC_COMP_PARAM1_RX(x)	(1 + (((x) >> 8) & 0xff))
 #define PCH_IC_COMP_PARAM1_TX(x)	(1 + (((x) >> 16) & 0xff))
