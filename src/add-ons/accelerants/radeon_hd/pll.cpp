@@ -150,6 +150,21 @@ pll_limit_probe(pll_info* pll)
 	pll->pllInMax = B_LENDIAN_TO_HOST_INT16(
 		firmwareInfo->info.usMaxPixelClockPLL_Input) * 10;
 
+	// Ensure reference divider stays inside the window the card reports
+	if (pll->pllInMin > 0 && pll->pllInMax > 0) {
+		uint32 minRefDiv = (pll->referenceFreq + pll->pllInMax - 1) / pll->pllInMax;
+		uint32 maxRefDiv = pll->referenceFreq / pll->pllInMin;
+		if (minRefDiv > pll->minRefDiv)
+			pll->minRefDiv = minRefDiv;
+		if (maxRefDiv > 0 && maxRefDiv < pll->maxRefDiv)
+			pll->maxRefDiv = maxRefDiv;
+		if (pll->maxRefDiv < pll->minRefDiv) {
+			// No divider satisfies the window; keep the default.
+			pll->minRefDiv = REF_DIV_MIN;
+			pll->maxRefDiv = REF_DIV_LIMIT;
+		}
+	}
+
 	TRACE("%s: referenceFreq: %" B_PRIu32 "; pllOutMin: %" B_PRIu32 "; "
 		" pllOutMax: %" B_PRIu32 "; pllInMin: %" B_PRIu32 ";"
 		"pllInMax: %" B_PRIu32 "\n", __func__, pll->referenceFreq,
@@ -439,6 +454,16 @@ pll_compute(pll_info* pll)
 		TRACE("%s: performing fractional feedback calculations\n", __func__);
 
 		while (pll->referenceDiv <= pll->maxRefDiv) {
+			// Skip reference dividers that put the PLL input beyond the
+			// window the card supports.
+			if (pll->pllInMin > 0 && pll->pllInMax > 0) {
+				uint32 pllIn = pll->referenceFreq / pll->referenceDiv;
+				if (pllIn < pll->pllInMin || pllIn > pll->pllInMax) {
+					pll->referenceDiv++;
+					continue;
+				}
+			}
+
 			// get feedback divider
 			uint32 retroEncabulator = pll->postDiv * pll->referenceDiv;
 
@@ -481,6 +506,9 @@ pll_compute(pll_info* pll)
 				pll->referenceDiv++;
 		}
 	}
+
+	if (pll->referenceDiv > pll->maxRefDiv)
+		pll->referenceDiv = pll->maxRefDiv;
 
 	if (pll->referenceDiv == 0 || pll->postDiv == 0) {
 		TRACE("%s: Caught division by zero of post or reference divider\n",
