@@ -354,12 +354,12 @@ pll_compute_post_divider(pll_info* pll)
 		if ((pll->flags & PLL_IS_LCD) != 0)
 			vco = pll->lcdPllOutMin;
 		else
-			vco = pll->pllOutMax;
+			vco = pll->pllOutMin;
 	} else {
 		if ((pll->flags & PLL_IS_LCD) != 0)
 			vco = pll->lcdPllOutMax;
 		else
-			vco = pll->pllOutMin;
+			vco = pll->pllOutMax;
 	}
 
 	TRACE("%s: vco = %" B_PRIu32 "\n", __func__, vco);
