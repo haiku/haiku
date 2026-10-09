@@ -408,6 +408,9 @@ DelayedMessageData::MergeData(DelayedMessageData* other)
 
 	if (other->fMergeMode == DM_MERGE_CANCEL) {
 		MergeTargets(other);
+		// Use the earlier scheduled time of the two messages
+		if (other->fScheduledTime < fScheduledTime)
+			fScheduledTime = other->fScheduledTime;
 		return true;
 	}
 
@@ -449,6 +452,10 @@ DelayedMessageData::MergeData(DelayedMessageData* other)
 		// has not.  So this reduces memory allocations.
 		memcpy(attached->data, otherAttached->constData, attached->size);
 	}
+
+	// Use the earlier scheduled time of the two messages
+	if (other->fScheduledTime < fScheduledTime)
+		fScheduledTime = other->fScheduledTime;
 
 	return true;
 }
@@ -654,7 +661,19 @@ ScheduledMessage::operator<(const ScheduledMessage& other) const
 int
 CompareMessages(const ScheduledMessage* one, const ScheduledMessage* two)
 {
-	return *one < *two;
+	if (one == NULL || !one->IsValid())
+		return (two == NULL || !two->IsValid()) ? 0 : 1;
+
+	if (two == NULL || !two->IsValid())
+		return -1;
+
+	if (one->ScheduledTime() < two->ScheduledTime())
+		return -1;
+
+	if (one->ScheduledTime() > two->ScheduledTime())
+		return 1;
+
+	return 0;
 }
 
 
@@ -697,8 +716,13 @@ DelayedMessageSender::ScheduleMessage(DelayedMessage& message)
 	ScheduledMessage* pending = NULL;
 	for (int32 index = 0; index < fMessages.CountItems(); ++index) {
 		pending = fMessages.ItemAt(index);
-		if (pending->Merge(message))
+		if (pending->Merge(message)) {
+			// Merge might have updated scheduled time, so re-sort
+			fMessages.SortItems(&CompareMessages);
+			// Wake up thread for the new (possibly earlier) scheduled time
+			_Wakeup(pending->ScheduledTime());
 			return B_OK;
+		}
 	}
 
 	// Guess not, add it to our list!
@@ -845,12 +869,13 @@ DelayedMessageSender::_SendDelayedMessages()
 
 		fMessages.SortItems(&CompareMessages);
 		message = fMessages.ItemAt(0);
-		bigtime_t timeout = message->ScheduledTime() - time;
+		bigtime_t nextWakeup = message->ScheduledTime();
 
-		if (timeout < 0)
-			timeout = DM_MINIMUM_DELAY;
+		// If it's already past due, wake up after minimum delay
+		if (nextWakeup <= time)
+			nextWakeup = system_time() + DM_MINIMUM_DELAY;
 
-		atomic_set64(&fScheduledWakeup, timeout);
+		atomic_set64(&fScheduledWakeup, nextWakeup);
 	}
 
 	fLock.Unlock();
