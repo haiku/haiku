@@ -138,6 +138,10 @@ private:
 			int					fBlockAlign;
 
 			color_space			fOutputColorSpace;
+			int32				fOutputWidth;
+			int32				fOutputHeight;
+									// video only: set on first frame
+
 			int32				fOutputFrameCount;
 			float				fOutputFrameRate;
 									// only for audio streams

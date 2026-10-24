@@ -108,6 +108,8 @@ AVCodecDecoder::AVCodecDecoder()
 	fBlockAlign(0),
 
 	fOutputColorSpace(B_NO_COLOR_SPACE),
+	fOutputWidth(0),
+	fOutputHeight(0),
 	fOutputFrameCount(0),
 	fOutputFrameRate(1.0),
 	fOutputFrameSize(0),
@@ -515,6 +517,9 @@ AVCodecDecoder::_NegotiateVideoOutputFormat(media_format* inOutFormat)
 #else
 	fFormatConversionFunc = 0;
 #endif
+
+	fOutputWidth = 0;
+	fOutputHeight = 0;
 
 	free(fChunkBuffer);
 	fChunkBuffer = NULL;
@@ -1511,6 +1516,20 @@ AVCodecDecoder::_CopyChunkToChunkBufferAndAddPadding(const void* chunk,
 status_t
 AVCodecDecoder::_HandleNewVideoFrameAndUpdateSystemState()
 {
+	// TODO: we should support size changes
+	if (fOutputWidth == 0 || fOutputHeight == 0) {
+		fOutputWidth = fRawDecodedPicture->width;
+		fOutputHeight = fRawDecodedPicture->height;
+	} else if (fRawDecodedPicture->width != fOutputWidth
+		|| fRawDecodedPicture->height != fOutputHeight) {
+		fprintf(stderr,
+			"AVCodecDecoder: video size changed from %dx%d to "
+			"%dx%d mid-stream, not supported\n", (int)fOutputWidth,
+			(int)fOutputHeight, fRawDecodedPicture->width,
+			fRawDecodedPicture->height);
+		return B_LAST_BUFFER_ERROR;
+	}
+
 	_UpdateMediaHeaderForVideoFrame();
 	status_t postProcessStatus = _DeinterlaceAndColorConvertVideoFrame();
 	if (postProcessStatus != B_OK)
