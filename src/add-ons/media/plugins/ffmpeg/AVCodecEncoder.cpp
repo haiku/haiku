@@ -21,7 +21,7 @@ extern "C" {
 
 #include "EncoderTable.h"
 #include "gfx_util.h"
-
+#include "Utilities.h"
 
 #undef TRACE
 //#define TRACE_AV_CODEC_ENCODER
@@ -327,16 +327,13 @@ AVCodecEncoder::_Setup()
 		rawBitRate = (int)(fCodecContext->width * fCodecContext->height * 2
 			* fInputFormat.u.raw_video.field_rate) * 8;
 
-		// Pixel aspect ratio
-		fCodecContext->sample_aspect_ratio.num
-			= fInputFormat.u.raw_video.pixel_width_aspect;
-		fCodecContext->sample_aspect_ratio.den
-			= fInputFormat.u.raw_video.pixel_height_aspect;
-		if (fCodecContext->sample_aspect_ratio.num == 0
-			|| fCodecContext->sample_aspect_ratio.den == 0) {
-			av_reduce(&fCodecContext->sample_aspect_ratio.num,
-				&fCodecContext->sample_aspect_ratio.den, fCodecContext->width,
-				fCodecContext->height, 255);
+		// The Media Kit aspect is the display aspect ratio, convert it to
+		// the pixel aspect ratio ffmpeg wants.
+		if (fInputFormat.u.raw_video.pixel_width_aspect > 0
+			&& fInputFormat.u.raw_video.pixel_height_aspect > 0) {
+			ConvertVideoAspectWidthAndHeightToAVCodecContext(
+			fInputFormat.u.raw_video.pixel_width_aspect,
+			fInputFormat.u.raw_video.pixel_height_aspect, *fCodecContext);
 		}
 
 		// TODO: This should already happen in AcceptFormat()

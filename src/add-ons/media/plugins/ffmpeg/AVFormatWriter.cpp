@@ -143,16 +143,19 @@ AVFormatWriter::StreamCookie::Init(media_format* format,
 		// video size
 		fStream->codecpar->width = format->u.raw_video.display.line_width;
 		fStream->codecpar->height = format->u.raw_video.display.line_count;
+
 		// pixel aspect ratio
-		fStream->sample_aspect_ratio.num
-			= format->u.raw_video.pixel_width_aspect;
-		fStream->sample_aspect_ratio.den
-			= format->u.raw_video.pixel_height_aspect;
-		if (fStream->sample_aspect_ratio.num == 0
-			|| fStream->sample_aspect_ratio.den == 0) {
-			av_reduce(&fStream->sample_aspect_ratio.num,
-				&fStream->sample_aspect_ratio.den, fStream->codecpar->width,
-				fStream->codecpar->height, 255);
+		// The Media Kit aspect is the display aspect ratio, ffmpeg wants the
+		// pixel aspect ratio.
+		fStream->sample_aspect_ratio.num = 0;
+		fStream->sample_aspect_ratio.den = 1;
+		if (format->u.raw_video.pixel_width_aspect > 0
+			&& format->u.raw_video.pixel_height_aspect > 0 && fStream->codecpar->width > 0
+			&& fStream->codecpar->height > 0) {
+			av_reduce(&fStream->sample_aspect_ratio.num, &fStream->sample_aspect_ratio.den,
+				(int64)fStream->codecpar->height * format->u.raw_video.pixel_width_aspect,
+				(int64)fStream->codecpar->width * format->u.raw_video.pixel_height_aspect,
+				1024 * 1024);
 		}
 
 		fStream->codecpar->sample_aspect_ratio = fStream->sample_aspect_ratio;
