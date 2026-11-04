@@ -36,6 +36,38 @@ get_mode_frequency(const display_mode& mode)
 }
 
 
+static bool
+display_timing_equals(const display_timing& lhs, const display_timing& rhs)
+{
+	return lhs.pixel_clock == rhs.pixel_clock
+		&& lhs.h_display == rhs.h_display
+		&& lhs.h_sync_start == rhs.h_sync_start
+		&& lhs.h_sync_end == rhs.h_sync_end
+		&& lhs.h_total == rhs.h_total
+		&& lhs.v_display == rhs.v_display
+		&& lhs.v_sync_start == rhs.v_sync_start
+		&& lhs.v_sync_end == rhs.v_sync_end
+		&& lhs.v_total == rhs.v_total
+		&& lhs.flags == rhs.flags;
+}
+
+
+static bool
+display_mode_equals_for_set(display_mode lhs, display_mode rhs)
+{
+	lhs.flags &= ~B_PARALLEL_ACCESS;
+	rhs.flags &= ~B_PARALLEL_ACCESS;
+
+	return display_timing_equals(lhs.timing, rhs.timing)
+		&& lhs.space == rhs.space
+		&& lhs.virtual_width == rhs.virtual_width
+		&& lhs.virtual_height == rhs.virtual_height
+		&& lhs.h_display_start == rhs.h_display_start
+		&& lhs.v_display_start == rhs.v_display_start
+		&& lhs.flags == rhs.flags;
+}
+
+
 //	#pragma mark -
 
 
@@ -91,7 +123,7 @@ Screen::SetMode(const display_mode& mode)
 {
 	display_mode current;
 	GetMode(current);
-	if (!memcmp(&mode, &current, sizeof(display_mode)))
+	if (display_mode_equals_for_set(mode, current))
 		return B_OK;
 
 	gBitmapManager->SuspendOverlays();
