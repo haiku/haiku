@@ -34,10 +34,20 @@ extern "C" {
 #define PCH_I2C_SIM_MODULE_NAME "busses/i2c/pch_i2c/device/v1"
 
 
-#define write32(address, data) \
-	(*((volatile uint32*)(address)) = (data))
-#define read32(address) \
-	(*((volatile uint32*)(address)))
+static inline void
+write32(addr_t address, uint32 data)
+{
+	(*((volatile uint32*)(address)) = (data));
+	memory_write_barrier();
+}
+
+
+static inline uint32
+read32(addr_t address)
+{
+	memory_read_barrier();
+	return *((volatile uint32*)(address));
+}
 
 
 
