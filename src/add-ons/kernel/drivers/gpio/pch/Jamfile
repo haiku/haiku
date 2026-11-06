@@ -1,0 +1,12 @@
+SubDir HAIKU_TOP src add-ons kernel drivers gpio pch ;
+
+UsePrivateKernelHeaders ;
+UsePrivateHeaders drivers ;
+
+SubDirHdrs [ FDirName $(SUBDIR) $(DOTDOT) $(DOTDOT) $(DOTDOT) bus_managers acpi acpica include ] ;
+SubDirHdrs [ FDirName $(SUBDIR) $(DOTDOT) $(DOTDOT) $(DOTDOT) bus_managers acpi acpica include platform ] ;
+
+KernelAddon pch_gpio :
+	pchgpio.cpp
+	;
+
