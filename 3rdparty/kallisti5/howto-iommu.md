@@ -120,3 +120,80 @@ sudo qemu-system-x86_64 --enable-kvm -hda haiku-nightly-anyboot.image -m 2048 -d
 If you're doing this for a graphics card generally the qemu window will
 lock up at the bootsplash and the video will appear on the second window.
 Click the qemu window to control the Haiku machine.
+
+
+AMD Radeon 6700 XT on Ryzen 9 and openSuSE Tumbleweed
+-----------------------------------------------------
+
+On newer cards amdgpu driver must initialize the card during boot, otherwise it
+won't work. This means assigning vfio-pci driver must be done later.
+
+**Kernel params**
+
+```
+amd_iommu=on iommu=pt iommu=1 disable_idle_d3=1
+```
+
+**User access to vfio devices**
+
+First, check IOMMU groups mapping for your device:
+
+```
+#!/bin/bash
+shopt -s nullglob
+for g in $(find /sys/kernel/iommu_groups/* -maxdepth 0 -type d | sort -V); do
+    echo "IOMMU Group ${g##*/}:"
+    for d in $g/devices/*; do
+        echo -e "\t$(lspci -nns ${d##*/})"
+    done;
+done;
+```
+
+Note IOMMU group for both the graphics and audio device - otherwise QEMU won't start,
+because it won't be able to acquire the dependent device. To avoid having to
+unbind audio device each time, blocklist snd_hda_intel driver.
+
+Add udev rule to make them user accessible (groups in my case were 18 and 19):
+
+```
+> /etc/udev/rules.d/99-vfio.conf
+SUBSYSTEM=="vfio", TAG+="uaccess", OWNER="<user>", GROUP="kvm", MODE="0666"
+KERNEL=="18", "SUBSYSTEM"=="vfio", TAG+="uaccess", MODE="0666"
+KERNEL=="19", "SUBSYSTEM"=="vfio", TAG+="uaccess", MODE="0666"
+```
+
+Restart udev:
+
+```
+udevadm control --reload-rules
+udevadm trigger
+```
+
+**Binding the device to vfio driver and QEMU**
+
+Before running the VM (once per host boot) - 0000:0d:00.0 is PCI device path:
+```
+$ su
+root# echo "0000:0d:00.0" > /sys/bus/pci/devices/0000\:0d\:00.0/driver/unbind
+modprobe -r amdgpu
+
+modprobe vfio
+modprobe vfio_iommu_type1
+modprobe vfio-pci
+echo "vfio-pci" | tee /sys/bus/pci/devices/0000:0d:00.0/driver_override
+echo "0000:0d:00.0" | tee /sys/bus/pci/drivers/vfio-pci/bind
+ls -la /sys/bus/pci/devices/0000:0d:00.0/driver
+echo "vfio-pci" | tee /sys/bus/pci/devices/0000:0d:00.1/driver_override
+echo "0000:0d:00.1" | tee /sys/bus/pci/drivers/vfio-pci/bind
+ls -la /sys/bus/pci/devices/0000:0d:00.1/driver
+```
+
+Both driver paths should point to vfio-pci.
+
+Now both GPU and HD audio must be added to the machine:
+
+```
+qemu-kvm... \
+-device vfio-pci,host=0d:00.0,id=hostdev0,multifunction=true,bus=pci.0,addr=0d.0 \
+-device vfio-pci,host=0d:00.1,id=hostdev1,bus=pci.0,addr=0d.1 \
+```
