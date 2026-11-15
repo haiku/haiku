@@ -385,6 +385,28 @@ class HostControl {
 } __attribute__((packed));
 
 
+class HostControl2 {
+	public:
+		void DisableVersion4()
+		{
+			value &= ~kVersion4Enable;
+		}
+
+		void EnablePresetValues()
+		{
+			value |= kPresetValueEnable;
+		}
+
+		uint16_t Bits() { return value; }
+
+		static const uint16_t kVersion4Enable = 1 << 12;
+		static const uint16_t kPresetValueEnable = 1 << 15;
+
+	private:
+		volatile uint16_t value;
+} __attribute__((packed));
+
+
 class BlockSize {
 	public:
 		void ConfigureTransfer(uint16_t transferBlockSize,
@@ -440,7 +462,7 @@ struct registers {
 	volatile uint16_t auto_cmd12_error_status;
 
 	// Host control 2
-	volatile uint16_t host_control_2;
+	HostControl2 host_control_2;
 
 	// Capabilities
 	Capabilities capabilities;

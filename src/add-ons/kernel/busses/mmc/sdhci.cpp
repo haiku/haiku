@@ -115,12 +115,11 @@ SdhciBus::SdhciBus(struct registers* registers, uint8_t irq, bool poll)
 		fRegisters->capabilities.BaseClockFrequency(),
 		fRegisters->capabilities.TimeoutClockFrequency());
 	TRACE("Initial host control: %x\n", fRegisters->host_control.Bits());
-	TRACE("Initial host control 2: %x\n", fRegisters->host_control_2);
+	TRACE("Initial host control 2: %x\n", fRegisters->host_control_2.Bits());
 
 	if (fRegisters->host_controller_version.specVersion > 3) {
-		// TODO proper class for manipulating host_control_2
-		fRegisters->host_control_2 &= ~(1<<12);
-		TRACE("Host control 2 after disabling v4 DMA mode: %x\n", fRegisters->host_control_2);
+		fRegisters->host_control_2.DisableVersion4();
+		TRACE("Host control 2 after disabling v4 DMA mode: %x\n", fRegisters->host_control_2.Bits());
 	}
 
 	// Turn on the power supply to the card, if there is a card inserted
@@ -415,8 +414,8 @@ SdhciBus::SetClock(int kilohertz, bool allowAuto)
 {
 	if (allowAuto && (fRegisters->host_controller_version.specVersion > 2)) {
 		TRACE("Ignoring set_clock, controller support presets\n");
-		fRegisters->host_control_2 |= (1<<15);
-		TRACE("Host control 2 after enabling preset mode: %x\n", fRegisters->host_control_2);
+		fRegisters->host_control_2.EnablePresetValues();
+		TRACE("Host control 2 after enabling preset mode: %x\n", fRegisters->host_control_2.Bits());
 		return;
 	}
 
