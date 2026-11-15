@@ -1759,7 +1759,10 @@ BasicTerminalBuffer::_GetPartialLineString(BString& string, int32 row,
 
 	for (int32 x = startColumn; x < endColumn; x++) {
 		const TerminalCell& cell = line->cells[x];
-		string.Append(cell.character.bytes, cell.character.ByteCount());
+		if (cell.character == kNonCharacter)
+			string.Append(kSpaceChar.bytes, kSpaceChar.ByteCount());
+		else
+			string.Append(cell.character.bytes, cell.character.ByteCount());
 
 		if (cell.attributes.IsWidth())
 			x++;
