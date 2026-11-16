@@ -247,92 +247,6 @@ is_shortname_legal(const u_char* name)
 }
 
 
-/*! Convert a volume label from a NULL-terminated UTF-8 string to the format stored on disk.
-	@param utf8Label A UTF-8 C string.
-	@param fatLabel Preallocated memory of size LABEL_LENGTH.
-	@param volume The volume if one is mounted, or NULL.
-	@pre \a volume->pm_flags is initialized if volume is not NULL.
-	@post Upon return with status B_OK, fatLabel contains an all-caps space-padded array encoded
-	in the code page indicated by \a volume settings.
-*/
-status_t
-label_to_fat(const char* utf8Label, uint8* fatLabel, msdosfsmount* volume)
-{
-	if (utf8Label[0] == 0) {
-		// bad name, kiddo
-		INFORM("label_to_fat: empty name\n");
-		return B_BAD_VALUE;
-	}
-
-	if (utf8Label[0] == ' ') {
-		INFORM("label_to_fat: vol name starts with space\n");
-		return B_BAD_VALUE;
-	}
-
-	uint32 length = strlen(utf8Label);
-
-	u_char fatCString[LABEL_CSTRING];
-		// stores the immediate output of unix2dosfn, which is the FAT-format label plus
-		// a null terminator
-
-	// set up a fake volume to pass to unix2dosfn when no actual volume is mounted
-	msdosfsmount* dummyVolume = NULL;
-	if (volume == NULL) {
-		volume = dummyVolume = new(std::nothrow) msdosfsmount;
-		if (dummyVolume == NULL)
-			return B_NO_MEMORY;
-		dummyVolume->pm_flags = 0;
-			// behave as if kernel_code_page is set to 1
-	}
-
-	int result
-		= unix2dosfn(reinterpret_cast<const u_char*>(utf8Label), fatCString, length, 0, volume);
-	if (result == 0) {
-		INFORM("label_to_fat: unix2dosfn could not convert %s\n", utf8Label);
-		delete dummyVolume;
-		return B_BAD_VALUE;
-	}
-
-	memcpy(fatLabel, fatCString, LABEL_LENGTH);
-
-	PRINT_BYTES(fatLabel, LABEL_LENGTH);
-
-	delete dummyVolume;
-
-	return B_OK;
-}
-
-
-/*! Convert a volume label from the format stored on disk into a NULL-terminated UTF-8 string.
-	@param fatLabel A code page character array of length LABEL_LENGTH.
-	@param utf8Label Preallocated space of at least SHORT_TO_UTF8_SIZE bytes.
-	@param volume The volume if one is mounted, or NULL.
-	@pre volume->pm_flags is initialized if \a volume is not NULL.
-	@return The length of the string written to \a utf8Label.
-*/
-int
-label_from_fat(const uint8* fatLabel, char* utf8Label, msdosfsmount* volume)
-{
-	msdosfsmount* dummyVolume = NULL;
-	if (volume == NULL) {
-		volume = dummyVolume = new(std::nothrow) msdosfsmount;
-		if (dummyVolume == NULL)
-			return B_NO_MEMORY;
-		dummyVolume->pm_flags = 0;
-	}
-
-	// dos2unixfn's input parameter is not const
-	uint8 mutableFatLabel[LABEL_LENGTH];
-	memcpy(mutableFatLabel, fatLabel, LABEL_LENGTH);
-
-	int written = dos2unixfn(mutableFatLabel, reinterpret_cast<u_char*>(utf8Label), 0, volume);
-
-	delete dummyVolume;
-
-	return written;
-}
-
-
 /*! Return the volume label.
 	@param fd The device file, specified independently of volume because in
 	dosfs_identify_partition, volume->pm_dev will not be initialized.
@@ -354,7 +268,7 @@ read_label(msdosfsmount* volume, int fd, const uint8* buffer, char* label)
 	uint8 check = fat32 == true ? 0x42 : 0x26;
 	uint8 offset = fat32 == true ? 0x47 : 0x2b;
 	if (buffer[check] == EXBOOTSIG && memcmp(buffer + offset, "           ", LABEL_LENGTH) != 0) {
-		label_from_fat(buffer + offset, label, volume);
+		label_from_fat(buffer + offset, reinterpret_cast<uchar*>(label), volume);
 	} else {
 		*label = '\0';
 		INFORM("Could not find BPB label\n");
@@ -393,7 +307,7 @@ read_label(msdosfsmount* volume, int fd, const uint8* buffer, char* label)
 		direntry = reinterpret_cast<struct direntry*>(rootDirBuffer + direntrySize * i);
 		if (direntry->deName[0] != SLOT_DELETED && direntry->deAttributes != ATTR_WIN95
 			&& (direntry->deAttributes & ATTR_VOLUME) != 0) {
-			label_from_fat(direntry->deName, label, volume);
+			label_from_fat(direntry->deName, reinterpret_cast<uchar*>(label), volume);
 			PRINT("found volume label in root directory:  %s at i = %" B_PRIu32 "\n", label, i);
 			if (volume->pm_mountp != NULL)
 				volume->pm_mountp->mnt_volentry = i;

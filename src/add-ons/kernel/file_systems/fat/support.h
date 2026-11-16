@@ -122,8 +122,6 @@ struct ComponentName {
 };
 
 bool is_shortname_legal(const u_char* name);
-status_t label_to_fat(const char* utf8Label, uint8* fatLabel, msdosfsmount* fatVolume);
-int label_from_fat(const uint8* fatLabel, char* utf8Label, msdosfsmount* fatVolume);
 status_t read_label(msdosfsmount* volume, int fd, const uint8* buffer, char* label);
 status_t read_longname(struct vnode* bsdNode, u_long dirOffset, uint16* buffer, size_t bufferUnits);
 

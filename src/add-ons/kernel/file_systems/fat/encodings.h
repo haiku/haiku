@@ -117,12 +117,16 @@ extern "C" {
 
 
 	status_t generate_short_name_sjis(const uchar* utf8, uchar nshort[11]);
-	int sjis_to_utf8(uchar* sjis, uchar* utf8, int toLower);
+	status_t generate_label_sjis(const uchar* utf8, uchar nshort[11]);
+	int sjis_name_to_utf8(uchar* sjis, uchar* utf8, int toLower);
+	int sjis_label_to_utf8(uchar* sjis, uchar* utf8);
 	bool utf8_contains_japanese(const u_char* utf8, size_t utf8Len);
 	int utf8_to_winentry(const u_char* utf8Str, size_t utf8Len, struct winentry* entry, int count,
 		int checkSum, struct msdosfsmount* fatVolume, uint16_t* unpaired, size_t* totalParsed);
 	int winentry_to_utf8(struct mbnambuf* nameBuf, const struct winentry* entry, int chkSum,
 		uint16* unpaired);
+	status_t label_to_fat(const u_char* utf8Label, uint8* fatLabel, struct msdosfsmount* fatVolume);
+	int label_from_fat(const uint8* fatLabel, u_char* utf8Label, struct msdosfsmount* fatVolume);
 	bool possibly_miscoded_longname(uint8* longName, size_t nameUnits);
 	status_t fix_miscoded_longname(char* name, size_t nameLength, size_t bufferSize);
 	status_t fix_miscoded_mbnambuf(struct mbnambuf* mbnambuf);

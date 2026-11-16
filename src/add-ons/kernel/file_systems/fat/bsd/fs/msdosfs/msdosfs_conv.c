@@ -76,8 +76,6 @@
 extern struct iconv_functions *msdosfs_iconv;
 
 static int mbsadjpos(const char **, size_t, size_t, int, int, void *handle);
-static u_char * dos2unixchr(u_char *, const u_char **, size_t *, int, struct msdosfsmount *);
-static uint16_t unix2doschr(const u_char **, size_t *, struct msdosfsmount *);
 static u_char * win2unixchr(u_char *, uint16_t, struct msdosfsmount *);
 static uint16_t unix2winchr(const u_char **, size_t *, int, struct msdosfsmount *);
 
@@ -233,7 +231,7 @@ dos2unixfn(u_char dn[11], u_char *un, int lower, struct msdosfsmount *pmp)
 
 	// Haiku port: internal support for SJIS short filenames.
 	if ((pmp->pm_flags & MSDOSFSMNT_KICONV) == 0 && (pmp->pm_flags & MSDOSFS_SJIS) != 0)
-		return sjis_to_utf8(dn, un, lower);
+		return sjis_name_to_utf8(dn, un, lower);
 	/*
 	 * Copy the name portion into the unix filename string.
 	 */
@@ -852,7 +850,7 @@ mbsadjpos(const char **instr, size_t inlen, size_t outlen, int weight, int flag,
 /*
  * Convert DOS char to Local char
  */
-static u_char *
+u_char *
 dos2unixchr(u_char *outbuf, const u_char **instr, size_t *ilen, int lower, struct msdosfsmount *pmp)
 {
 	u_char c, *outp;
@@ -904,7 +902,7 @@ dos2unixchr(u_char *outbuf, const u_char **instr, size_t *ilen, int lower, struc
 /*
  * Convert Local char to DOS char
  */
-static uint16_t
+uint16_t
 unix2doschr(const u_char **instr, size_t *ilen, struct msdosfsmount *pmp)
 {
 	u_char c;

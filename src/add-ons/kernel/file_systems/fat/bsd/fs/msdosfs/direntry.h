@@ -164,6 +164,10 @@ uint8_t winChksum(uint8_t *name);
 int	winSlotCnt(const u_char *un, size_t unlen, struct msdosfsmount *pmp);
 size_t	winLenFixup(const u_char *un, size_t unlen);
 
+u_char * dos2unixchr(u_char *outbuf, const u_char **instr, size_t *ilen, int lower,
+		struct msdosfsmount *pmp);
+uint16_t unix2doschr(const u_char **instr, size_t *ilen, struct msdosfsmount *pmp);
+
 extern const u_char unix2dos[256];
 extern const u_char u2l[256];
 #endif	/* _KERNEL */

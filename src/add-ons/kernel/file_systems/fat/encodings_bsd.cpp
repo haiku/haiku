@@ -51,6 +51,7 @@
 #include "encodings.h"
 
 #ifndef FS_SHELL
+#include <new>
 #include <stdlib.h>
 
 #include <util/convertutf.h>
@@ -267,4 +268,143 @@ winentry_to_utf8(struct mbnambuf* mbnambuf, const struct winentry* entry, int ch
 	}
 
 	return chkSum;
+}
+
+
+/*! Similar to unix2dosfn, but creates volume labels instead of short file names.
+	@param utf8Label A UTF-8 C string.
+	@param fatLabel Buffer of size LABEL_LENGTH.
+	@param volume The volume if one is mounted, or NULL.
+	@pre \a volume->pm_flags is initialized if volume is not NULL.
+	@post Upon return with status B_OK, fatLabel contains an all-caps space-padded array encoded
+	in the code page indicated by \a volume settings.
+*/
+status_t
+label_to_fat(const u_char* utf8Label, uint8* fatLabel, msdosfsmount* volume)
+{
+	// strip leading spaces
+	while (*utf8Label == ' ' && *utf8Label != '\0')
+		++utf8Label;
+
+	size_t utf8Length = strlen(reinterpret_cast<const char*>(utf8Label));
+
+	// set up a fake volume when no actual volume is mounted
+	msdosfsmount* dummyVolume = NULL;
+	if (volume == NULL) {
+		volume = dummyVolume = new(std::nothrow) msdosfsmount;
+		if (dummyVolume == NULL)
+			return B_NO_MEMORY;
+		dummyVolume->pm_flags = 0;
+			// behave as if kernel_code_page is set to 1
+	}
+
+	bool sjis = false;
+	if ((volume->pm_flags & MSDOSFSMNT_KICONV) == 0) {
+		// No access to libiconv. We can encode the name in either CP 850 or SJIS.
+		if ((volume->pm_flags & MSDOSFS_SJIS) != 0) {
+			sjis = true;
+		} else if ((volume->pm_flags & MSDOSFS_CP850) == 0) {
+			if (utf8_contains_japanese(utf8Label, utf8Length))
+				sjis = true;
+		}
+	}
+	status_t status = B_OK;
+	if (sjis) {
+		status = generate_label_sjis(reinterpret_cast<const u_char*>(utf8Label), fatLabel);
+	} else {
+		int32 fatIndex;
+		for (fatIndex = 0; fatIndex < 11 && utf8Length > 0; ++fatIndex) {
+			uint16 oemChar = unix2doschr(&utf8Label, &utf8Length, volume);
+			if (oemChar & 0xff00) {
+				fatLabel[fatIndex] = oemChar >> 8;
+				if (++fatIndex < 11) {
+					fatLabel[fatIndex] = oemChar;
+					continue;
+				} else {
+					fatLabel[fatIndex - 1] = ' ';
+					break;
+				}
+			} else {
+				fatLabel[fatIndex] = oemChar;
+			}
+			if (oemChar == 0 || oemChar == 1 || oemChar == 2) {
+				// strip characters that are illegal in short file names or are not covered by the
+				// code page, but (unlike unix2dosfn) retain spaces
+				fatLabel[fatIndex] = ' ';
+				if (*(utf8Label - 1) != ' ')
+					--fatIndex; // may decrement to -1 (invalid index until the loop increments it)
+			}
+		}
+
+		while (fatIndex < 11)
+			fatLabel[fatIndex++] = ' ';
+	}
+
+	if (memcmp(fatLabel, "           ", 11) == 0) {
+		// bad name, kiddo
+		INFORM("label_to_fat: blank label, or code page cannot express characters\n");
+		status = B_BAD_VALUE;
+	}
+
+	delete dummyVolume;
+
+	return status;
+}
+
+
+/*! Convert a volume label from the format stored on disk to a NULL-terminated UTF-8 string.
+	@param fatLabel A code page character array of length LABEL_LENGTH.
+	@param utf8Label Buffer of at least 45 bytes (any code page could be applied if
+	MSDOSFSMNT_KICONV is set, so allow 4 bytes per label character plus a terminating NULL).
+	@param volume The volume if one is mounted, or NULL.
+	@pre volume->pm_flags is initialized if \a volume is not NULL.
+	@return The length of the string written to \a utf8Label.
+*/
+int
+label_from_fat(const uint8* fatLabel, u_char* utf8Label, msdosfsmount* volume)
+{
+	msdosfsmount* dummyVolume = NULL;
+	if (volume == NULL) {
+		volume = dummyVolume = new(std::nothrow) msdosfsmount;
+		if (dummyVolume == NULL)
+			return B_NO_MEMORY;
+		dummyVolume->pm_flags = 0;
+	}
+
+	uint8 mutableFatLabel[LABEL_LENGTH];
+	memcpy(mutableFatLabel, fatLabel, LABEL_LENGTH);
+
+	if (*mutableFatLabel == SLOT_E5)
+		*mutableFatLabel = 0xe5;
+
+	if ((volume->pm_flags & MSDOSFSMNT_KICONV) == 0 && (volume->pm_flags & MSDOSFS_SJIS) != 0) {
+		delete dummyVolume;
+		return sjis_label_to_utf8(mutableFatLabel, utf8Label);
+	}
+
+	// ignore trailing spaces
+	size_t fatBytesToRead = 11;
+	while (fatBytesToRead > 0) {
+		if (mutableFatLabel[fatBytesToRead - 1] != ' ')
+			break;
+		--fatBytesToRead;
+	}
+
+	u_char utf8Char[5];
+		// holds the NULL-terminated output of one dos2unixchr call
+	u_char* utf8CharPtr;
+	const u_char* mutableFatLabelPtr = mutableFatLabel;
+	int32 utf8Length = 0;
+	while (fatBytesToRead > 0) {
+		utf8CharPtr = dos2unixchr(utf8Char, &mutableFatLabelPtr, &fatBytesToRead, 0, volume);
+		while (*utf8CharPtr != '\0') {
+			*utf8Label++ = *utf8CharPtr++;
+			++utf8Length;
+		}
+	}
+	*utf8Label++ = 0;
+
+	delete dummyVolume;
+
+	return utf8Length;
 }

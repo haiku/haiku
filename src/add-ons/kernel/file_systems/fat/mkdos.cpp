@@ -21,6 +21,7 @@
 #endif // !FS_SHELL
 
 #include "dosfs.h"
+#include "encodings.h"
 #include "support.h"
 
 #ifdef USER
@@ -98,7 +99,7 @@ _dosfs_initialize(int fd, partition_id partitionID, const char* name, const char
 	int fatbits = parameters.fatBits;
 
 	uint8 fatLabel[LABEL_LENGTH];
-	status = label_to_fat(name, fatLabel, NULL);
+	status = label_to_fat(reinterpret_cast<const uchar*>(name), fatLabel, NULL);
 	if (status != B_OK)
 		return status;
 

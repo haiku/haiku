@@ -18,7 +18,10 @@
 #include <OS.h>
 #endif // TEST || TOOL
 
-#ifndef FS_SHELL
+#ifdef FS_SHELL
+#include <fssh_auto_deleter.h>
+#else
+#include <AutoDeleter.h>
 #include <debug.h>
 #include <util/Vector.h>
 #include <util/convertutf.h>
@@ -1019,6 +1022,71 @@ bi:
 }
 
 
+/*!	Convert a UTF-8 string to a volume label.
+	@param utf8 Label name provided by user.
+	@param label Buffer of size LABEL_LENGTH.
+	@post On return with B_OK, \a label holds a space-padded SJIS array.
+*/
+status_t
+generate_label_sjis(const uchar* utf8, uchar label[11])
+{
+	uchar *sjis, *s;
+	int32 utf8len, sjislen;
+
+	utf8len = strlen(reinterpret_cast<const char*>(utf8)) + 1;
+	sjislen = utf8len;
+	sjis = reinterpret_cast<uchar*>(malloc(sjislen));
+	if (sjis == NULL)
+		return ENOMEM;
+	MemoryDeleter deleter(sjis);
+
+	status_t result = _utf8_to_sjis_bendian(reinterpret_cast<const char*>(utf8), &utf8len,
+		reinterpret_cast<char*>(sjis), &sjislen);
+
+	if (result < 0) {
+		REPORT_ERROR(result);
+		return result;
+	}
+
+	if (utf8len < static_cast<int32>(strlen(reinterpret_cast<const char*>(utf8))) + 1) {
+		REPORT_ERROR(result);
+		return EINVAL;
+	}
+
+	result = B_OK;
+
+	int32 state = 0;
+	s = sjis;
+	while (*s == '.')
+		s++;
+	for (state = 0; state < 11;) {
+		if (is_initial_sjis_byte(*s)) {
+			if (state < 10)
+				label[state++] = *(s++);
+			else
+				break;
+		} else {
+			if (*s == 0)
+				break;
+			if ((*s >= 'a') && (*s <= 'z')) {
+				*s = *s - 'a' + 'A';
+			} else if (*s < 0x20 || unix2dos[*s] == 1 || *s == '.' || *s == 0x1a) {
+				// strip control characters, shortname-illegal characters, and non-SJIS
+				// characters, but keep spaces
+				++s;
+				continue;
+			}
+			label[state++] = *(s++);
+		}
+	}
+
+	while (state < 11)
+		label[state++] = ' ';
+
+	return B_OK;
+}
+
+
 /*! Use internal tables to convert a single SJIS character to UTF-16.
 	@param lower If true, force all ASCII letters to lower case.
 	@return Number of input bytes converted.
@@ -1078,10 +1146,10 @@ sjis_to_utf16chr(u_char* sjis, size_t sjisLen, bool lower, uint16* utf16)
 /*!	Convert a SJIS short file name to UTF-8.
 	@param utf8 Buffer of at least 35 bytes to hold up to 3 bytes per shortname character, plus
 	an added terminating NULL and possibly an inserted period.
-	@return The strlen of the output written to \a utf8.
+	@return The strlen of the output written to \a utf8, or an error code.
 */
 int
-sjis_to_utf8(u_char* sjis, u_char* utf8, int toLower)
+sjis_name_to_utf8(u_char* sjis, u_char* utf8, int toLower)
 {
 	// We have an internal table that in effect converts SJIS to hostendian UTF-16, so we first
 	// convert to UTF-16, then from there to UTF-8.
@@ -1111,6 +1179,43 @@ sjis_to_utf8(u_char* sjis, u_char* utf8, int toLower)
 
 	utf16[utf16Pos++] = 0;
 	ssize_t outBytes = UTF16HE_TO_UTF8(utf16, utf16Pos, reinterpret_cast<char*>(utf8), 35);
+	if (outBytes < 0)
+		return outBytes;
+
+	return outBytes - 1;
+}
+
+
+/*!	Convert an SJIS volume label to UTF-8.
+	@param utf8 Buffer of at least 34 bytes to hold up to 3 bytes per label character, plus
+	an added terminating NULL.
+	@pre SLOT_E5 has been removed from the beginning of \a sjis if needed.
+	@return The strlen of the output written to \a utf8, or an error code.
+*/
+int
+sjis_label_to_utf8(uchar* sjis, uchar* utf8)
+{
+	int32 sjisLength = 11;
+
+	// ignore trailing spaces
+	while (sjisLength > 0) {
+		if (sjis[sjisLength - 1] != ' ')
+			break;
+		--sjisLength;
+	}
+
+	uint16 utf16[11 + 1];
+	int32 sjisPos, utf16Pos;
+	sjisPos = utf16Pos = 0;
+	while (sjisPos < sjisLength) {
+		sjisPos += sjis_to_utf16chr(sjis + sjisPos, sjisLength - sjisPos, false, utf16 + utf16Pos);
+		++utf16Pos;
+	}
+	utf16[utf16Pos++] = 0;
+
+	ssize_t outBytes = UTF16HE_TO_UTF8(utf16, utf16Pos, reinterpret_cast<char*>(utf8), 34);
+	if (outBytes < 0)
+		return outBytes;
 
 	return outBytes - 1;
 }

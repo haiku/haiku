@@ -68,11 +68,15 @@
 		__out("fat[%" B_PRId32 "]: ", find_thread(NULL)); \
 		__out(__VA_ARGS__); \
 	}
+#if defined USER || defined FS_SHELL
+#define PRINT_BYTES(...) ;
+#else
 #define PRINT_BYTES(...) \
 	{ \
 		__out("fat[%" B_PRId32 "] %s:\n", find_thread(NULL), __FUNCTION__); \
 		__out_bytes(__VA_ARGS__); \
 	}
+#endif // defined USER || defined FS_SHELL
 #define REPORT_ERROR(status) \
 	__out("fat[%" B_PRId32 "]: %s:%d: %s\n", find_thread(NULL), __FUNCTION__, __LINE__, \
 		strerror(status));

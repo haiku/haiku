@@ -20,6 +20,14 @@ SimpleTest fat_shortname_test :
 	: libkernelland_emu.so
 ;
 
+SimpleTest fat_label_test :
+	fat_label.cpp
+	encodings.cpp
+	encodings_bsd.cpp
+	msdosfs_conv.c
+	: libkernelland_emu.so
+;
+
 SimpleTest fat_longname_test :
 	fat_longname.cpp
 	encodings.cpp
