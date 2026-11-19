@@ -144,7 +144,7 @@ ShortAttribute::GetNext(char* name, size_t* nameLength)
 
 			memcpy(name, PtrToOffset, entry->namelen);
 			name[entry->namelen] = '\0';
-			*nameLength = entry->namelen + 1;
+			*nameLength = entry->namelen;
 			TRACE("Entry found name : %s, namelength : %ld", name, *nameLength);
 			return B_OK;
 		}

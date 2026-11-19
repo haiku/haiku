@@ -309,14 +309,14 @@ NodeAttribute::GetNext(char* name, size_t* nameLength)
 				AttrLeafNameLocal* local  = (AttrLeafNameLocal*)(fLeafBuffer + offset);
 				memcpy(name, local->nameval, local->namelen);
 				name[local->namelen] = '\0';
-				*nameLength = local->namelen + 1;
+				*nameLength = local->namelen;
 				TRACE("Entry found name : %s, namelength : %ld", name, *nameLength);
 				return B_OK;
 			} else {
 				AttrLeafNameRemote* remote  = (AttrLeafNameRemote*)(fLeafBuffer + offset);
 				memcpy(name, remote->name, remote->namelen);
 				name[remote->namelen] = '\0';
-				*nameLength = remote->namelen + 1;
+				*nameLength = remote->namelen;
 				TRACE("Entry found name : %s, namelength : %ld", name, *nameLength);
 				return B_OK;
 			}
