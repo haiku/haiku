@@ -19,6 +19,9 @@
 #include "mmc.h"
 
 
+class Adma2Descriptor;
+
+
 class SdhciBus {
 	public:
 								SdhciBus(struct registers* registers, uint8_t irq);
@@ -52,6 +55,9 @@ class SdhciBus {
 			sem_id				fScanSemaphore;
 			status_t			fStatus;
 			card_type			fCardType;
+			area_id				fAdmaArea;
+			Adma2Descriptor*	fAdmaTable;
+			phys_addr_t			fAdmaTablePhysical;
 };
 
 

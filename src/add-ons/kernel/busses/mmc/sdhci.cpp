@@ -55,7 +55,10 @@ SdhciBus::SdhciBus(struct registers* registers, uint8_t irq)
 	:
 	fRegisters(registers),
 	fIrq(irq),
-	fCardType(CARD_TYPE_UNKNOWN)
+	fCardType(CARD_TYPE_UNKNOWN),
+	fAdmaArea(-1),
+	fAdmaTable(NULL),
+	fAdmaTablePhysical(0)
 {
 	if (irq == 0 || irq == 0xff) {
 		ERROR("IRQ not assigned\n");
@@ -122,6 +125,23 @@ SdhciBus::SdhciBus(struct registers* registers, uint8_t irq)
 		TRACE("Host control 2 after disabling v4 DMA mode: %x\n", fRegisters->host_control_2.Bits());
 	}
 
+	// ADMA2 needs a table of descriptors, in physically contiguous memory
+	// below 4GB. If we cannot get one we keep using SDMA.
+	if (fRegisters->capabilities.AdvancedDMA()) {
+		fAdmaArea = create_area("sdhci ADMA2 table", (void**)&fAdmaTable, B_ANY_KERNEL_ADDRESS,
+			B_PAGE_SIZE, B_32_BIT_CONTIGUOUS, B_KERNEL_READ_AREA | B_KERNEL_WRITE_AREA);
+		physical_entry entry;
+		if (fAdmaArea >= B_OK && get_memory_map(fAdmaTable, B_PAGE_SIZE, &entry, 1) == B_OK) {
+			fAdmaTablePhysical = entry.address;
+		} else {
+			ERROR("Cannot allocate the ADMA2 table, using SDMA\n");
+			if (fAdmaArea >= B_OK)
+				delete_area(fAdmaArea);
+			fAdmaArea = -1;
+			fAdmaTable = NULL;
+		}
+	}
+
 	// Turn on the power supply to the card, if there is a card inserted
 	if (PowerOn()) {
 		// Then we configure the clock to the frequency needed for
@@ -148,6 +168,9 @@ SdhciBus::~SdhciBus()
 
 	if (fIrq != 0)
 		remove_io_interrupt_handler(fIrq, sdhci_generic_interrupt, this);
+
+	if (fAdmaArea >= B_OK)
+		delete_area(fAdmaArea);
 
 	area_id regs_area = area_for(fRegisters);
 	delete_area(regs_area);
