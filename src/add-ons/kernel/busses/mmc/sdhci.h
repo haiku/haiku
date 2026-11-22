@@ -427,6 +427,39 @@ class BlockSize {
 } __attribute__((packed));
 
 
+// ADMA2 descriptor with a 32-bit address, see the SD Host Controller
+// Simplified Specification, "ADMA2 Descriptor Table Format".
+class Adma2Descriptor {
+	public:
+		status_t SetTransfer(uint32_t address, uint32_t length, bool last)
+		{
+			if (length == 0 || length > kMaxLength)
+				return B_BAD_VALUE;
+
+			attributes = kValid | kActTransfer;
+			if (last)
+				attributes |= kEnd;
+			// A length of 65536 is encoded as 0
+			this->length = (uint16_t)length;
+			this->address = address;
+			return B_OK;
+		}
+
+		static const uint32_t kMaxLength = 65536;
+
+		static const uint16_t kValid = 1 << 0;
+		static const uint16_t kEnd = 1 << 1;
+		static const uint16_t kActTransfer = 2 << 4;
+
+	private:
+		uint16_t attributes;
+		uint16_t length;
+		uint32_t address;
+} __attribute__((packed));
+
+static_assert(sizeof(Adma2Descriptor) == 8, "Bad ADMA2 descriptor size");
+
+
 // #pragma mark -
 struct registers {
 	// SD command generation
