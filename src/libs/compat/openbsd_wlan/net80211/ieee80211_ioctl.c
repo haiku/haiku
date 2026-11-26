@@ -870,7 +870,12 @@ ieee80211_ioctl(struct ifnet *ifp, u_long cmd, caddr_t data)
 			ifp->if_mtu = ifr->ifr_mtu;
 		break;
 	case SIOCS80211SCAN:
+#ifdef __FreeBSD_version
+		if (suser(curproc))
+			ieee80211_begin_bgscan(ifp);
+#else
 		/* Disabled. SIOCG80211ALLNODES is enough. */
+#endif
 		break;
 	case SIOCG80211NODE:
 		nr = (struct ieee80211_nodereq *)data;
@@ -964,8 +969,10 @@ ieee80211_ioctl(struct ifnet *ifp, u_long cmd, caddr_t data)
 			na->na_nodes++;
 			ni = RBT_NEXT(ieee80211_tree, ni);
 		}
+#ifndef __FreeBSD_version
 		if (suser(curproc) == 0)
 			ieee80211_begin_bgscan(ifp);
+#endif
 		break;
 	case SIOCG80211FLAGS:
 		flags = ic->ic_userflags;
