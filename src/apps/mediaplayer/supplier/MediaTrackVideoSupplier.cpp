@@ -33,7 +33,10 @@ MediaTrackVideoSupplier::MediaTrackVideoSupplier(BMediaTrack* track,
 	fDuration(0),
 	fCurrentFrame(0),
 
-	fTrackIndex(trackIndex)
+	fTrackIndex(trackIndex),
+
+	fCachedFrame(NULL),
+	fCachedFrameSize(0)
 {
 	if (!fVideoTrack) {
 		printf("MediaTrackVideoSupplier() - no video track\n");
@@ -55,6 +58,7 @@ MediaTrackVideoSupplier::MediaTrackVideoSupplier(BMediaTrack* track,
 // destructor
 MediaTrackVideoSupplier::~MediaTrackVideoSupplier()
 {
+	delete[] fCachedFrame;
 }
 
 
@@ -92,18 +96,7 @@ MediaTrackVideoSupplier::ReadFrame(void* buffer, bigtime_t* performanceTime,
 	if (!buffer)
 		return B_BAD_VALUE;
 
-	// Hack for single frame video (cover art). Media player really wants a
-	// video track and will not seek in the middle of a video frame. So we
-	// pretend to be a 25fps stream and keep rendering the same frame over
-	// and over again.
-	if (fVideoTrack->CountFrames() < 2) {
-		static int already = false;
-		if (already) {
-			wasCached = true;
-			return B_OK;
-		}
-		already = true;
-	}
+	const bool singleFrame = fVideoTrack->CountFrames() < 2;
 
 	status_t ret = B_OK;
 	if (format.display.format
@@ -119,6 +112,18 @@ MediaTrackVideoSupplier::ReadFrame(void* buffer, bigtime_t* performanceTime,
 		}
 	}
 
+	// Hack for single frame video (cover art). Media player really wants a
+	// video track and will not seek in the middle of a video frame. So we
+	// pretend to be a 25fps stream and keep rendering the same frame over
+	// and over again.
+	if (singleFrame && fCachedFrame != NULL) {
+		memcpy(buffer, fCachedFrame, fCachedFrameSize);
+		wasCached = false;
+		if (performanceTime)
+			*performanceTime = fPerformanceTime;
+		return B_OK;
+	}
+
 	// read a frame
 	int64 frameCount = 1;
 	// TODO: how does this work for interlaced video (field count > 1)?
@@ -132,7 +137,7 @@ MediaTrackVideoSupplier::ReadFrame(void* buffer, bigtime_t* performanceTime,
 		fPerformanceTime = mediaHeader.start_time;
 
 	fCurrentFrame = fVideoTrack->CurrentFrame();
-	if (performanceTime)
+	if (performanceTime != NULL)
 		*performanceTime = fPerformanceTime;
 
 #if DEBUG_DECODED_FRAME
@@ -148,8 +153,17 @@ delete bitmap;
 }
 #endif // DEBUG_DECODED_FRAME
 
-	if (ret == B_LAST_BUFFER_ERROR && fVideoTrack->CountFrames() < 2)
-		return B_OK;
+	// Keep a copy of the single frame, it is handed out by the code above
+	// from now on.
+	if (singleFrame && ret == B_OK) {
+		size_t frameSize = (size_t)format.display.bytes_per_row
+			* format.display.line_count;
+		fCachedFrame = new(nothrow) uint8[frameSize];
+		if (fCachedFrame != NULL) {
+			memcpy(fCachedFrame, buffer, frameSize);
+			fCachedFrameSize = frameSize;
+		}
+	}
 	return ret;
 }
 
@@ -289,6 +303,11 @@ MediaTrackVideoSupplier::BytesPerRow() const
 status_t
 MediaTrackVideoSupplier::_SwitchFormat(color_space format, uint32 bytesPerRow)
 {
+	// A cached frame was decoded in a previous format
+	delete[] fCachedFrame;
+	fCachedFrame = NULL;
+	fCachedFrameSize = 0;
+
 	// get the encoded format
 	fFormat.Clear();
 	status_t ret = fVideoTrack->EncodedFormat(&fFormat);
