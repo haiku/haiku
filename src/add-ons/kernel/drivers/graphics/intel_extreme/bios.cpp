@@ -224,6 +224,8 @@ struct lfp_brightness_level {
 
 
 struct bdb_lfp_backlight_data {
+	uint8 id;
+	uint16 size;
 	uint8 entry_size;
 	struct bdb_lfp_backlight_data_entry data[16];
 	uint8 level [16]; // Only for versions < 234
