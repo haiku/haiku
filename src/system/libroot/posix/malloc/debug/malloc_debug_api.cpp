@@ -317,14 +317,14 @@ posix_memalign(void **pointer, size_t alignment, size_t size)
 extern "C" size_t
 malloc_usable_size(void *ptr)
 {
-	size_t size;
-	thread_id thread;
-
 	if (ptr == NULL)
 		return 0;
+	if (sCurrentHeap->get_allocation_info == NULL)
+		return 0;
 
+	size_t size;
+	thread_id thread;
 	status_t res = sCurrentHeap->get_allocation_info(ptr, &size, &thread);
-
 	if (res != B_OK)
 		return 0;
 
