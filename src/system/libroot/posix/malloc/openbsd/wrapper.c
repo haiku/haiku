@@ -246,9 +246,14 @@ __heap_thread_exit()
 void
 __heap_before_fork()
 {
-	u_int i;
-	u_int nmutexes = mopts_nmutexes();
-	for (i = 0; i < nmutexes; i++)
+	u_int i, nmutexes;
+
+	// We need to lock mutex 0 before calling mopts_nmutexes(),
+	// in order to prevent races with init_threaded_malloc().
+	_MALLOC_LOCK(0);
+
+	nmutexes = mopts_nmutexes();
+	for (i = 1; i < nmutexes; i++)
 		_MALLOC_LOCK(i);
 
 	__pages_allocator_before_fork();
