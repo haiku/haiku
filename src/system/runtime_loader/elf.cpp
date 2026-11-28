@@ -1215,6 +1215,8 @@ terminate_program(void)
 	image_t **termList;
 	ssize_t count, i;
 
+	RecursiveLocker _(sLock);
+
 	count = get_sorted_image_list(NULL, &termList, RFLAG_TERMINATED);
 	if (count < B_OK)
 		return;
