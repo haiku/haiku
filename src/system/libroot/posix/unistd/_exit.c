@@ -14,8 +14,10 @@ extern void _IO_cleanup(void);
 void
 _exit(int status)
 {
+#ifdef __HAIKU_BEOS_COMPATIBLE
 	// close all open files
 	_IO_cleanup();
+#endif
 
 	// exit with status code
 	_kern_exit_team(status);
