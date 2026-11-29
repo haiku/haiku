@@ -226,7 +226,7 @@ xhci_error_string(uint32 error)
 		case COMP_BABBLE: return "Babble detected";
 		case COMP_USB_TRANSACTION: return "USB transaction";
 		case COMP_TRB: return "TRB";
-		case COMP_STALL: return "Stall";
+		case COMP_STALL: return strerror(B_DEV_STALLED);
 		case COMP_RESOURCE: return "Resource";
 		case COMP_BANDWIDTH: return "Bandwidth";
 		case COMP_NO_SLOTS: return "No slots";
@@ -283,7 +283,7 @@ xhci_error_status(uint32 error, bool directionIn)
 		case COMP_STALL:
 			return B_DEV_STALLED;
 		default:
-			return B_DEV_STALLED;
+			return B_DEV_NOT_READY;
 	}
 }
 
