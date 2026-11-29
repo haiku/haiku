@@ -13,7 +13,7 @@
 #include <Roster.h>
 #include <String.h>
 
-#include "RosterTestAppDefs.h"
+#include "../RosterTest.h"
 
 BMessenger unitTesterMessenger;
 

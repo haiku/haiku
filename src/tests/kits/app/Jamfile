@@ -10,14 +10,22 @@ SEARCH_SOURCE += [ FDirName $(SUBDIR) bmessagequeue ] ;
 SEARCH_SOURCE += [ FDirName $(SUBDIR) bmessagerunner ] ;
 SEARCH_SOURCE += [ FDirName $(SUBDIR) bmessenger ] ;
 SEARCH_SOURCE += [ FDirName $(SUBDIR) bpropertyinfo ] ;
-SEARCH_SOURCE += [ FDirName $(SUBDIR) broster ] ;
-SEARCH_SOURCE += [ FDirName $(SUBDIR) broster testapps ] ;
 SEARCH_SOURCE += [ FDirName $(SUBDIR) common ] ;
+SEARCH_SOURCE += [ FDirName $(SUBDIR) testapps ] ;
 
 local architecture = $(TARGET_PACKAGING_ARCH) ;
 local messageSourceFiles =
 	MessageTest.cpp 
 	MessageSpeedTest.cpp
+;
+local rosterSourceFiles =
+	RosterBroadcastTest.cpp
+	RosterGetAppInfoTest.cpp
+	RosterGetAppListTest.cpp
+	RosterGetRecentTest.cpp
+	RosterIsRunningTest.cpp
+	RosterTeamForTest.cpp
+	RosterWatchingTest.cpp
 ;
 if $(HAIKU_CC_IS_LEGACY_GCC_$(architecture)) = 0 {
 	messageSourceFiles += 
@@ -31,6 +39,11 @@ if $(HAIKU_CC_IS_LEGACY_GCC_$(architecture)) = 0 {
 		MessagePointerItemTest.cpp
 		MessageRefItemTest.cpp
 		MessageStringItemTest.cpp
+	;
+	rosterSourceFiles +=
+		RosterFindAppTest.cpp
+		RosterLaunchTest.cpp
+		RosterLaunchFileTest.cpp
 	;
 }
 
@@ -80,7 +93,6 @@ UnitTestLib libapptest.so
 		# BMessageRunner
 		MessageRunnerTest.cpp
 		BMessageRunnerTester.cpp
-		BroadcastTester.cpp
 		GetInfoTester.cpp
 		MessageRunnerTestHelpers.cpp
 		SetCountTester.cpp
@@ -108,17 +120,8 @@ UnitTestLib libapptest.so
 		PropertyInfoTest.cpp
 
 		# BRoster
-		RosterTest.cpp
-		FindAppTester.cpp
-		GetAppInfoTester.cpp
-		GetAppListTester.cpp
-		GetRecentTester.cpp
-		IsRunningTester.cpp
-		LaunchTester.cpp
-		LaunchTesterHelper.cpp
+		$(rosterSourceFiles)
 		RecentAppsTestApp.cpp
-		RosterWatchingTester.cpp
-		TeamForTester.cpp
 		
 		# RegistrarThreadManager
 		RegistrarThread.cpp
@@ -148,7 +151,6 @@ SEARCH on [ FGristFiles
 
 #SubInclude HAIKU_TOP src tests kits app bmessageQueue ;
 SubInclude HAIKU_TOP src tests kits app bmessenger ;
-SubInclude HAIKU_TOP src tests kits app broster ;
 SubInclude HAIKU_TOP src tests kits app common ;
 SubInclude HAIKU_TOP src tests kits app messaging ;
 SubInclude HAIKU_TOP src tests kits app testapps ;
