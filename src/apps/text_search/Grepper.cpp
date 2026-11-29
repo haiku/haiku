@@ -36,9 +36,6 @@
 #define B_TRANSLATION_CONTEXT "Grepper"
 
 
-const char* kEOFTag = "//EOF";
-
-
 using std::nothrow;
 
 char*
@@ -192,22 +189,10 @@ Grepper::_WriterThread()
 			continue;
 		}
 
-		if (!_EscapeSpecialChars(fileName, sizeof(fileName))) {
-			char tempString[B_PATH_NAME_LENGTH + 32];
-			sprintf(tempString, B_TRANSLATE("%s: Not enough room to escape "
-				"the filename."), fileName);
-			message.MakeEmpty();
-			message.what = MSG_REPORT_ERROR;
-			message.AddString("error", tempString);
-			fTarget.SendMessage(&message);
-			continue;
-		}
-
-		count++;
-
 		// file exists, send it to xargs
 		write(fXargsInput, fileName, strlen(fileName));
-		write(fXargsInput, "\n", 1);
+		write(fXargsInput, "\0", 1);
+		count++;
 
 		now = system_time();
 		// to avoid message flood,
@@ -221,8 +206,6 @@ Grepper::_WriterThread()
 		}
 	}
 
-	write(fXargsInput, kEOFTag, strlen(kEOFTag));
-	write(fXargsInput, "\n", 1);
 	close(fXargsInput);
 
 	printf("paths_writer stopped (%d paths).\n", count);
@@ -243,19 +226,11 @@ int32
 Grepper::_RunnerThread()
 {
 	BMessage message;
-	char fileName[B_PATH_NAME_LENGTH];
 
 	const char* argv[32];
 	int argc = 0;
 	argv[argc++] = "xargs";
-
-	// can't use yet the --null mode due to pipe issue
-	// the xargs stdin input pipe closure is not detected
-	// by xargs. Instead, we use eof-string mode
-
-	// argv[argc++] = "--null";
-	argv[argc++] = "-E";
-	argv[argc++] = kEOFTag;
+	argv[argc++] = "--null";
 
 	// Enable parallel mode
 	// Retrieve cpu count for to parallel xargs via -P argument
@@ -300,7 +275,7 @@ Grepper::_RunnerThread()
 	oldStdErr = dup(STDERR_FILENO);
 
 	int fds[2];
-	if (pipe(fds) != 0) {
+	if (pipe2(fds, O_CLOEXEC) != 0) {
 		message.MakeEmpty();
 		message.what = MSG_REPORT_ERROR;
 		message.AddString("error",
@@ -312,7 +287,7 @@ Grepper::_RunnerThread()
 	close(fds[0]);
 	fXargsInput = fds[1];	// write to in, appears on command's stdin
 
-	if (pipe(fds) != 0) {
+	if (pipe2(fds, O_CLOEXEC) != 0) {
 		close(fXargsInput);
 		message.MakeEmpty();
 		message.what = MSG_REPORT_ERROR;
@@ -325,7 +300,7 @@ Grepper::_RunnerThread()
 	close(fds[1]);
 	int out = fds[0]; // read from out, taken from command's stdout
 
-	if (pipe(fds) != 0) {
+	if (pipe2(fds, O_CLOEXEC) != 0) {
 		close(fXargsInput);
 		close(out);
 		message.MakeEmpty();
@@ -383,19 +358,24 @@ Grepper::_RunnerThread()
 
 	fd_set readSet;
 	struct timeval timeout = { 0, 100000 };
-	char line[B_PATH_NAME_LENGTH * 2];
 
 	FILE* output = fdopen(out, "r");
 	FILE* errors = fdopen(err, "r");
 
-	char currentFileName[B_PATH_NAME_LENGTH];
-	currentFileName[0] = '\0';
 	bool canReadOutput, canReadErrors;
 	canReadOutput = canReadErrors = true;
 
 	thread_id writerThread = spawn_thread(_SpawnWriterThread,
 		"Grep writer", B_LOW_PRIORITY, this);
 	set_thread_priority(xargsThread, B_LOW_PRIORITY);
+
+	char fileName[B_PATH_NAME_LENGTH];
+	char currentFileName[B_PATH_NAME_LENGTH];
+	currentFileName[0] = '\0';
+	char line[B_PATH_NAME_LENGTH * 2];
+	char lineScanFormat[32];
+	snprintf(lineScanFormat, sizeof(lineScanFormat), "%%%" B_PRIuSIZE "[^\n:]:%%d:%%n",
+		sizeof(fileName) - 1);
 
 	// we're ready, let's go!
 	resume_thread(xargsThread);
@@ -431,7 +411,7 @@ Grepper::_RunnerThread()
 				// parse grep output
 				int lineNumber = -1;
 				int textPos = -1;
-				sscanf(line, "%[^\n:]:%d:%n", fileName, &lineNumber, &textPos);
+				sscanf(line, lineScanFormat, fileName, &lineNumber, &textPos);
 				// printf("sscanf(\"%s\") -> %s %d %d\n", line, fileName,
 				//		lineNumber, textPos);
 				if (textPos > 0) {
@@ -469,7 +449,7 @@ Grepper::_RunnerThread()
 		}
 		if (canReadErrors && FD_ISSET(err, &readSet)) {
 			if (fgets(line, sizeof(line), errors) != NULL) {
-				// printf("ERROR: %s", line);
+				printf("ERROR: %s", line);
 				if (message.HasString("text"))
 					fTarget.SendMessage(&message);
 				currentFileName[0] = '\0';
@@ -515,28 +495,4 @@ Grepper::_SetPattern(const char* src)
 		return;
 
 	fPattern = strdup(src);
-}
-
-
-bool
-Grepper::_EscapeSpecialChars(char* buffer, ssize_t bufferSize)
-{
-	char* copy = strdup(buffer);
-	char* start = buffer;
-	uint32 len = strlen(copy);
-	bool result = true;
-	for (uint32 count = 0; count < len; ++count) {
-		if (copy[count] == '\'' || copy[count] == '\\'
-			|| copy[count] == ' ' || copy[count] == '\n'
-			|| copy[count] == '"')
-			*buffer++ = '\\';
-		if (buffer - start == bufferSize - 1) {
-			result = false;
-			break;
-		}
-		*buffer++ = copy[count];
-	}
-	*buffer = '\0';
-	free(copy);
-	return result;
 }

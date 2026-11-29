@@ -35,11 +35,6 @@ private:
 	// Remembers, and possibly escapes, the search pattern.
 			void				_SetPattern(const char* source);
 
-	// Prepends all quotes, dollars and backslashes with at backslash
-	// to prevent the shell from misinterpreting them.
-			bool				_EscapeSpecialChars(char* buffer,
-									ssize_t bufferSize);
-
 	private:
 	// The (escaped) search pattern.
 			char*				fPattern;
