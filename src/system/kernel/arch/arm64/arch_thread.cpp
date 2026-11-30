@@ -108,15 +108,7 @@ status_t
 arch_thread_enter_userspace(Thread *thread, addr_t entry,
 	void *arg1, void *arg2)
 {
-	addr_t threadExitAddr;
-	{
-		addr_t commpageAdr = (addr_t)thread->team->commpage_address;
-		status_t ret = user_memcpy(&threadExitAddr,
-			&((addr_t*)commpageAdr)[COMMPAGE_ENTRY_ARM64_THREAD_EXIT],
-			sizeof(threadExitAddr));
-		ASSERT(ret == B_OK);
-		threadExitAddr += commpageAdr;
-	}
+	addr_t* commPageAddress = (addr_t*)thread->team->commpage_address;
 
 	iframe frame;
 	memset(&frame, 0, sizeof(frame));
@@ -125,7 +117,10 @@ arch_thread_enter_userspace(Thread *thread, addr_t entry,
 	frame.elr = entry;
 	frame.x[0] = (uint64_t)arg1;
 	frame.x[1] = (uint64_t)arg2;
-	frame.lr = threadExitAddr;
+	arch_cpu_enable_user_access();
+	frame.lr = commPageAddress[COMMPAGE_ENTRY_ARM64_THREAD_EXIT]
+		+ (addr_t)commPageAddress;
+	arch_cpu_disable_user_access();
 	frame.sp = thread->user_stack_base + thread->user_stack_size;
 	frame.tpidr = thread->user_local_storage;
 
@@ -196,16 +191,14 @@ arch_setup_signal_frame(Thread *thread, struct sigaction *sa,
 	if (res < B_OK)
 		return res;
 
-	addr_t commpageAddr = (addr_t)thread->team->commpage_address;
-	addr_t signalHandlerAddr;
-	ASSERT(user_memcpy(&signalHandlerAddr,
-		&((addr_t*)commpageAddr)[COMMPAGE_ENTRY_ARM64_SIGNAL_HANDLER],
-		sizeof(signalHandlerAddr)) >= B_OK);
-	signalHandlerAddr += commpageAddr;
+	addr_t* commPageAddress = (addr_t*)thread->team->commpage_address;
 
 	frame->lr = frame->elr;
 	frame->sp = (addr_t)userStack;
-	frame->elr = signalHandlerAddr;
+	arch_cpu_enable_user_access();
+	frame->elr = commPageAddress[COMMPAGE_ENTRY_ARM64_SIGNAL_HANDLER]
+		+ (addr_t)commPageAddress;
+	arch_cpu_disable_user_access();
 	frame->x[0] = frame->sp;
 
 	return B_OK;

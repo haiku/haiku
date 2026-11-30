@@ -191,7 +191,7 @@ arch_thread_enter_userspace(Thread *thread, addr_t entry,
 	// Copy the address of the stub that calls exit_thread() when the thread
 	// entry function returns to LR to act as the return address.
 	// The stub is inside commpage.
-	addr_t commPageAddress = (addr_t)thread->team->commpage_address;
+	addr_t* commPageAddress = (addr_t*)thread->team->commpage_address;
 
 	disable_interrupts();
 
@@ -200,7 +200,7 @@ arch_thread_enter_userspace(Thread *thread, addr_t entry,
 	frame.r0 = (uint32)args1;
 	frame.r1 = (uint32)args2;
 	frame.usr_sp = stackTop;
-	frame.usr_lr = ((addr_t*)commPageAddress)[COMMPAGE_ENTRY_ARM_THREAD_EXIT]
+	frame.usr_lr = commPageAddress[COMMPAGE_ENTRY_ARM_THREAD_EXIT]
 		+ commPageAddress;
 	frame.pc = entry;
 
@@ -291,16 +291,13 @@ arch_setup_signal_frame(Thread *thread, struct sigaction *sa,
 		return res;
 
 	// prepare the user stack frame for a function call to the signal handler wrapper function
-	addr_t commpageAddr = (addr_t)thread->team->commpage_address;
-	addr_t signalHandlerAddr;
-	ASSERT(user_memcpy(&signalHandlerAddr,
-		&((addr_t*)commpageAddr)[COMMPAGE_ENTRY_ARM_SIGNAL_HANDLER],
-		sizeof(signalHandlerAddr)) >= B_OK);
-	signalHandlerAddr += commpageAddr;
-
+	addr_t* commPageAddress = (addr_t*)thread->team->commpage_address;
 	frame->usr_lr = frame->pc;
 	frame->usr_sp = (addr_t)userStack;
-	frame->pc = signalHandlerAddr;
+	arch_cpu_enable_user_access();
+	frame->pc = commPageAddress[COMMPAGE_ENTRY_ARM_SIGNAL_HANDLER]
+		+ (addr_t)commPageAddress;
+	arch_cpu_disable_user_access();
 	frame->r0 = frame->usr_sp;
 
 	return B_OK;

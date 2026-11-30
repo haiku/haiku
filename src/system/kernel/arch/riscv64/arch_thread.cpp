@@ -109,13 +109,7 @@ arch_thread_enter_userspace(Thread *thread, addr_t entry, void *arg1,
 {
 	//dprintf("arch_thread_enter_uspace(%" B_PRId32 "(%s))\n", thread->id, thread->name);
 
-	addr_t commpageAdr = (addr_t)thread->team->commpage_address;
-	addr_t threadExitAddr;
-	ASSERT(user_memcpy(&threadExitAddr,
-		&((addr_t*)commpageAdr)[COMMPAGE_ENTRY_RISCV64_THREAD_EXIT],
-		sizeof(threadExitAddr)) >= B_OK);
-	threadExitAddr += commpageAdr;
-
+	addr_t* commPageAddress = (addr_t*)thread->team->commpage_address;
 	disable_interrupts();
 
 	arch_stack* stackHeader = (arch_stack*)thread->kernel_stack_top - 1;
@@ -132,6 +126,10 @@ arch_thread_enter_userspace(Thread *thread, addr_t entry, void *arg1,
 	frame.epc = entry;
 	frame.a0 = (addr_t)arg1;
 	frame.a1 = (addr_t)arg2;
+	arch_cpu_enable_user_access();
+	frame.ra = commPageAddress[COMMPAGE_ENTRY_RISCV64_THREAD_EXIT]
+		+ (addr_t)commPageAddress;
+	arch_cpu_disable_user_access();
 	frame.ra = threadExitAddr;
 	frame.sp = thread->user_stack_base + thread->user_stack_size;
 	frame.tp = thread->user_local_storage;
@@ -243,17 +241,14 @@ arch_setup_signal_frame(Thread *thread, struct sigaction *sa,
 	if (res < B_OK)
 		return res;
 
-	addr_t commpageAdr = (addr_t)thread->team->commpage_address;
-	// dprintf("  commpageAdr: 0x%" B_PRIxADDR "\n", commpageAdr);
-	addr_t signalHandlerAddr;
-	ASSERT(user_memcpy(&signalHandlerAddr,
-		&((addr_t*)commpageAdr)[COMMPAGE_ENTRY_RISCV64_SIGNAL_HANDLER],
-		sizeof(signalHandlerAddr)) >= B_OK);
-	signalHandlerAddr += commpageAdr;
+	addr_t* commPageAddress = (addr_t*)thread->team->commpage_address;
 
 	frame->ra = frame->epc;
 	frame->sp = (addr_t)userStack;
-	frame->epc = signalHandlerAddr;
+	arch_cpu_enable_user_access();
+	frame->epc = commPageAddress[COMMPAGE_ENTRY_RISCV64_SIGNAL_HANDLER]
+		+ (addr_t)commPageAddress;
+	arch_cpu_disable_user_access();
 	frame->a0 = frame->sp;
 
 	// WriteTrapInfo();
