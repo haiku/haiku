@@ -687,6 +687,14 @@ Inode::UpdateNodeFromDisk()
 
 	memcpy(&fNode, node.Node(), sizeof(bfs_inode));
 	fNode.flags &= HOST_ENDIAN_TO_BFS_INT32(INODE_PERMANENT_FLAGS);
+
+	if (fCache != NULL)
+		file_cache_set_size(fCache, fNode.data.Size());
+	if (fMap != NULL) {
+		file_map_set_size(fMap, fNode.data.Size());
+		file_map_invalidate(fMap, 0, fNode.data.Size());
+	}
+
 	return B_OK;
 }
 
