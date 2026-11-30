@@ -12,7 +12,7 @@
 #define MISALIGNMENT(PTR, TYPE) ((addr_t)(PTR) & (sizeof(TYPE) - 1))
 
 void*
-memcpy(void* dest, const void* source, size_t count)
+memcpy(void* restrict dest, const void* restrict source, size_t count)
 {
 	if (count == 0 || dest == source)
 		return dest;
@@ -20,6 +20,8 @@ memcpy(void* dest, const void* source, size_t count)
 	uint8_t* d = (uint8_t*)dest;
 	const uint8_t* s = (const uint8_t*)source;
 
+	// GCC and Clang optimize better without this extra loop.
+#if !defined(__GCC__)
 	if (MISALIGNMENT(d, size_t) == MISALIGNMENT(s, size_t)) {
 		while (count > 0 && MISALIGNMENT(d, size_t) != 0) {
 			*d = *s;
@@ -40,6 +42,7 @@ memcpy(void* dest, const void* source, size_t count)
 		d = (uint8_t*)dsz;
 		s = (const uint8_t*)ssz;
 	}
+#endif
 
 	while (count > 0) {
 		*d = *s;
