@@ -226,6 +226,11 @@ Index::Update(Transaction& transaction, const char* name, int32 type,
 		|| (oldKey != NULL && oldLength == 0)
 		|| (newKey != NULL && newLength == 0))
 		return B_BAD_VALUE;
+	if (newKey != NULL) {
+		const size_t keySize = KeySize();
+		if (keySize != 0 && newLength != keySize)
+			return B_BAD_VALUE;
+	}
 
 	// B_MIME_STRING_TYPE is the only supported non-standard type
 	if (type == B_MIME_STRING_TYPE)
@@ -254,7 +259,7 @@ Index::Update(Transaction& transaction, const char* name, int32 type,
 
 	BPlusTree* tree = Node()->Tree();
 	if (tree == NULL)
-		return B_BAD_VALUE;
+		return B_BAD_INDEX;
 
 	// remove the old key from the tree
 

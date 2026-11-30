@@ -1416,8 +1416,13 @@ Inode::WriteAttribute(Transaction& transaction, const char* name, int32 type,
 		// initializing the index failed - it will just update the live
 		// queries in this case
 		if (pos < length || (uint64)pos < (uint64)oldLength) {
-			index.Update(transaction, name, type, oldData, oldLength,
-				indexBuffer, length, this);
+			status_t indexStatus = index.Update(transaction, name, type,
+				oldData, oldLength, indexBuffer, length, this);
+			if (indexStatus == B_BAD_VALUE) {
+				// Just remove the key instead.
+				index.Update(transaction, name, type,
+					oldData, oldLength, NULL, 0, this);
+			}
 		}
 	}
 
