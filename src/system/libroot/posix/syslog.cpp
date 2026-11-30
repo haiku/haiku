@@ -17,6 +17,11 @@
 #include <util/KMessage.h>
 
 
+#if __GNUC__ < 4
+#define va_copy		__va_copy
+#endif
+
+
 struct syslog_context {
 	char	ident[B_OS_NAME_LENGTH];
 	int16	mask;
@@ -96,12 +101,13 @@ get_context()
 static void
 message_to_console(syslog_context *context, const char *text, va_list _args)
 {
+	va_list args;
+
 	if (context->ident[0])
 		fprintf(stderr, "'%s' ", context->ident);
 	if (context->options & LOG_PID)
 		fprintf(stderr, "[%" B_PRId32 "] ", find_thread(NULL));
 
-	va_list args;
 	va_copy(args, _args);
 	vfprintf(stderr, text, args);
 	va_end(args);
