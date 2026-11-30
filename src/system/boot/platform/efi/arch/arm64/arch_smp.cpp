@@ -181,6 +181,8 @@ arch_smp_boot_other_cpus(addr_t ttbr1, uint64 kernelEntry, addr_t virtKernelArgs
 
 		switch (sCpuEnableMethod) {
 		case CpuEnableMethod::Psci:
+			if (sPsciCallFn == NULL)
+				panic("No PSCI call mechanism set!");
 			sPsciCallFn(PSCI_CPU_ON, cpu->mpidr, (uint64)arm64_secondary_startup, 0);
 			break;
 		case CpuEnableMethod::SpinTable:
