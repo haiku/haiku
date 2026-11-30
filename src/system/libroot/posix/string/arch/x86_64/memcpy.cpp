@@ -44,16 +44,6 @@ struct GenerateTable<Generator, 0, Index...>
 #pragma GCC diagnostic pop
 
 
-static inline void
-memcpy_repmovs(uint8_t* destination, const uint8_t* source, size_t length)
-{
-	__asm__ __volatile__("rep movsb"
-		: "+D" (destination), "+S" (source), "+c" (length)
-		:
-		: "memory");
-}
-
-
 template<size_t N>
 inline void copy_small(uint8_t* destination, const uint8_t* source)
 {
@@ -135,19 +125,41 @@ memcpy_sse(uint8_t* destination, const uint8_t* source, size_t length)
 }
 
 
+static inline void
+memcpy_repmovs(uint8_t* destination, const uint8_t* source, size_t length)
+{
+	__asm__ __volatile__("rep movsb"
+		: "+D" (destination), "+S" (source), "+c" (length)
+		:
+		: "memory");
+}
+
+
 } // namespace
 
 
 extern "C" void*
 memcpy(void* destination, const void* source, size_t length)
 {
+#if 1
+	// On many AMD CPUs, REP MOVSB is very slow with "false overlaps".
+	// (Under Intel CPUs, the condition is not as broad.) Until we
+	// implement commpage_memcpy for x86_64, avoid REP MOVSB in all
+	// those cases.
+	size_t overlap;
+#endif
+
 	auto to = static_cast<uint8_t*>(destination);
 	auto from = static_cast<const uint8_t*>(source);
 	if (length <= 16) {
 		memcpy_small(to, from, length);
 		return destination;
 	}
-	if (length < 2048) {
+	if (length < 2048
+#if 1
+			|| ((overlap = ((intptr_t)to - (intptr_t)from) & 0xFFF) < 64 && overlap != 0)
+#endif
+			) {
 		memcpy_sse(to, from, length);
 		return destination;
 	}
