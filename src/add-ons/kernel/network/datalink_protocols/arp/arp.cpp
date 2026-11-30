@@ -491,8 +491,10 @@ arp_set_local_entry(arp_protocol* protocol, const sockaddr* local)
 		// Gratuitous ARP Announcement
 		net_buffer* buffer = arp_prepare_request(protocol->interface->device,
 			inetAddress, inetAddress);
-		if (buffer != NULL)
-			protocol->next->module->send_data(protocol->next, buffer);
+		if (buffer != NULL) {
+			if (protocol->next->module->send_data(protocol->next, buffer) != B_OK)
+				gBufferModule->free(buffer);
+		}
 	}
 
 	arp_entry* entry;
