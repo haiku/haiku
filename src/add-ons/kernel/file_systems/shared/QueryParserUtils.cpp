@@ -61,17 +61,30 @@ compareKeys(uint32 type, const void* key1, size_t length1, const void* key2,
 {
 	switch (type) {
 		case B_INT32_TYPE:
+			if (length1 != sizeof(int32) || length1 != length2)
+				break;
 			return compare_integral(*(int32*)key1, *(int32*)key2);
 		case B_UINT32_TYPE:
+			if (length1 != sizeof(uint32) || length1 != length2)
+				break;
 			return compare_integral(*(uint32*)key1, *(uint32*)key2);
 		case B_INT64_TYPE:
+			if (length1 != sizeof(int64) || length1 != length2)
+				break;
 			return compare_integral(*(int64*)key1, *(int64*)key2);
 		case B_UINT64_TYPE:
+			if (length1 != sizeof(uint64) || length1 != length2)
+				break;
 			return compare_integral(*(uint64*)key1, *(uint64*)key2);
 		case B_FLOAT_TYPE:
+			if (length1 != sizeof(float) || length1 != length2)
+				break;
 			return compare_integral(*(float*)key1, *(float*)key2);
 		case B_DOUBLE_TYPE:
+			if (length1 != sizeof(double) || length1 != length2)
+				break;
 			return compare_integral(*(double*)key1, *(double*)key2);
+
 		case B_STRING_TYPE:
 		case B_MIME_STRING_TYPE:
 		{
@@ -84,7 +97,14 @@ compareKeys(uint32 type, const void* key1, size_t length1, const void* key2,
 			return result;
 		}
 	}
-	return -1;
+
+	int result = memcmp(key1, key2, std::min(length1, length2));
+	if (result != 0)
+		return result;
+
+	if (length1 == length2)
+		return 0;
+	return length1 < length2 ? -1 : 1;
 }
 
 
