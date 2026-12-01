@@ -847,10 +847,13 @@ static status_t
 arp_control(const char *subsystem, uint32 function, void *buffer,
 	size_t bufferSize)
 {
+	if (geteuid() != 0)
+		return B_NOT_ALLOWED;
+
 	struct arp_control control;
 	if (bufferSize != sizeof(struct arp_control))
 		return B_BAD_VALUE;
-	if (user_memcpy(&control, buffer, sizeof(struct arp_control)) < B_OK)
+	if (user_memcpy(&control, buffer, sizeof(struct arp_control)) != B_OK)
 		return B_BAD_ADDRESS;
 
 	MutexLocker locker(sCacheLock);
