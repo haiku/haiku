@@ -2345,7 +2345,9 @@ reserve_pages(uint32 missing, int priority, bool dontWait)
 			return 0;
 
 		if (sUnsatisfiedPageReservations == 0) {
-			missing -= free_cached_pages(missing, dontWait);
+			// We don't want to wait for cache locks here, as that could cause
+			// deadlocks or double locks (or be otherwise unnecessarily slow.)
+			missing -= free_cached_pages(missing, true);
 			if (missing == 0)
 				return 0;
 		}
