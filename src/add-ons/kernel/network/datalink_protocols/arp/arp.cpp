@@ -370,13 +370,21 @@ arp_update_entry(in_addr_t protocolAddress, sockaddr_dl *hardwareAddress,
 			&& memcmp(LLADDR(&entry->hardware_address),
 				LLADDR(hardwareAddress), ETHER_ADDRESS_LENGTH)) {
 			uint8* data = LLADDR(hardwareAddress);
-			dprintf("ARP host " FMT_IPv4 " updated with different hardware address " FMT_MAC ".\n",
-				PRINTF_IPv4(ntohl(protocolAddress)), PRINTF_MAC(data));
+			dprintf("ARP host " FMT_IPv4 " update with different hardware address " FMT_MAC
+				" rejected.\n", PRINTF_IPv4(ntohl(protocolAddress)), PRINTF_MAC(data));
 			return B_ERROR;
 		}
 
+		// Reject non-PERMANENT updates to PERMANENT entries.
+		if ((flags & ARP_FLAG_PERMANENT) == 0 && (entry->flags & ARP_FLAG_PERMANENT) != 0)
+			return B_ERROR;
+
+		sStackModule->cancel_timer(&entry->timer);
+		entry->timer_state = ARP_NO_STATE;
+
 		entry->hardware_address = *hardwareAddress;
 		entry->timestamp = system_time();
+		entry->flags = flags;
 	} else {
 		entry = arp_entry::Add(protocolAddress, hardwareAddress, flags);
 		if (entry == NULL)
