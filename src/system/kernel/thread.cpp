@@ -1480,6 +1480,11 @@ common_setrlimit(int resource, const struct rlimit * rlp)
 		return EINVAL;
 
 	switch (resource) {
+		case RLIMIT_CORE:
+			if (rlp->rlim_cur == 0 && rlp->rlim_max == 0)
+				return B_OK;
+			return EINVAL;
+
 		case RLIMIT_NOFILE:
 		case RLIMIT_NOVMON:
 			return vfs_setrlimit(resource, rlp);
