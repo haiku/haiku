@@ -97,16 +97,13 @@ acpi_enumerate_child_devices(device_node* node, const char* root)
 			case ACPI_TYPE_DEVICE:
 			{
 				if (type != ACPI_TYPE_POWER) {
-					UINT32 staFlags;
-					if (AcpiUtExecute_STA((ACPI_NAMESPACE_NODE*)deviceHandle, &staFlags) != AE_OK
-							|| (staFlags & (ACPI_STA_DEVICE_PRESENT | ACPI_STA_DEVICE_FUNCTIONING))
-								== ACPI_STA_DEVICE_FUNCTIONING) {
-						// _STA execution failed, or device not present but functioning:
-						// skip the device itself, but still enumerate child devices.
+					UINT32 status;
+					if (AcpiUtExecute_STA((ACPI_NAMESPACE_NODE*)deviceHandle, &status) != AE_OK) {
+						// _STA execution failed: skip this device, but still enumerate children.
 						acpi_enumerate_child_devices(node, result);
 						break;
 					}
-					if ((staFlags & ACPI_STA_DEVICE_PRESENT) == 0) {
+					if ((status & (ACPI_STA_DEVICE_PRESENT | ACPI_STA_DEVICE_FUNCTIONING)) == 0) {
 						// Device is neither PRESENT nor FUNCTIONING:
 						// completely skip this device and also its children.
 						break;
