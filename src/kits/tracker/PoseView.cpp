@@ -4395,7 +4395,7 @@ BPoseView::CreateClippingFile(BPoseView* poseView, BFile &result,
 	// try picking it up from the message
 	const char* suggestedName;
 	if (message && message->FindString("be:clip_name", &suggestedName) == B_OK)
-		strncpy(resultingName, suggestedName, B_FILE_NAME_LENGTH - 1);
+		strlcpy(resultingName, suggestedName, B_FILE_NAME_LENGTH);
 	else
 		strcpy(resultingName, fallbackName);
 
