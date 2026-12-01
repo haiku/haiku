@@ -20,6 +20,7 @@
 #include <util/AutoLock.h>
 
 #include <KernelExport.h>
+#include <kernel.h>
 
 #include <net/if_dl.h>
 #include <net/route.h>
@@ -410,6 +411,14 @@ control_routes(struct net_interface* _interface, net_domain* domain,
 			if (user_memcpy(&entry, &((ifreq*)argument)->ifr_route,
 					sizeof(route_entry)) != B_OK)
 				return B_BAD_ADDRESS;
+			if (IS_USER_ADDRESS(argument)) {
+				if (entry.destination != NULL && !IS_USER_ADDRESS(entry.destination))
+					return B_BAD_ADDRESS;
+				if (entry.mask != NULL && !IS_USER_ADDRESS(entry.mask))
+					return B_BAD_ADDRESS;
+				if (entry.gateway != NULL && !IS_USER_ADDRESS(entry.gateway))
+					return B_BAD_ADDRESS;
+			}
 
 			net_route_private route;
 			status_t status;
