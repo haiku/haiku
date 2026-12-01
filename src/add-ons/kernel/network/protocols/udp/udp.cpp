@@ -185,7 +185,7 @@ public:
 	void Ref() { fEndpointCount++; }
 	bool Put() { fEndpointCount--; return fEndpointCount == 0; }
 
-	status_t DemuxIncomingBuffer(net_buffer* buffer);
+	status_t DemuxIncomingBuffer(net_buffer*& buffer);
 	status_t DeliverError(status_t error, net_buffer* buffer);
 
 	status_t BindEndpoint(UdpEndpoint *endpoint, const sockaddr *address);
@@ -202,8 +202,8 @@ private:
 
 	UdpEndpoint *_FindActiveEndpoint(const sockaddr *ourAddress,
 		const sockaddr *peerAddress, uint32 index = 0);
-	status_t _DemuxBroadcast(net_buffer *buffer);
-	status_t _DemuxUnicast(net_buffer *buffer);
+	status_t _DemuxBroadcast(net_buffer* buffer);
+	status_t _DemuxUnicast(net_buffer*& buffer);
 
 	uint16 _GetNextEphemeral();
 	UdpEndpoint *_EndpointWithPort(uint16 port) const;
@@ -298,7 +298,7 @@ UdpDomainSupport::Init()
 
 
 status_t
-UdpDomainSupport::DemuxIncomingBuffer(net_buffer *buffer)
+UdpDomainSupport::DemuxIncomingBuffer(net_buffer*& buffer)
 {
 	// NOTE: multicast is delivered directly to the endpoint
 	MutexLocker _(fLock);
@@ -602,7 +602,7 @@ UdpDomainSupport::_DemuxBroadcast(net_buffer* buffer)
 
 
 status_t
-UdpDomainSupport::_DemuxUnicast(net_buffer* buffer)
+UdpDomainSupport::_DemuxUnicast(net_buffer*& buffer)
 {
 	TRACE_DOMAIN("_DemuxUnicast(%p)", buffer);
 
@@ -633,7 +633,9 @@ UdpDomainSupport::_DemuxUnicast(net_buffer* buffer)
 		return B_NAME_NOT_FOUND;
 	}
 
-	endpoint->StoreData(buffer);
+	if (endpoint->Enqueue(buffer) == B_OK)
+		buffer = NULL;
+
 	return B_OK;
 }
 
@@ -756,9 +758,8 @@ UdpEndpointManager::ReceiveData(net_buffer *buffer)
 	DomainSupportDeleter deleter(domainSupport);
 
 	status_t status = Deframe(buffer);
-	if (status != B_OK) {
+	if (status != B_OK)
 		return status;
-	}
 
 	status = domainSupport->DemuxIncomingBuffer(buffer);
 	if (status != B_OK) {
@@ -769,7 +770,9 @@ UdpEndpointManager::ReceiveData(net_buffer *buffer)
 		return B_ERROR;
 	}
 
-	gBufferModule->free(buffer);
+	if (buffer != NULL)
+		gBufferModule->free(buffer);
+
 	return B_OK;
 }
 
