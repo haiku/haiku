@@ -1127,10 +1127,21 @@ PCI::_ConfigureBridges(PCIBus *bus)
 void
 PCI::ClearDeviceStatus(PCIBus *bus, bool dumpStatus)
 {
+	const uint16 errorBits = 0
+		| PCI_status_parity_error_detected
+		| PCI_status_serr_signalled
+		| PCI_status_master_abort_received
+		| PCI_status_target_abort_received
+		| PCI_status_target_abort_signalled
+		| PCI_status_parity_signalled;
+
 	for (PCIDev *dev = bus->child; dev; dev = dev->next) {
 		// Clear and dump PCI device status
-		uint16 status = ReadConfig(dev, PCI_status, 2);
-		WriteConfig(dev, PCI_status, 2, status);
+		const uint16 status = ReadConfig(dev, PCI_status, 2);
+		const uint16 statusErrors = status & errorBits;
+		if (statusErrors != 0)
+			WriteConfig(dev, PCI_status, 2, statusErrors);
+
 		if (dumpStatus) {
 			kprintf("domain %u, bus %u, dev %2u, func %u, PCI device status "
 				"0x%04x\n", dev->domain, dev->bus, dev->device, dev->function,
@@ -1150,11 +1161,14 @@ PCI::ClearDeviceStatus(PCIBus *bus, bool dumpStatus)
 		}
 
 		if (dev->info.class_base == PCI_bridge
-			&& dev->info.class_sub == PCI_pci) {
+				&& dev->info.class_sub == PCI_pci) {
 			// Clear and dump PCI bridge secondary status
-			uint16 secondaryStatus = ReadConfig(dev->domain, dev->bus,
+			const uint16 secondaryStatus = ReadConfig(dev->domain, dev->bus,
 				dev->device, dev->function, PCI_secondary_status, 2);
-			WriteConfig(dev, PCI_secondary_status, 2, secondaryStatus);
+			const uint16 secondaryStatusErrors = secondaryStatus & errorBits;
+			if (secondaryStatusErrors != 0)
+				WriteConfig(dev, PCI_secondary_status, 2, secondaryStatusErrors);
+
 			if (dumpStatus) {
 				kprintf("domain %u, bus %u, dev %2u, func %u, PCI bridge "
 					"secondary status 0x%04x\n", dev->domain, dev->bus,
@@ -1174,8 +1188,11 @@ PCI::ClearDeviceStatus(PCIBus *bus, bool dumpStatus)
 			}
 
 			// Clear and dump the discard-timer error bit located in bridge-control register
-			uint16 bridgeControl = ReadConfig(dev, PCI_bridge_control, 2);
-			WriteConfig(dev, PCI_bridge_control, 2, bridgeControl);
+			const uint16 bridgeControl = ReadConfig(dev, PCI_bridge_control, 2);
+			const uint16 bridgeControlErrors = bridgeControl & PCI_bridge_discard_timer_status;
+			if (bridgeControlErrors != 0)
+				WriteConfig(dev, PCI_bridge_control, 2, bridgeControlErrors);
+
 			if (dumpStatus) {
 				kprintf("domain %u, bus %u, dev %2u, func %u, PCI bridge "
 					"control 0x%04x\n", dev->domain, dev->bus, dev->device,
