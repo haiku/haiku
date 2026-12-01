@@ -111,21 +111,21 @@ enqueue(Thread* thread, bool newOne)
 	} else if (gSingleCore) {
 		targetCore = &gCoreEntries[0];
 	} else if (threadData->Core() != NULL
-		&& (!newOne || !threadData->HasCacheExpired())) {
+			&& (!newOne || !threadData->HasCacheExpired())) {
 		targetCore = threadData->Rebalance();
 	}
 
 	const bool rescheduleNeeded = threadData->ChooseCoreAndCPU(targetCore, targetCPU);
 
-	TRACE("enqueueing thread %" B_PRId32 " with priority %" B_PRId32 " on CPU %" B_PRId32 " (core %" B_PRId32 ")\n",
+	TRACE("enqueueing thread %" B_PRId32 " with priority %" B_PRId32
+		" on CPU %" B_PRId32 " (core %" B_PRId32 ")\n",
 		thread->id, threadPriority, targetCPU->ID(), targetCore->ID());
 
 	bool wasRunQueueEmpty = false;
 	threadData->Enqueue(wasRunQueueEmpty);
 
 	// notify listeners
-	NotifySchedulerListeners(&SchedulerListener::ThreadEnqueuedInRunQueue,
-		thread);
+	NotifySchedulerListeners(&SchedulerListener::ThreadEnqueuedInRunQueue, thread);
 
 	int32 heapPriority = CPUPriorityHeap::GetKey(targetCPU);
 	if (threadPriority > heapPriority
@@ -449,25 +449,21 @@ reschedule(int32 nextState)
 		} else
 			nextThreadData = oldThreadData;
 	} else {
+		ThreadData* oldThreadForNext = enqueueOldThread ? oldThreadData : NULL;
+
 		if (!fetchedOldThreadMask) {
 			oldThreadMask = oldThreadData->GetCPUMask();
 			useOldThreadMask = !oldThreadMask.IsEmpty();
 			fetchedOldThreadMask = true;
 		}
 		bool oldThreadShouldMigrate = useOldThreadMask && !oldThreadMask.GetBit(thisCPU);
-		if (oldThreadShouldMigrate)
-			enqueueOldThread = false;
-
-		nextThreadData
-			= cpu->ChooseNextThread(enqueueOldThread ? oldThreadData : NULL,
-				putOldThreadAtBack);
-
 		if (oldThreadShouldMigrate) {
 			enqueue(oldThread, true);
-			// replace with the idle thread, if no other thread could be found
-			if (oldThreadData == nextThreadData)
-				nextThreadData = cpu->PeekIdleThread();
+			enqueueOldThread = false;
+			oldThreadForNext = NULL;
 		}
+
+		nextThreadData = cpu->ChooseNextThread(oldThreadForNext, putOldThreadAtBack);
 
 		// update CPU heap
 		CoreCPUHeapLocker cpuLocker(core);
@@ -494,8 +490,7 @@ reschedule(int32 nextState)
 	T(ScheduleThread(nextThread, oldThread));
 
 	// notify listeners
-	NotifySchedulerListeners(&SchedulerListener::ThreadScheduled,
-		oldThread, nextThread);
+	NotifySchedulerListeners(&SchedulerListener::ThreadScheduled, oldThread, nextThread);
 
 	ASSERT(nextThreadData->Core() == core);
 	nextThread->state = B_THREAD_RUNNING;
