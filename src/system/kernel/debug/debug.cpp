@@ -1271,7 +1271,7 @@ syslog_sender(void* data)
 		}
 
 		status_t status = write_port_etc(sSyslogPort, SYSLOG_MESSAGE,
-			sSyslogMessage, sizeof(struct syslog_message) + length,
+			sSyslogMessage, offsetof(syslog_message, message) + length,
 			B_RELATIVE_TIMEOUT, 0);
 		if (status == B_BAD_PORT_ID) {
 			// The port is gone, there is no need to run anymore

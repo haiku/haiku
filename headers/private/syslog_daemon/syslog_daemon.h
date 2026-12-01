@@ -29,7 +29,7 @@ struct syslog_message {
 };
 
 #define SYSLOG_MESSAGE_BUFFER_SIZE	8192
-#define SYSLOG_MAX_MESSAGE_LENGTH	(SYSLOG_MESSAGE_BUFFER_SIZE - sizeof(struct syslog_message))
+#define SYSLOG_MAX_MESSAGE_LENGTH	(SYSLOG_MESSAGE_BUFFER_SIZE - offsetof(struct syslog_message, message))
 
 #define SYSLOG_PRIORITY(options)	((options) & 0x7)
 #define SYSLOG_FACILITY(options)	((options) & 0x03f8)
