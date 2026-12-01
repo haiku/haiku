@@ -127,11 +127,25 @@ enqueue(Thread* thread, bool newOne)
 	// notify listeners
 	NotifySchedulerListeners(&SchedulerListener::ThreadEnqueuedInRunQueue, thread);
 
-	int32 heapPriority = CPUPriorityHeap::GetKey(targetCPU);
-	if (threadPriority > heapPriority
-		|| (threadPriority == heapPriority && rescheduleNeeded)
-		|| wasRunQueueEmpty) {
+	const int32 heapPriority = CPUPriorityHeap::GetKey(targetCPU);
+	bool reschedule = threadPriority > heapPriority
+		|| (threadPriority == heapPriority && rescheduleNeeded);
 
+	if (!reschedule && wasRunQueueEmpty) {
+		// If the other CPU is reschedule()ing, and it already dequeued the
+		// idle thread, then we must send it a message to avoid hangs.
+		if (thread->pinned_to_cpu) {
+			// The thread would've been added to the CPU's run queue, so
+			// Enqueue() would've already seen the idle thread if it was there.
+			reschedule = true;
+		} else {
+			CPURunQueueLocker _(targetCPU);
+			if (targetCPU->PeekIdleThread() == NULL)
+				reschedule = true;
+		}
+	}
+
+	if (reschedule) {
 		if (targetCPU->ID() == smp_get_current_cpu()) {
 			gCPU[targetCPU->ID()].invoke_scheduler = true;
 		} else if (atomic_get_and_set(&gCPU[targetCPU->ID()].invoke_scheduler, true) != true) {

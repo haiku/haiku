@@ -437,18 +437,14 @@ ThreadData::Enqueue(bool& wasRunQueueEmpty)
 		ASSERT(!fEnqueued);
 		fEnqueued = true;
 
-		ThreadData* top = cpu->PeekThread();
-		wasRunQueueEmpty = (top == NULL || top->IsIdle());
-
+		wasRunQueueEmpty = (cpu->PeekThread() == NULL);
 		cpu->PushBack(this, priority);
 	} else {
 		CoreRunQueueLocker _(fCore);
 		ASSERT(!fEnqueued);
 		fEnqueued = true;
 
-		ThreadData* top = fCore->PeekThread();
-		wasRunQueueEmpty = (top == NULL || top->IsIdle());
-
+		wasRunQueueEmpty = (fCore->PeekThread() == NULL);
 		fCore->PushBack(this, priority);
 	}
 }
