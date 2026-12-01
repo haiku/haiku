@@ -399,6 +399,9 @@ control_routes(struct net_interface* _interface, net_domain* domain,
 		_interface, domain, option);
 	Interface* interface = (Interface*)_interface;
 
+	if (geteuid() != 0)
+		return B_NOT_ALLOWED;
+
 	switch (option) {
 		case SIOCADDRT:
 		case SIOCDELRT:
