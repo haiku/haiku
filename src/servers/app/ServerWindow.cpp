@@ -207,8 +207,10 @@ ServerWindow::~ServerWindow()
 	if (!fWindow->IsOffscreenWindow()) {
 		fWindowAddedToDesktop = false;
 		fDesktop->RemoveWindow(fWindow.Get());
-		fDesktop = NULL;
+	} else {
+		fDesktop->EventDispatcher().RemoveTarget(EventTarget());
 	}
+	fDesktop = NULL;
 
 	if (App() != NULL) {
 		App()->RemoveWindow(this);
