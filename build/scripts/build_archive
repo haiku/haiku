@@ -75,7 +75,7 @@ case "$archive" in
 		;;
 	*.tgz)
 		contents=$(ls)
-		tar --format ustar -czf $archive $contents
+		tar --format ustar -I 'gzip -9 -n' -cf $archive $contents
 		;;
 	*)
 		echo "Unhandled archive format in build_archive"
