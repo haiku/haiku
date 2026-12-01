@@ -262,7 +262,10 @@ EventQueue::Select(int32 object, uint16 type, int32* _events, void* userData)
 	status_t status = select_object(event->type, event->object, event, fKernel);
 	if (status < 0) {
 		locker.Lock();
-		fEventTree.Remove(event);
+		if ((event->events & B_EVENT_INVALID) == 0)
+			fEventTree.Remove(event);
+		if ((event->events & B_EVENT_QUEUED) != 0)
+			fEventList.Remove(event);
 		fEventCondition.NotifyAll();
 		return status;
 	}
