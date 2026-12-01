@@ -52,8 +52,10 @@ printf(const char *format, ...)
 	int length = vsnprintf(buffer, sizeof(buffer), format, args);
 	va_end(args);
 
-	_kern_write(STDERR_FILENO, -1, buffer, length);
+	if (length > (int)sizeof(buffer))
+		length = sizeof(buffer);
 
+	_kern_write(STDERR_FILENO, -1, buffer, length);
 	return length;
 }
 
