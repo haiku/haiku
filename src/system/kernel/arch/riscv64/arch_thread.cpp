@@ -130,7 +130,6 @@ arch_thread_enter_userspace(Thread *thread, addr_t entry, void *arg1,
 	frame.ra = commPageAddress[COMMPAGE_ENTRY_RISCV64_THREAD_EXIT]
 		+ (addr_t)commPageAddress;
 	arch_cpu_disable_user_access();
-	frame.ra = threadExitAddr;
 	frame.sp = thread->user_stack_base + thread->user_stack_size;
 	frame.tp = thread->user_local_storage;
 

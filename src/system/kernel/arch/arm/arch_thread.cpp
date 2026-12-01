@@ -200,8 +200,10 @@ arch_thread_enter_userspace(Thread *thread, addr_t entry,
 	frame.r0 = (uint32)args1;
 	frame.r1 = (uint32)args2;
 	frame.usr_sp = stackTop;
+	arch_cpu_enable_user_access();
 	frame.usr_lr = commPageAddress[COMMPAGE_ENTRY_ARM_THREAD_EXIT]
-		+ commPageAddress;
+		+ (addr_t)commPageAddress;
+	arch_cpu_disable_user_access();
 	frame.pc = entry;
 
 	// return to userland
