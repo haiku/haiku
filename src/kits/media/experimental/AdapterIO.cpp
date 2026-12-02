@@ -465,6 +465,9 @@ BAdapterIO::_EvaluateWait(off_t pos, off_t size)
 	if (err != B_OK && err != B_WOULD_BLOCK)
 		return err;
 
+	if (totalSize > pos && !fBuffer->IsMutable())
+		size = min_c(size, totalSize - pos);
+
 	TRACE("BAdapterIO::_EvaluateWait: waiting for data\n");
 
 	return fBuffer->WaitForData(pos, size);
