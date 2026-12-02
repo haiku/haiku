@@ -35,7 +35,6 @@ if $(HOST_PLATFORM_HAIKU_COMPATIBLE) && $(HOST_PLATFORM) != haiku_host {
 local kernelEmulationSources =
 	atomic.cpp
 	block_cache.cpp
-	byte_order.cpp
 	command_cp.cpp
 	convertutf.cpp
 	disk_device_manager.cpp
