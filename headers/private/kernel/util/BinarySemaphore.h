@@ -14,24 +14,14 @@
 struct BinarySemaphore {
 	void Init(const char* name)
 	{
-		mutex_init(&fLock, "binary semaphore");
-		fCondition.Init(this, name);
+		B_INITIALIZE_SPINLOCK(&fLock);
 		fActivated = false;
-	}
-
-	bool Lock()
-	{
-		return mutex_lock(&fLock) == B_OK;
-	}
-
-	void Unlock()
-	{
-		mutex_unlock(&fLock);
+		fCondition.Init(this, name);
 	}
 
 	bool Wait(bigtime_t timeout, bool clearActivated)
 	{
-		MutexLocker locker(fLock);
+		InterruptsSpinLocker locker(fLock);
 		if (clearActivated)
 			fActivated = false;
 		else if (fActivated)
@@ -50,21 +40,21 @@ struct BinarySemaphore {
 		if (fActivated)
 			return;
 
-		MutexLocker locker(fLock);
+		InterruptsSpinLocker locker(fLock);
 		fActivated = true;
 		fCondition.NotifyOne();
 	}
 
 	void ClearActivated()
 	{
-		MutexLocker locker(fLock);
+		InterruptsSpinLocker locker(fLock);
 		fActivated = false;
 	}
 
 private:
-	mutex				fLock;
-	ConditionVariable	fCondition;
+	spinlock			fLock;
 	bool				fActivated;
+	ConditionVariable	fCondition;
 };
 
 
