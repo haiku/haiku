@@ -6,7 +6,6 @@
 #define _BYTE_ORDER_H
 
 
-#include <BeBuild.h>
 #include <endian.h>
 #include <SupportDefs.h>
 #include <TypeConstants.h>
@@ -105,22 +104,16 @@ typedef enum {
 extern "C" {
 #endif	/* __cplusplus */
 
+
 extern status_t swap_data(type_code type, void *data, size_t length,
 	swap_action action);
 extern bool is_type_swapped(type_code type);
 
+
 /* Private implementations */
 extern double __swap_double(double arg);
 extern float  __swap_float(float arg);
-#if __GNUC__ >= 4
-#define __swap_int64(arg)	(uint64)__builtin_bswap64(arg)
-#define __swap_int32(arg)	(uint32)__builtin_bswap32(arg)
-#define __swap_int16(arg)	(uint16)__builtin_bswap16(arg)
-#else
-extern uint64 __swap_int64(uint64 arg);
-extern uint32 __swap_int32(uint32 arg);
-extern uint16 __swap_int16(uint16 arg);
-#endif
+
 
 #ifdef __cplusplus
 }

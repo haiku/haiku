@@ -52,7 +52,6 @@ if $(HOST_PLATFORM) = darwin {
 
 local librootSources =
 	atomic.cpp
-	byteorder.cpp
 	errors.cpp
 	find_directory.cpp
 	fs.cpp
