@@ -1251,82 +1251,6 @@ undertaker(void* /*args*/)
 }
 
 
-/*!	Returns the semaphore the thread is currently waiting on.
-
-	The return value is purely informative.
-	The caller must hold the scheduler lock.
-
-	\param thread The thread.
-	\return The ID of the semaphore the thread is currently waiting on or \c -1,
-		if it isn't waiting on a semaphore.
-*/
-static sem_id
-get_thread_wait_sem(Thread* thread)
-{
-	if (thread->state == B_THREAD_WAITING
-		&& thread->wait.type == THREAD_BLOCK_TYPE_SEMAPHORE) {
-		return (sem_id)(addr_t)thread->wait.object;
-	}
-	return -1;
-}
-
-
-/*!	Fills the thread_info structure with information from the specified thread.
-	The caller must hold the thread's lock and the scheduler lock.
-*/
-static void
-fill_thread_info(Thread *thread, thread_info *info, size_t size)
-{
-	info->thread = thread->id;
-	info->team = thread->team->id;
-
-	strlcpy(info->name, thread->name, B_OS_NAME_LENGTH);
-
-	info->sem = -1;
-
-	if (thread->state == B_THREAD_WAITING) {
-		info->state = B_THREAD_WAITING;
-
-		switch (thread->wait.type) {
-			case THREAD_BLOCK_TYPE_SNOOZE:
-				info->state = B_THREAD_ASLEEP;
-				break;
-
-			case THREAD_BLOCK_TYPE_SEMAPHORE:
-			{
-				sem_id sem = (sem_id)(addr_t)thread->wait.object;
-				if (sem == thread->msg.read_sem)
-					info->state = B_THREAD_RECEIVING;
-				else
-					info->sem = sem;
-				break;
-			}
-
-			case THREAD_BLOCK_TYPE_CONDITION_VARIABLE:
-			default:
-				break;
-		}
-	} else
-		info->state = (thread_state)thread->state;
-
-	info->priority = thread->priority;
-	info->stack_base = (void *)thread->user_stack_base;
-	info->stack_end = (void *)(thread->user_stack_base
-		+ thread->user_stack_size);
-
-	InterruptsSpinLocker threadTimeLocker(thread->time_lock);
-	info->user_time = thread->user_time;
-	info->kernel_time = thread->kernel_time;
-	if (thread->last_time != 0) {
-		const bigtime_t current = system_time() - thread->last_time;
-		if (thread->in_kernel)
-			info->kernel_time += current;
-		else
-			info->user_time += current;
-	}
-}
-
-
 static status_t
 send_data_etc(thread_id id, int32 code, const void *buffer, size_t bufferSize,
 	int32 flags)
@@ -2016,6 +1940,26 @@ dump_thread_info(int argc, char **argv)
 	}
 
 	return 0;
+}
+
+
+/*!	Returns the semaphore the thread is currently waiting on.
+
+	The return value is purely informative.
+	The caller must hold the scheduler lock.
+
+	\param thread The thread.
+	\return The ID of the semaphore the thread is currently waiting on or \c -1,
+		if it isn't waiting on a semaphore.
+*/
+static sem_id
+get_thread_wait_sem(Thread* thread)
+{
+	if (thread->state == B_THREAD_WAITING
+		&& thread->wait.type == THREAD_BLOCK_TYPE_SEMAPHORE) {
+		return (sem_id)(addr_t)thread->wait.object;
+	}
+	return -1;
 }
 
 
@@ -3350,6 +3294,62 @@ bool
 has_data(thread_id thread)
 {
 	return thread_has_data(thread, true);
+}
+
+
+/*!	Fills the thread_info structure with information from the specified thread.
+	The caller must hold the thread's lock and the scheduler lock.
+*/
+static void
+fill_thread_info(Thread *thread, thread_info *info, size_t size)
+{
+	info->thread = thread->id;
+	info->team = thread->team->id;
+
+	strlcpy(info->name, thread->name, B_OS_NAME_LENGTH);
+
+	info->sem = -1;
+
+	if (thread->state == B_THREAD_WAITING) {
+		info->state = B_THREAD_WAITING;
+
+		switch (thread->wait.type) {
+			case THREAD_BLOCK_TYPE_SNOOZE:
+				info->state = B_THREAD_ASLEEP;
+				break;
+
+			case THREAD_BLOCK_TYPE_SEMAPHORE:
+			{
+				sem_id sem = (sem_id)(addr_t)thread->wait.object;
+				if (sem == thread->msg.read_sem)
+					info->state = B_THREAD_RECEIVING;
+				else
+					info->sem = sem;
+				break;
+			}
+
+			case THREAD_BLOCK_TYPE_CONDITION_VARIABLE:
+			default:
+				break;
+		}
+	} else
+		info->state = (thread_state)thread->state;
+
+	info->priority = thread->priority;
+	info->stack_base = (void *)thread->user_stack_base;
+	info->stack_end = (void *)(thread->user_stack_base
+		+ thread->user_stack_size);
+
+	InterruptsSpinLocker threadTimeLocker(thread->time_lock);
+	info->user_time = thread->user_time;
+	info->kernel_time = thread->kernel_time;
+	if (thread->last_time != 0) {
+		const bigtime_t current = system_time() - thread->last_time;
+		if (thread->in_kernel)
+			info->kernel_time += current;
+		else
+			info->user_time += current;
+	}
 }
 
 
