@@ -1684,10 +1684,20 @@ BRoster::_IsAppRegistered(const entry_ref* ref, team_id team,
 				error = B_ERROR;
 			}
 
-			if (error == B_OK && preRegistered)
-				*preRegistered = isPreRegistered;
-			if (error == B_OK && info)
-				error = find_message_app_info(&reply, info);
+			if (error == B_OK) {
+				if (info != NULL) {
+					error = find_message_app_info(&reply, info);
+					if (error == B_OK && isPreRegistered) {
+						port_info portInfo;
+						isPreRegistered =
+							get_port_info(info->port, &portInfo) == B_OK && portInfo.team == team;
+						if (!isPreRegistered)
+							_RemoveApp(team);
+					}
+				}
+				if (preRegistered != NULL)
+					*preRegistered = isPreRegistered;
+			}
 		} else if (reply.FindInt32("error", &error) != B_OK)
 			error = B_ERROR;
 	}
