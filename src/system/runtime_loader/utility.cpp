@@ -75,8 +75,8 @@ dprintf(const char *format, ...)
 }
 
 #if __GNUC__ == 2
-extern "C" uint32
-__swap_int32(uint32 value)
+extern "C" uint32_t
+__swap_int32(uint32_t value)
 {
 	return value >> 24 | ((value >> 8) & 0xff00) | value << 24
 		| ((value << 8) & 0xff0000);
