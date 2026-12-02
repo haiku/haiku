@@ -8,7 +8,6 @@
 
 
 #include <posix/sys/param.h>
-#include <ByteOrder.h>
 
 #include <sys/types.h>
 #include <sys/cdefs.h>
@@ -101,10 +100,10 @@
 
 /* byteswap macros */
 #ifndef htonl
-#	define htonl(x) B_HOST_TO_BENDIAN_INT32(x)
-#	define ntohl(x) B_BENDIAN_TO_HOST_INT32(x)
-#	define htons(x) B_HOST_TO_BENDIAN_INT16(x)
-#	define ntohs(x) B_BENDIAN_TO_HOST_INT16(x)
+#	define htonl(x) htobe32(x)
+#	define ntohl(x) be32toh(x)
+#	define htons(x) htobe16(x)
+#	define ntohs(x) be16toh(x)
 #endif
 
 #endif	/* _FBSD_COMPAT_SYS_PARAM_H_ */
