@@ -4,7 +4,7 @@ local zlibSourceDirectory = [ BuildFeatureAttribute zlib : sources : path ] ;
 UseHeaders $(zlibSourceDirectory) ;
 UseHeaders $(zlibSourceDirectory) : true ;
 
-SubDirCcFlags -Wno-error=missing-prototypes ;
+SubDirCcFlags -Wno-error ;
 
 local zlibSources =
 	adler32.c
