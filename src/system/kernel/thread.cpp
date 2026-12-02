@@ -482,16 +482,6 @@ Thread::Init(bool idleThread)
 	if (exit.sem < 0)
 		return exit.sem;
 
-	snprintf(temp, sizeof(temp), "%s send", name);
-	msg.write_sem = create_sem(1, temp);
-	if (msg.write_sem < 0)
-		return msg.write_sem;
-
-	snprintf(temp, sizeof(temp), "%s receive", name);
-	msg.read_sem = create_sem(0, temp);
-	if (msg.read_sem < 0)
-		return msg.read_sem;
-
 	error = arch_thread_init_thread_struct(this);
 	if (error != B_OK)
 		return error;
@@ -1251,6 +1241,34 @@ undertaker(void* /*args*/)
 }
 
 
+status_t
+Thread::InitMsg()
+{
+	ASSERT_LOCKED_MUTEX(&fLock);
+	if (msg.write_sem >= 0)
+		return B_OK;
+	if (msg.write_sem == -2)
+		return B_BAD_THREAD_ID;
+
+	char temp[64];
+
+	snprintf(temp, sizeof(temp), "%s send", name);
+	msg.write_sem = create_sem(1, temp);
+	if (msg.write_sem < 0)
+		return msg.write_sem;
+
+	snprintf(temp, sizeof(temp), "%s receive", name);
+	msg.read_sem = create_sem(0, temp);
+	if (msg.read_sem < 0) {
+		delete_sem(msg.read_sem);
+		msg.read_sem = -1;
+		return msg.read_sem;
+	}
+
+	return B_OK;
+}
+
+
 static status_t
 send_data_etc(thread_id id, int32 code, const void *buffer, size_t bufferSize,
 	int32 flags)
@@ -1263,13 +1281,16 @@ send_data_etc(thread_id id, int32 code, const void *buffer, size_t bufferSize,
 
 	// get the write semaphore
 	ThreadLocker targetLocker(target);
+	status_t status = target->InitMsg();
+	if (status != B_OK)
+		return status;
 	sem_id cachedSem = target->msg.write_sem;
 	targetLocker.Unlock();
 
 	if (bufferSize > THREAD_MAX_MESSAGE_SIZE)
 		return B_NO_MEMORY;
 
-	status_t status = acquire_sem_etc(cachedSem, 1, flags, 0);
+	status = acquire_sem_etc(cachedSem, 1, flags, 0);
 	if (status == B_INTERRUPTED) {
 		// we got interrupted by a signal
 		return status;
@@ -1319,32 +1340,34 @@ receive_data_etc(thread_id *_sender, void *buffer, size_t bufferSize,
 	int32 flags)
 {
 	Thread *thread = thread_get_current_thread();
-	size_t size;
-	int32 code;
-
-	status_t status = acquire_sem_etc(thread->msg.read_sem, 1, flags, 0);
-	if (status != B_OK) {
-		// Actually, we're not supposed to return error codes
-		// but since the only reason this can fail is that we
-		// were killed, it's probably okay to do so (but also
-		// meaningless).
-		return status;
+	if (thread->msg.read_sem < 0) {
+		thread->Lock();
+		status_t status = thread->InitMsg();
+		thread->Unlock();
+		if (status != B_OK)
+			return status;
 	}
 
+	status_t status = acquire_sem_etc(thread->msg.read_sem, 1, flags, 0);
+	if (status != B_OK)
+		return status;
+
 	if (buffer != NULL && bufferSize != 0 && thread->msg.buffer != NULL) {
-		size = min_c(bufferSize, thread->msg.size);
+		size_t size = min_c(bufferSize, thread->msg.size);
 		status = user_memcpy(buffer, thread->msg.buffer, size);
 		if (status != B_OK) {
 			free(thread->msg.buffer);
+			thread->msg.buffer = NULL;
 			release_sem(thread->msg.write_sem);
 			return status;
 		}
 	}
 
 	*_sender = thread->msg.sender;
-	code = thread->msg.code;
+	int32 code = thread->msg.code;
 
 	free(thread->msg.buffer);
+	thread->msg.buffer = NULL;
 	release_sem(thread->msg.write_sem);
 
 	return code;
@@ -2361,28 +2384,30 @@ thread_exit(void)
 	sNotificationService.Notify(THREAD_REMOVED, thread);
 
 	// shutdown the thread messaging
+	threadLocker.Lock();
+	if (thread->msg.write_sem >= 0) {
+		status = acquire_sem_etc(thread->msg.write_sem, 1, B_RELATIVE_TIMEOUT, 0);
+		if (status == B_WOULD_BLOCK) {
+			// there is data waiting for us, so let us eat it
+			thread_id sender;
 
-	status = acquire_sem_etc(thread->msg.write_sem, 1, B_RELATIVE_TIMEOUT, 0);
-	if (status == B_WOULD_BLOCK) {
-		// there is data waiting for us, so let us eat it
-		thread_id sender;
-
-		delete_sem(thread->msg.write_sem);
-			// first, let's remove all possibly waiting writers
-		receive_data_etc(&sender, NULL, 0, B_RELATIVE_TIMEOUT);
-	} else {
-		// we probably own the semaphore here, and we're the last to do so
-		delete_sem(thread->msg.write_sem);
+			delete_sem(thread->msg.write_sem);
+				// first, let's remove all possibly waiting writers
+			receive_data_etc(&sender, NULL, 0, B_RELATIVE_TIMEOUT);
+		} else {
+			// we probably own the semaphore here, and we're the last to do so
+			delete_sem(thread->msg.write_sem);
+		}
+		// now we can safely remove the msg.read_sem
+		delete_sem(thread->msg.read_sem);
 	}
-	// now we can safely remove the msg.read_sem
-	delete_sem(thread->msg.read_sem);
+	thread->msg.write_sem = -2;
+	thread->msg.read_sem = -2;
 
 	// fill all death entries and delete the sem that others will use to wait
 	// for us
 	{
 		sem_id cachedExitSem = thread->exit.sem;
-
-		ThreadLocker threadLocker(thread);
 
 		// make sure no one will grab this semaphore again
 		thread->exit.sem = -1;
@@ -3281,6 +3306,14 @@ thread_has_data(thread_id id, bool kernel)
 
 	if (!kernel && thread->team != currentThread->team)
 		return false;
+
+	if (thread->msg.read_sem < 0) {
+		thread->Lock();
+		status_t status = thread->InitMsg();
+		thread->Unlock();
+		if (status != B_OK)
+			return false;
+	}
 
 	int32 count;
 	if (get_sem_count(thread->msg.read_sem, &count) != B_OK)

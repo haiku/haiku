@@ -375,6 +375,8 @@ public:
 									{ return cpu != NULL; }
 									// scheduler lock must be held
 
+			status_t			InitMsg();
+
 			sigset_t			ThreadPendingSignals() const
 									{ return fPendingSignals.AllSignals(); }
 	inline	sigset_t			AllPendingSignals() const;
