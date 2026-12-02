@@ -296,6 +296,13 @@ arch_debug_get_interrupt_pc(bool* _isSyscall)
 }
 
 
+Thread*
+arch_debug_get_current_thread()
+{
+	return arch_thread_get_current_thread();
+}
+
+
 void
 arch_debug_unset_current_thread(void)
 {

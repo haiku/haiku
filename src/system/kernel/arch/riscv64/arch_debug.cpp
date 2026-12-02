@@ -997,6 +997,13 @@ arch_debug_get_interrupt_pc(bool* _isSyscall)
 }
 
 
+Thread*
+arch_debug_get_current_thread()
+{
+	return arch_thread_get_current_thread();
+}
+
+
 /*!	Sets the current thread to \c NULL.
 	Invoked in the kernel debugger only.
 */

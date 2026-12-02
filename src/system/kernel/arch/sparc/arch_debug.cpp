@@ -8,6 +8,7 @@
 
 
 #include <arch/debug.h>
+#include <arch/thread.h>
 
 
 void
@@ -33,6 +34,13 @@ void
 arch_debug_call_with_fault_handler(cpu_ent* cpu, jmp_buf jumpBuffer,
 	void (*function)(void*), void* parameter)
 {
+}
+
+
+Thread*
+arch_debug_get_current_thread()
+{
+	return arch_thread_get_current_thread();
 }
 
 

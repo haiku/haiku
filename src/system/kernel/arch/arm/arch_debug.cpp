@@ -521,6 +521,14 @@ arch_debug_init(kernel_args *args)
 
 /* arch_debug_call_with_fault_handler is in arch_asm.S */
 
+
+Thread*
+arch_debug_get_current_thread()
+{
+	return arch_thread_get_current_thread();
+}
+
+
 void
 arch_debug_unset_current_thread(void)
 {

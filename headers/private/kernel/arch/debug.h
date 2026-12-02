@@ -41,7 +41,8 @@ void* arch_debug_get_interrupt_pc(bool* _isSyscall);
 bool arch_debug_walk_stack(Thread* thread,
 		bool (*callback)(void*, addr_t), void* context);
 void arch_debug_save_registers(struct arch_debug_registers* registers);
-void arch_debug_unset_current_thread(void);
+Thread* arch_debug_get_current_thread();
+void arch_debug_unset_current_thread();
 void arch_debug_call_with_fault_handler(cpu_ent* cpu, jmp_buf jumpBuffer,
 		void (*function)(void*), void* parameter);
 

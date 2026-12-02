@@ -475,11 +475,11 @@ setup_for_thread(char* arg, Thread** _thread, addr_t* _bp,
 			return false;
 		}
 
-		if (id != thread_get_current_thread_id()) {
+		if (thread != arch_debug_get_current_thread()) {
 			// switch to the page directory of the new thread to be
 			// able to follow the stack trace into userland
 			phys_addr_t newPageDirectory = x86_next_page_directory(
-				thread_get_current_thread(), thread);
+				arch_debug_get_current_thread(), thread);
 
 			if (newPageDirectory != 0) {
 				*_oldPageDirectory = x86_read_cr3();
@@ -506,7 +506,7 @@ setup_for_thread(char* arg, Thread** _thread, addr_t* _bp,
 	if (thread == NULL) {
 		// if we don't have a thread yet, we want the current one
 		// (ebp has been set by the caller for this case already)
-		thread = thread_get_current_thread();
+		thread = arch_debug_get_current_thread();
 	}
 
 	*_thread = thread;
@@ -583,7 +583,7 @@ get_previous_iframe(Thread* thread, iframe* frame)
 static iframe*
 get_current_iframe(Thread* thread)
 {
-	if (thread == thread_get_current_thread())
+	if (thread == arch_debug_get_current_thread())
 		return x86_get_current_iframe();
 
 	// NOTE: This doesn't work, if the thread is running (on another CPU).
@@ -930,7 +930,7 @@ dump_iframes(int argc, char** argv)
 	Thread* thread = NULL;
 
 	if (argc < 2) {
-		thread = thread_get_current_thread();
+		thread = debug_get_debugged_thread();
 	} else if (argc == 2) {
 		thread_id id = strtoul(argv[1], NULL, 0);
 		thread = Thread::GetDebug(id);
@@ -995,9 +995,9 @@ cmd_in_context(int argc, char** argv)
 
 	// switch the page directory, if necessary
 	phys_addr_t oldPageDirectory = 0;
-	if (thread != thread_get_current_thread()) {
+	if (thread != arch_debug_get_current_thread()) {
 		phys_addr_t newPageDirectory = x86_next_page_directory(
-			thread_get_current_thread(), thread);
+			arch_debug_get_current_thread(), thread);
 
 		if (newPageDirectory != 0) {
 			oldPageDirectory = x86_read_cr3();
@@ -1044,7 +1044,7 @@ arch_debug_walk_stack(Thread* thread, bool (*callback)(void*, addr_t), void* con
 	DebuggedThreadSetter threadSetter(thread);
 
 	addr_t bp;
-	if (thread == thread_get_current_thread())
+	if (thread == arch_debug_get_current_thread())
 		bp = x86_get_stack_frame();
 	else {
 		if (thread->state == B_THREAD_RUNNING) {
@@ -1184,11 +1184,34 @@ arch_debug_get_interrupt_pc(bool* _isSyscall)
 }
 
 
+/*!	Gets the current thread (with additional checks to avoid faults.)
+	Invoked in the kernel debugger only.
+*/
+Thread*
+arch_debug_get_current_thread()
+{
+	addr_t addr = 0;
+#ifdef __x86_64__
+	addr = x86_read_msr(IA32_MSR_GS_BASE);
+#else
+	int32 cpu = x86_double_fault_get_cpu();
+	if (cpu < 0)
+		return thread_get_current_thread();
+
+	addr = (addr_t)&gCPU[cpu].arch.kernel_tls;
+#endif
+
+	if (addr == 0)
+		return NULL;
+	return *(Thread**)addr;
+}
+
+
 /*!	Sets the current thread to \c NULL.
 	Invoked in the kernel debugger only.
 */
 void
-arch_debug_unset_current_thread(void)
+arch_debug_unset_current_thread()
 {
 	// Can't just write 0 to the GS base, that will cause the read from %gs:0
 	// to fault. Instead point it at a NULL pointer, %gs:0 will get this value.
