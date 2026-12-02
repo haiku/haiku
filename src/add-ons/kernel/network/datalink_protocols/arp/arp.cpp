@@ -324,7 +324,8 @@ arp_entry::MarkValid()
 
 		memcpy(buffer->destination, &hardware_address,
 			hardware_address.sdl_len);
-		protocol->next->module->send_data(protocol->next, buffer);
+		if (protocol->next->module->send_data(protocol->next, buffer) < B_OK)
+			gBufferModule->free(buffer);
 	}
 }
 
@@ -500,7 +501,7 @@ arp_set_local_entry(arp_protocol* protocol, const sockaddr* local)
 		net_buffer* buffer = arp_prepare_request(protocol->interface->device,
 			inetAddress, inetAddress);
 		if (buffer != NULL) {
-			if (protocol->next->module->send_data(protocol->next, buffer) != B_OK)
+			if (protocol->next->module->send_data(protocol->next, buffer) < B_OK)
 				gBufferModule->free(buffer);
 		}
 	}
