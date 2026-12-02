@@ -118,6 +118,33 @@
 */
 
 
+/*!
+	\var char B_TRANSLATOR_EXT_DOCUMENT_COUNT[]
+	\brief Get the number of documents available.
+
+	Ask translator to return how many documents / "pages" are available in the
+	provided data: some formats like TIFF, PDF support multiple documents in a single
+	data container.
+
+	\since Haiku R1
+*/
+
+
+/*!
+	\var char B_TRANSLATOR_EXT_DOCUMENT_INDEX[]
+	\brief Specifies a specific document to translate.
+
+	Tells the translator which document/page to translate from the data container.
+
+	Translators of formats not supporting multiple documents will ignore it.
+
+	\warning First document index is 1 (one), not zero.
+
+	\since Haiku R1
+*/
+
+
+
 //! @}
 
 
