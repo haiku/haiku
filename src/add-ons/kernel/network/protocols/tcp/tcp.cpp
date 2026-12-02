@@ -196,7 +196,8 @@ process_options(tcp_segment_header &segment, net_buffer *buffer, size_t size)
 			return;
 		}
 
-		gBufferModule->read(buffer, sizeof(tcp_header), optionsBuffer, size);
+		if (gBufferModule->read(buffer, sizeof(tcp_header), optionsBuffer, size) != B_OK)
+			return;
 		option = (tcp_option *)optionsBuffer;
 	}
 
@@ -696,7 +697,7 @@ tcp_receive_data(net_buffer* buffer)
 	tcp_header& header = bufferHeader.Data();
 
 	uint16 headerLength = header.HeaderLength();
-	if (headerLength < sizeof(tcp_header))
+	if (headerLength < sizeof(tcp_header) || headerLength > buffer->size)
 		return B_BAD_DATA;
 
 	if ((buffer->buffer_flags & NET_BUFFER_L4_CHECKSUM_VALID) == 0) {
@@ -775,7 +776,7 @@ tcp_error_received(net_error error, net_error_data* errorData, net_buffer* data)
 	tcp_header& header = bufferHeader.Data();
 
 	uint16 headerLength = header.HeaderLength();
-	if (headerLength < sizeof(tcp_header))
+	if (headerLength < sizeof(tcp_header) || headerLength > data->size)
 		return B_BAD_DATA;
 
 	EndpointManager* endpointManager = endpoint_manager_for(domain);

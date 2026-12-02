@@ -1467,7 +1467,7 @@ ipv6_receive_data(net_buffer* buffer)
 	if (header.ProtocolVersion() != IPV6_VERSION)
 		return B_BAD_TYPE;
 
-	uint16 packetLength = header.PayloadLength() + sizeof(ip6_hdr);
+	uint32 packetLength = header.PayloadLength() + sizeof(ip6_hdr);
 	if (packetLength > buffer->size)
 		return B_BAD_DATA;
 
