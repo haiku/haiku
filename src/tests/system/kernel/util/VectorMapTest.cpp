@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #include <map>
+#include <string>
 
 #include <TestSuiteAddon.h>
 #include <cppunit/TestFixture.h>
@@ -44,12 +45,12 @@ SimpleValueStrategy<int>::Generate()
 
 
 template<>
-string
-SimpleValueStrategy<string>::Generate()
+std::string
+SimpleValueStrategy<std::string>::Generate()
 {
 	char buffer[10];
 	sprintf(buffer, "%ld", rand() % fDifferentValues);
-	return string(buffer);
+	return std::string(buffer);
 }
 
 
@@ -865,9 +866,9 @@ struct PairTestBase {
 
 
 DECLARE_TEST_STRATEGY(int, int, IntIntMap, IntIntTestStrategy)
-DECLARE_TEST_STRATEGY(int, string, IntStringMap, IntStringTestStrategy)
-DECLARE_TEST_STRATEGY(string, int, StringIntMap, StringIntTestStrategy)
-DECLARE_TEST_STRATEGY(string, string, StringStringMap, StringStringTestStrategy)
+DECLARE_TEST_STRATEGY(int, std::string, IntStringMap, IntStringTestStrategy)
+DECLARE_TEST_STRATEGY(std::string, int, StringIntMap, StringIntTestStrategy)
+DECLARE_TEST_STRATEGY(std::string, std::string, StringStringMap, StringStringTestStrategy)
 
 
 // TestStrategy for the ImplicitKey entry strategy
@@ -887,17 +888,17 @@ string_hash(const char* name)
 
 
 struct ImplicitKeyTestGetKey {
-	int operator()(string value) const { return string_hash(value.c_str()); }
+	int operator()(std::string value) const { return string_hash(value.c_str()); }
 };
 
 
 template<typename CompareStrategy>
-struct ImplicitKeyTestMap : public VectorMap<int, string,
-								VectorMapEntryStrategy::ImplicitKey<int, string,
+struct ImplicitKeyTestMap : public VectorMap<int, std::string,
+								VectorMapEntryStrategy::ImplicitKey<int, std::string,
 									ImplicitKeyTestGetKey, CompareStrategy> > {};
 
 
-typedef ImplicitKeyStrategy<SimpleValueStrategy<int>, SimpleValueStrategy<string>,
+typedef ImplicitKeyStrategy<SimpleValueStrategy<int>, SimpleValueStrategy<std::string>,
 	ImplicitKeyTestGetKey>
 	ImplicitKeyTestEntryStrategy;
 

@@ -166,7 +166,6 @@ static std::string tearDownCommandLine;
 
 // forward declarations
 static TestEntry* resolve_link(TestEntry* entry);
-static std::string get_shortest_relative_path(TestEntry* dir, TestEntry* entry);
 
 static const status_t kErrors[] = {
 	B_BAD_ADDRESS,
@@ -318,7 +317,7 @@ TestEntry::TestEntry()
 {
 }
 
-static string
+static std::string
 get_shortest_relative_path(TestEntry* dir, TestEntry* entry)
 {
 	std::string relPath;

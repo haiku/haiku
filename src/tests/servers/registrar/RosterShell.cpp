@@ -50,7 +50,7 @@ public:
 			else if (command == "exit" || command == "e")
 				CmdExit(cmdLine);
 			else if (command == "help" || command == "h")
-				Usage(string(" "));
+				Usage(std::string(" "));
 			else if (command == "launch")
 				CmdLaunch(cmdLine);
 			else if (command == "list" || command == "l")
@@ -60,7 +60,7 @@ public:
 			else if (command == "quit" || command == "q")
 				CmdQuit(cmdLine);
 			else
-				Usage(string("Unknown command `") + command + "'");
+				Usage(std::string("Unknown command `") + command + "'");
 		}
 	}
 
@@ -282,7 +282,7 @@ main()
 	while (!shell.IsTerminating() && read_line(line, sizeof(line))) {
 		// parse args
 		std::istringstream in(line);
-		vector<string> args;
+		std::vector<string> args;
 		string arg;
 		while (in >> arg)
 			args.push_back(arg);

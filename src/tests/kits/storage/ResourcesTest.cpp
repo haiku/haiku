@@ -481,7 +481,7 @@ public:
 		BasicTest::setUp();
 		BString unescapedTestDir(BTestShell::GlobalTestDir());
 		unescapedTestDir.CharacterEscape(" \t\n!\"'`$&()?*+{}[]<>|", '\\');
-		string resourcesTestDir(unescapedTestDir.String());
+		std::string resourcesTestDir(unescapedTestDir.String());
 		resourcesTestDir += "/resources/kits/storage";
 		execCommand(std::string ("mkdir ") + testDir + " ; cp " + resourcesTestDir + "/" + x86ResName
 			+ " " + resourcesTestDir + "/" + ppcResName + " " + resourcesTestDir + "/" + elfName

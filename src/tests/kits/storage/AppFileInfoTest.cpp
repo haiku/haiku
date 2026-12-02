@@ -541,7 +541,7 @@ struct IconForTypeValue : public IconValue
 	IconForTypeValue(const BBitmap *mini, const BBitmap *large)
 		: IconValue(mini, large), type("application/x-vnd.obos.app-file-info-test1") {}
 
-	string	type;
+	std::string type;
 };
 
 // IconForTypeSetter

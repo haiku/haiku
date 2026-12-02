@@ -124,7 +124,7 @@ static const StringResourceInfo stringResource7(27, "");
 static const StringResourceInfo stringResource8(123, "the very last resource", "last resource");
 
 
-static string
+static std::string
 get_app_path()
 {
 	std::string result;

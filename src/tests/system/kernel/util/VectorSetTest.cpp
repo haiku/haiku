@@ -404,7 +404,7 @@ public:
 	{
 		char buffer[12];
 		sprintf(buffer, "%" B_PRId32, rand() % fDifferentValues);
-		return string(buffer);
+		return std::string(buffer);
 	}
 
 private:

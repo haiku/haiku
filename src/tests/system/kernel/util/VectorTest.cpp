@@ -185,7 +185,7 @@ public:
 	{
 		if (index >= 0 && index <= Count()) {
 			CPPUNIT_ASSERT(fMyVector.Insert(value, index) == B_OK);
-			typename vector<Value>::iterator it = fReferenceVector.begin();
+			typename std::vector<Value>::iterator it = fReferenceVector.begin();
 			for (int32 i = 0; i < index; i++)
 				++it;
 			fReferenceVector.insert(it, value);
@@ -465,7 +465,7 @@ public:
 
 public:
 	Vector<Value> fMyVector;
-	vector<Value> fReferenceVector;
+	std::vector<Value> fReferenceVector;
 	bool fChecking;
 };
 

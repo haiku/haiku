@@ -548,10 +548,10 @@ void
 MimeTypeTest::setUp()
 {
 	BasicTest::setUp();
-	execCommand(string("mkdir ") + testDir);
+	execCommand(std::string("mkdir ") + testDir);
 /*	// Better not to play with fire, so we'll make a copy of the
 	// local mime database which we'll use for certain Haiku tests
-	execCommand(string("mkdir ") + testDir
+	execCommand(std::string("mkdir ") + testDir
 				+ " ; copyattr -d -r -- " + mimeDatabaseDir + "/\* " + testDir
 				); */
 	// Setup our application
@@ -568,7 +568,7 @@ MimeTypeTest::setUp()
 void
 MimeTypeTest::tearDown()
 {
-	execCommand(string("rm -rf ") + testDir);
+	execCommand(std::string("rm -rf ") + testDir);
 
 	// Uninistall our test type
 	//! /todo Uncomment the following uninstall code when all is said and done.
@@ -2802,7 +2802,7 @@ MimeTypeTest::InitTest()
 	{
 		BMimeType type(validType);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == validType);
+		CHK(std::string(type.Type()) == validType);
 		type.Unset();
 		CHK(type.InitCheck() == B_NO_INIT);
 		CHK(type.Type() == NULL);
@@ -2822,7 +2822,7 @@ MimeTypeTest::InitTest()
 	{
 		BMimeType type(notTooLongType);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == notTooLongType);
+		CHK(std::string(type.Type()) == notTooLongType);
 		type.Unset();
 		CHK(type.InitCheck() == B_NO_INIT);
 		CHK(type.Type() == NULL);
@@ -2845,7 +2845,7 @@ MimeTypeTest::InitTest()
 		BMimeType type;
 		CHK(type.SetTo(validType) == B_OK);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == validType);
+		CHK(std::string(type.Type()) == validType);
 		type.Unset();
 		CHK(type.InitCheck() == B_NO_INIT);
 		CHK(type.Type() == NULL);
@@ -2867,7 +2867,7 @@ MimeTypeTest::InitTest()
 		BMimeType type;
 		CHK(type.SetTo(notTooLongType) == B_OK);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == notTooLongType);
+		CHK(std::string(type.Type()) == notTooLongType);
 		type.Unset();
 		CHK(type.InitCheck() == B_NO_INIT);
 		CHK(type.Type() == NULL);
@@ -2891,7 +2891,7 @@ MimeTypeTest::InitTest()
 		BMimeType type;
 		CHK(type.SetType(validType) == B_OK);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == validType);
+		CHK(std::string(type.Type()) == validType);
 		type.Unset();
 		CHK(type.InitCheck() == B_NO_INIT);
 		CHK(type.Type() == NULL);
@@ -2913,7 +2913,7 @@ MimeTypeTest::InitTest()
 		BMimeType type;
 		CHK(type.SetType(notTooLongType) == B_OK);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == notTooLongType);
+		CHK(std::string(type.Type()) == notTooLongType);
 		type.Unset();
 		CHK(type.InitCheck() == B_NO_INIT);
 		CHK(type.Type() == NULL);
@@ -2935,10 +2935,10 @@ MimeTypeTest::InitTest()
 	{
 		BMimeType type(validType);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == validType);
+		CHK(std::string(type.Type()) == validType);
 		CHK(type.SetTo(validType2) == B_OK);
 		CHK(type.InitCheck() == B_OK);
-		CHK(string(type.Type()) == validType2);
+		CHK(std::string(type.Type()) == validType2);
 	}
 	// bad args
 	NextSubTest();
@@ -3053,7 +3053,7 @@ MimeTypeTest::StringTest()
 		bool validSuper = (valid && test.super_type);
 		// Type()
 		if (valid)
-			CHK(string(type.Type()) == test.type);
+			CHK(std::string(type.Type()) == test.type);
 		else
 			CHK(type.Type() == NULL);
 		// IsValid(), IsSuperTypeOnly()
@@ -3553,13 +3553,13 @@ MimeTypeTest::UpdateMimeInfoTest()
 	// * Updating all files is not tested as it takes too long.
 
 	// individual files
-	execCommand(string("mkdir ") + testDir + "/subdir1 "
+	execCommand(std::string("mkdir ") + testDir + "/subdir1 "
 				+ testDir + "/subdir2 "
 				+ testDir + "/subdir2/subsubdir1");
 	MimeInfoTestFile files[] = {
-		MimeInfoTestFile(string(testDir) + "/file1.cpp", "text/x-source-code"),
-		MimeInfoTestFile(string(testDir) + "/subdir1/file1.gif", "image/gif"),
-		MimeInfoTestFile(string(testDir) + "/subdir2/subsubdir1/file1",
+		MimeInfoTestFile(std::string(testDir) + "/file1.cpp", "text/x-source-code"),
+		MimeInfoTestFile(std::string(testDir) + "/subdir1/file1.gif", "image/gif"),
+		MimeInfoTestFile(std::string(testDir) + "/subdir2/subsubdir1/file1",
 						 "text/html", "<html>\n<body>\n</body></html>\n")
 	};
 	int fileCount = sizeof(files) / sizeof(MimeInfoTestFile);
@@ -3879,14 +3879,14 @@ CheckAppMetaMime(AppMimeTestFile &file)
 	char shortDescription[B_MIME_TYPE_LENGTH + 1];
 	CHK(type.GetShortDescription(shortDescription) == B_OK);
 	BPath path(file.name.c_str(), NULL, true);
-	CHK(string(path.Leaf()) == shortDescription);
+	CHK(std::string(path.Leaf()) == shortDescription);
 	// preferred app
 	char preferredApp[B_MIME_TYPE_LENGTH + 1];
 	CHK(type.GetPreferredApp(preferredApp) == B_OK);
 	CHK(file.signature == preferredApp);
 	// META:PPATH
 	BNode typeFile;
-	string typeFilename(string(mimeDatabaseDir) + "/" + file.signature);
+	std::string typeFilename(std::string(mimeDatabaseDir) + "/" + file.signature);
 //	cout << "typeFilename == '" << typeFilename << "'" << endl;
 	CHK(typeFile.SetTo(typeFilename.c_str()) == B_OK);
 	char filePath[B_PATH_NAME_LENGTH + 1];
@@ -3944,24 +3944,24 @@ MimeTypeTest::CreateAppMetaMimeTest()
 
 	// attributes and resources
 	NextSubTest();
-	execCommand(string("mkdir ") + testDir + "/subdir1 "
+	execCommand(std::string("mkdir ") + testDir + "/subdir1 "
 				+ testDir + "/subdir2 "
 				+ testDir + "/subdir2/subsubdir1");
 	AppMimeTestFile files[] = {
 		// AppMimeTestFile(name, type, sig, rule, miniIcon, largeIcon)
-		AppMimeTestFile(string(testDir) + "/file1",
+		AppMimeTestFile(std::string(testDir) + "/file1",
 						"",
 						"application/x-vnd.obos.mime.test.test1",
 						"0.0 ('abc')",
 						miniIcon1,
 						NULL),
-		AppMimeTestFile(string(testDir) + "/file2",
+		AppMimeTestFile(std::string(testDir) + "/file2",
 						"text/x-source-code",
 						"application/x-vnd.obos.mime.test.test2",
 						"0.0 ('xyz')",
 						miniIcon2,
 						largeIcon2),
-		AppMimeTestFile(string(testDir) + "/file3",
+		AppMimeTestFile(std::string(testDir) + "/file3",
 						"application/x-vnd.Be-elfexecutable",
 						"application/x-vnd.obos.mime.test.test3",
 						"0.0 ('rst')",
@@ -4084,11 +4084,11 @@ MimeTypeTest::CreateAppMetaMimeTest()
 		char icon2[256];
 		memset(icon1, 1, 256);
 		memset(icon2, 2, 256);
-		AppMimeTestFile file1(string(testDir) + "/file1",
+		AppMimeTestFile file1(std::string(testDir) + "/file1",
 						"application/x-vnd.Be-elfexecutable",
 						"application/x-vnd.obos.mime.test.test1",
 						icon1);
-		AppMimeTestFile file2(string(testDir) + "/file1",
+		AppMimeTestFile file2(std::string(testDir) + "/file1",
 						"application/x-vnd.Be-elfexecutable",
 						"application/x-vnd.obos.mime.test.test1",
 						icon2);
@@ -4118,11 +4118,11 @@ MimeTypeTest::CreateAppMetaMimeTest()
 		char icon2[256];
 		memset(icon1, 1, 256);
 		memset(icon2, 2, 256);
-		AppMimeTestFile file1(string(testDir) + "/file1",
+		AppMimeTestFile file1(std::string(testDir) + "/file1",
 						"application/x-vnd.Be-elfexecutable",
 						"application/x-vnd.obos.mime.test.test1",
 						icon1);
-		AppMimeTestFile file2(string(testDir) + "/file2",
+		AppMimeTestFile file2(std::string(testDir) + "/file2",
 						"application/x-vnd.Be-elfexecutable",
 						"application/x-vnd.obos.mime.test.test1",
 						icon2);
@@ -4700,31 +4700,31 @@ MimeTypeTest::SniffingTest()
 	}
 
 	SniffingTestFile files[] = {
-		SniffingTestFile(string(testDir) + "/file1.cpp",
+		SniffingTestFile(std::string(testDir) + "/file1.cpp",
 						 "text/x-source-code", ""),
-		SniffingTestFile(string(testDir) + "/file2.gif",
+		SniffingTestFile(std::string(testDir) + "/file2.gif",
 						 "image/gif", ""),
-		SniffingTestFile(string(testDir) + "/file3",
+		SniffingTestFile(std::string(testDir) + "/file3",
 						 "", "text/html",
 						 "<html>\n<body>\n</body></html>\n"),
-		SniffingTestFile(string(testDir) + "/file4.cpp",
+		SniffingTestFile(std::string(testDir) + "/file4.cpp",
 						 "text/x-source-code", "text/html",
 						 "<html>\n<body>\n</body></html>\n"),
-		SniffingTestFile(string(testDir) + "/file5", "", testType1, "ABCD"),
-		SniffingTestFile(string(testDir) + "/file6", "", testType3, " ABCD"),
-		SniffingTestFile(string(testDir) + "/file7", "", testType4, "abcd"),
-		SniffingTestFile(string(testDir) + "/file8", "", testType3,
+		SniffingTestFile(std::string(testDir) + "/file5", "", testType1, "ABCD"),
+		SniffingTestFile(std::string(testDir) + "/file6", "", testType3, " ABCD"),
+		SniffingTestFile(std::string(testDir) + "/file7", "", testType4, "abcd"),
+		SniffingTestFile(std::string(testDir) + "/file8", "", testType3,
 						 " ABCDEFGH"),
-		SniffingTestFile(string(testDir) + "/file9", "", testType,
+		SniffingTestFile(std::string(testDir) + "/file9", "", testType,
 						 " ABCD EFGH"),
-//		SniffingTestFile(string(testDir) + "/file10", "", testType2,
-		SniffingTestFile(string(testDir) + "/file10", "", testType3,
+//		SniffingTestFile(std::string(testDir) + "/file10", "", testType2,
+		SniffingTestFile(std::string(testDir) + "/file10", "", testType3,
 						 " ABCD  EFGH"),
-		SniffingTestFile(string(testDir) + "/file11", "", testType5,
+		SniffingTestFile(std::string(testDir) + "/file11", "", testType5,
 						 "LMNO"),
-		SniffingTestFile(string(testDir) + "/file12", "", testType5,
+		SniffingTestFile(std::string(testDir) + "/file12", "", testType5,
 						 "LLNO"),
-		SniffingTestFile(string(testDir) + "/file13", "", "",
+		SniffingTestFile(std::string(testDir) + "/file13", "", "",
 						 "LNNO"),
 		// meta mime test
 // bonefish: TODO: Now that content sniffing is enabled again, this doesn't
@@ -4733,7 +4733,7 @@ MimeTypeTest::SniffingTest()
 // real type ("application/x-vnd.be-meta-mime") which is concluded from the
 // existence of the "META:TYPE" attribute rather than the extension or content.
 //#if !TEST_R5
-//		SniffingTestFile(string(testDir) + "/file14.html",
+//		SniffingTestFile(std::string(testDir) + "/file14.html",
 //						 "text/html", "application/x-vnd.be-meta-mime",
 //						 "<html>\n<body>\n</body></html>\n", -1,
 //						 "fake-meta-mime-string"),

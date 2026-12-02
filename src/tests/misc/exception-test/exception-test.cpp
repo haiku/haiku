@@ -142,7 +142,7 @@ catchAny(void (*function)())
 static void
 test(string (*catcher)(void (*)()), void (*thrower)(), const char *expected)
 {
-	string caught((*catcher)(thrower));
+	std::string caught((*catcher)(thrower));
 	if (caught != expected) {
 		printf("ERROR: expected exception: %s, but caught: %s\n", expected,
 			caught.c_str());

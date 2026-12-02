@@ -261,7 +261,7 @@ createKeys()
 			// create unique keys!
 			while (tries++ < 100) {
 				generateName(i, name, &length);
-				found = set.find(string(name));
+				found = set.find(std::string(name));
 				if (found == set.end())
 					break;
 			}

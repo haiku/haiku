@@ -27,7 +27,7 @@ struct assertion_traits<BListItem*>
 		return x == y;
 	}
 
-	static string toString(const BListItem* x) {
+	static std::string toString(const BListItem* x) {
 		if (x == NULL)
 			return "(null)";
 		return ((BStringItem*)x)->Text();

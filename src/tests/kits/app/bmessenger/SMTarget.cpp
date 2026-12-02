@@ -133,7 +133,7 @@ RemoteSMTarget::RemoteSMTarget(bool preferred)
 {
 	// create unused port name
 	int32 id = atomic_add(&fID, 1);
-	string portName(kSMRemotePortName);
+	std::string portName(kSMRemotePortName);
 	BString idString;
 	idString << id;
 	portName += idString.String();
@@ -143,7 +143,7 @@ RemoteSMTarget::RemoteSMTarget(bool preferred)
 	// execute the remote app
 	BString unescapedTestDir(BTestShell::GlobalTestDir());
 	unescapedTestDir.CharacterEscape(" \t\n!\"'`$&()?*+{}[]<>|", '\\');
-	string remoteApp(unescapedTestDir.String());
+	std::string remoteApp(unescapedTestDir.String());
 	remoteApp += "/SMRemoteTargetApp ";
 	remoteApp += portName;
 	if (preferred)

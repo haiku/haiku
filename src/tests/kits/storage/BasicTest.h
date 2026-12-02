@@ -214,7 +214,7 @@ equals(const A &a, const B &b, const C &c)
 // are marked tested or untested.
 class TestSet {
 public:
-	typedef std::set<string> nameset;
+	typedef std::set<std::string> nameset;
 
 public:
 	TestSet()
