@@ -947,6 +947,9 @@ InputServer::HandleGetSetMouseMap(BMessage* message, BMessage* reply)
 	mouse_map *map;
 	ssize_t size;
 	if (message->FindData("mousemap", B_RAW_TYPE, (const void**)&map, &size) == B_OK) {
+		if (size != sizeof(mouse_map))
+			return B_BAD_VALUE;
+
 		if (settings == NULL) {
 			BList allSettings;
 			_RunningMiceSettings(allSettings);
