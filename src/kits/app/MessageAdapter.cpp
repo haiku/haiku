@@ -194,7 +194,7 @@ MessageAdapter::Unflatten(uint32 format, BMessage *into, const void *buffer, ssi
 			{
 				r5_message_header *header = (r5_message_header *)buffer;
 				if (size < 0)
-					size = __swap_int32(header->flattened_size);
+					size = B_SWAP_INT32(header->flattened_size);
 				BMemoryIO stream((uint8*)buffer + sizeof(uint32), size - sizeof(uint32));
 				return _UnflattenR5Message(format, into, &stream);
 			}
@@ -206,7 +206,7 @@ MessageAdapter::Unflatten(uint32 format, BMessage *into, const void *buffer, ssi
 				if (size < 0) {
 					size = header->size;
 					if (header->code == MESSAGE_FORMAT_DANO_SWAPPED)
-						size = __swap_int32(size);
+						size = B_SWAP_INT32(size);
 				}
 
 				BMemoryIO stream((uint8*)buffer + sizeof(uint32), size - sizeof(uint32));
@@ -673,7 +673,7 @@ MessageAdapter::_UnflattenR5Message(uint32 format, BMessage *into,
 		} else {
 			for (int32 i = 0; i < itemCount; i++) {
 				if (!fixedSize) {
-					itemSize = __swap_int32(*(int32 *)pointer);
+					itemSize = B_SWAP_INT32(*(int32 *)pointer);
 					pointer += sizeof(int32);
 				}
 
