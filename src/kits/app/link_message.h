@@ -18,6 +18,8 @@ static const size_t kInitialBufferSize = 2048;
 static const size_t kMaxBufferSize = 65536;
 	// anything beyond that should be sent with a different mechanism
 
+static const char* kLinkSenderAreaName = "LinkSenderArea";
+
 struct message_header {
 	int32	size;
 	uint32	code;

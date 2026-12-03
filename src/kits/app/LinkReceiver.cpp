@@ -19,6 +19,7 @@
 #include <string.h>
 #include <new>
 
+#include <AppMisc.h>
 #include <ServerProtocol.h>
 #include <String.h>
 #include <Region.h>
@@ -300,6 +301,11 @@ LinkReceiver::Read(void *data, ssize_t passedSize)
 
 		area_info areaInfo;
 		if (get_area_info(sourceArea, &areaInfo) < B_OK)
+			fReadError = B_BAD_VALUE;
+
+		if (areaInfo.team != BPrivate::current_team()
+				|| areaInfo.size < (size_t)passedSize
+				|| strcmp(areaInfo.name, kLinkSenderAreaName) != 0)
 			fReadError = B_BAD_VALUE;
 
 		if (fReadError >= B_OK) {
