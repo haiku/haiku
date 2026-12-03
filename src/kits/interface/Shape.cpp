@@ -41,37 +41,58 @@ BShapeIterator::Iterate(BShape* shape)
 {
 	shape_data* data = (shape_data*)shape->fPrivateData;
 	BPoint* points = data->ptList;
+	int32 pointsLeft = data->ptCount;
 
 	for (int32 i = 0; i < data->opCount; i++) {
 		int32 op = data->opList[i] & 0xFF000000;
 
 		if ((op & OP_MOVETO) != 0) {
+			if (pointsLeft < 1)
+				return B_BAD_DATA;
+
 			IterateMoveTo(points);
+
 			points++;
+			pointsLeft--;
 		}
 
 		if ((op & OP_LINETO) != 0) {
 			int32 count = data->opList[i] & 0x00FFFFFF;
+			if (pointsLeft < count)
+				return B_BAD_DATA;
+
 			IterateLineTo(count, points);
+
 			points += count;
+			pointsLeft -= count;
 		}
 
 		if ((op & OP_BEZIERTO) != 0) {
 			int32 count = data->opList[i] & 0x00FFFFFF;
+			if (pointsLeft < count)
+				return B_BAD_DATA;
+
 			IterateBezierTo(count / 3, points);
+
 			points += count;
+			pointsLeft -= count;
 		}
 
 		if ((op & OP_LARGE_ARC_TO_CW) != 0 || (op & OP_LARGE_ARC_TO_CCW) != 0
 			|| (op & OP_SMALL_ARC_TO_CW) != 0
 			|| (op & OP_SMALL_ARC_TO_CCW) != 0) {
 			int32 count = data->opList[i] & 0x00FFFFFF;
+			if (pointsLeft < count)
+				return B_BAD_DATA;
+
 			for (int32 i = 0; i < count / 3; i++) {
 				IterateArcTo(points[0].x, points[0].y, points[1].x,
 					op & (OP_LARGE_ARC_TO_CW | OP_LARGE_ARC_TO_CCW),
 					op & (OP_SMALL_ARC_TO_CCW | OP_LARGE_ARC_TO_CCW),
 					points[2]);
+
 				points += 3;
+				pointsLeft -= 3;
 			}
 		}
 

@@ -1790,28 +1790,43 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 	// TODO: if shapes are ever used more heavily in Haiku,
 	// it would be nice to use BShape data directly (write
 	// an AGG "VertexSource" adaptor)
+
+	int32 pointsLeft = ptCount;
+
 	fPath.remove_all();
 	for (int32 i = 0; i < opCount; i++) {
 		uint32 op = opList[i] & 0xFF000000;
 		if ((op & OP_MOVETO) != 0) {
+			if (pointsLeft < 1)
+				return;
+
 			fPath.move_to(
 				points->x * viewScale + viewToScreenOffset.x,
 				points->y * viewScale + viewToScreenOffset.y);
+
 			points++;
+			pointsLeft--;
 		}
 
 		if ((op & OP_LINETO) != 0) {
 			int32 count = opList[i] & 0x00FFFFFF;
+			if (pointsLeft < count)
+				return;
+
 			while (count--) {
 				fPath.line_to(
 					points->x * viewScale + viewToScreenOffset.x,
 					points->y * viewScale + viewToScreenOffset.y);
 				points++;
+				pointsLeft--;
 			}
 		}
 
 		if ((op & OP_BEZIERTO) != 0) {
 			int32 count = opList[i] & 0x00FFFFFF;
+			if (pointsLeft < count)
+				return;
+
 			while (count) {
 				fPath.curve4(
 					points[0].x * viewScale + viewToScreenOffset.x,
@@ -1821,6 +1836,7 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 					points[2].x * viewScale + viewToScreenOffset.x,
 					points[2].y * viewScale + viewToScreenOffset.y);
 				points += 3;
+				pointsLeft -= 3;
 				count -= 3;
 			}
 		}
@@ -1829,6 +1845,9 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 			|| (op & OP_SMALL_ARC_TO_CW) != 0
 			|| (op & OP_SMALL_ARC_TO_CCW) != 0) {
 			int32 count = opList[i] & 0x00FFFFFF;
+			if (pointsLeft < count)
+				return;
+
 			while (count > 0) {
 				fPath.arc_to(
 					points[0].x * viewScale,
@@ -1839,6 +1858,7 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 					points[2].x * viewScale + viewToScreenOffset.x,
 					points[2].y * viewScale + viewToScreenOffset.y);
 				points += 3;
+				pointsLeft -= 3;
 				count -= 3;
 			}
 		}
