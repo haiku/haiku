@@ -339,7 +339,6 @@ BGradient::SetColorStops(const BGradient& other)
 int32
 BGradient::AddColor(const rgb_color& color, float offset)
 {
-	// Out of bounds stops would crash the app_server
 	if (offset < 0.f || offset > 255.f)
 		return -1;
 
@@ -364,6 +363,9 @@ BGradient::AddColor(const rgb_color& color, float offset)
 bool
 BGradient::AddColorStop(const ColorStop& colorStop, int32 index)
 {
+	if (colorStop.offset < 0.f || colorStop.offset > 255.f)
+		return false;
+
 	ColorStop* stop = new ColorStop(colorStop);
 	if (!fColorStops.AddItem((void*)stop, index)) {
 		delete stop;
@@ -378,9 +380,9 @@ bool
 BGradient::RemoveColor(int32 index)
 {
 	ColorStop* stop = (ColorStop*)fColorStops.RemoveItem(index);
-	if (!stop) {
+	if (!stop)
 		return false;
-	}
+
 	delete stop;
 	return true;
 }
@@ -388,12 +390,15 @@ BGradient::RemoveColor(int32 index)
 
 // SetColorStop
 bool
-BGradient::SetColorStop(int32 index, const ColorStop& color)
+BGradient::SetColorStop(int32 index, const ColorStop& colorStop)
 {
+	if (colorStop.offset < 0.f || colorStop.offset > 255.f)
+		return false;
+
 	if (ColorStop* stop = ColorStopAt(index)) {
-		if (*stop != color) {
-			stop->color = color.color;
-			stop->offset = color.offset;
+		if (*stop != colorStop) {
+			stop->color = colorStop.color;
+			stop->offset = colorStop.offset;
 			return true;
 		}
 	}
@@ -418,6 +423,9 @@ BGradient::SetColor(int32 index, const rgb_color& color)
 bool
 BGradient::SetOffset(int32 index, float offset)
 {
+	if (offset < 0.f || offset > 255.f)
+		return false;
+
 	ColorStop* stop = ColorStopAt(index);
 	if (stop && stop->offset != offset) {
 		stop->offset = offset;
@@ -455,9 +463,9 @@ BGradient::ColorStopAtFast(int32 index) const
 BGradient::ColorStop*
 BGradient::ColorStops() const
 {
-	if (CountColorStops() > 0) {
+	if (CountColorStops() > 0)
 		return (ColorStop*) fColorStops.Items();
-	}
+
 	return NULL;
 }
 
