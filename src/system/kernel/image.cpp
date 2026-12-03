@@ -405,7 +405,7 @@ notify_loading_app(status_t result, bool suspend)
 
 		// suspend ourselves, if desired
 		if (suspend)
-			thread_suspend(true);
+			thread_suspend();
 	}
 }
 

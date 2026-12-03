@@ -1160,8 +1160,9 @@ handle_signals(Thread* thread)
 					// Suspend the thread, unless there's already a signal to
 					// continue or kill pending.
 					locker.Lock();
+					thread_prepare_suspend();
 					bool resume = (thread->AllPendingSignals()
-								& (CONTINUE_SIGNALS | KILL_SIGNALS)) != 0;
+						& (CONTINUE_SIGNALS | KILL_SIGNALS)) != 0;
 					locker.Unlock();
 
 					if (!resume)

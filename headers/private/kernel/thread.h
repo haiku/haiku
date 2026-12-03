@@ -425,11 +425,9 @@ thread_prepare_suspend()
 
 
 static inline void
-thread_suspend(bool alreadyPrepared = false)
+thread_suspend()
 {
 	Thread* thread = thread_get_current_thread();
-	if (!alreadyPrepared)
-		thread_prepare_suspend();
 
 	cpu_status state = disable_interrupts();
 	acquire_spinlock(&thread->scheduler_lock);
