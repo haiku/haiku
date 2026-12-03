@@ -136,7 +136,7 @@ BLooper::~BLooper()
 
 	if (fOwnsPort) {
 		do {
-			delete ReadMessageFromPort(0);
+			delete _ReadMessageFromPort(0);
 				// msg will automagically post generic reply
 		} while (IsMessageWaiting());
 
@@ -858,7 +858,7 @@ BLooper::Perform(perform_code d, void* arg)
 BMessage*
 BLooper::MessageFromPort(bigtime_t timeout)
 {
-	return ReadMessageFromPort(timeout);
+	return _ReadMessageFromPort(timeout);
 }
 
 
@@ -1083,7 +1083,7 @@ BLooper::_task0_(void* arg)
 
 
 void*
-BLooper::ReadRawFromPort(int32* msgCode, bigtime_t timeout)
+BLooper::_ReadRawFromPort(int32& msgCode, size_t& size, bigtime_t timeout)
 {
 	PRINT(("BLooper::ReadRawFromPort()\n"));
 	uint8* buffer = NULL;
@@ -1105,7 +1105,7 @@ BLooper::ReadRawFromPort(int32* msgCode, bigtime_t timeout)
 	// that someone else has read our message and our bufferSize
 	// is now probably wrong
 	PRINT(("read_port()...\n"));
-	bufferSize = read_port_etc(fMsgPort, msgCode, buffer, bufferSize,
+	bufferSize = read_port_etc(fMsgPort, &msgCode, buffer, bufferSize,
 		B_RELATIVE_TIMEOUT, 0);
 
 	if (bufferSize < B_OK) {
@@ -1116,25 +1116,32 @@ BLooper::ReadRawFromPort(int32* msgCode, bigtime_t timeout)
 	PRINT(("BLooper::ReadRawFromPort() read: %.4s, %p (%d bytes)\n",
 		(char*)msgCode, buffer, bufferSize));
 
+	size = bufferSize;
 	return buffer;
 }
 
 
 BMessage*
-BLooper::ReadMessageFromPort(bigtime_t timeout)
+BLooper::_ReadMessageFromPort(bigtime_t timeout)
 {
-	PRINT(("BLooper::ReadMessageFromPort()\n"));
-	int32 msgCode;
-	BMessage* message = NULL;
+	PRINT(("BLooper::_ReadMessageFromPort()\n"));
 
-	void* buffer = ReadRawFromPort(&msgCode, timeout);
+	int32 msgCode;
+	size_t size;
+	void* buffer = _ReadRawFromPort(msgCode, size, timeout);
 	if (buffer == NULL)
 		return NULL;
 
-	message = ConvertToMessage(buffer, msgCode);
+	BMessage* message = new BMessage();
+	if (message->Unflatten(buffer, size) != B_OK) {
+		PRINT(("BLooper::_ReadMessageFromPort(): unflattening message failed\n"));
+		delete message;
+		message = NULL;
+	}
+
 	free(buffer);
 
-	PRINT(("BLooper::ReadMessageFromPort() done: %p\n", message));
+	PRINT(("BLooper::_ReadMessageFromPort() done: %p\n", message));
 	return message;
 }
 

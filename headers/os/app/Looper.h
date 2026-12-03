@@ -142,9 +142,9 @@ private:
 			void			_AddMessagePriv(BMessage* msg);
 	static	status_t		_task0_(void* arg);
 
-			void*			ReadRawFromPort(int32* code,
+			void*			_ReadRawFromPort(int32& code, size_t& size,
 								bigtime_t timeout = B_INFINITE_TIMEOUT);
-			BMessage*		ReadMessageFromPort(
+			BMessage*		_ReadMessageFromPort(
 								bigtime_t timeout = B_INFINITE_TIMEOUT);
 	virtual	BMessage*		ConvertToMessage(void* raw, int32 code);
 	virtual	void			task_looper();
