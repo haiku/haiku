@@ -1149,19 +1149,8 @@ BLooper::_ReadMessageFromPort(bigtime_t timeout)
 BMessage*
 BLooper::ConvertToMessage(void* buffer, int32 code)
 {
-	PRINT(("BLooper::ConvertToMessage()\n"));
-	if (buffer == NULL)
-		return NULL;
-
-	BMessage* message = new BMessage();
-	if (message->Unflatten(buffer, SSIZE_MAX) != B_OK) {
-		PRINT(("BLooper::ConvertToMessage(): unflattening message failed\n"));
-		delete message;
-		message = NULL;
-	}
-
-	PRINT(("BLooper::ConvertToMessage(): %p\n", message));
-	return message;
+	debugger(NULL);
+	return NULL;
 }
 
 

@@ -3959,7 +3959,8 @@ BWindow::AlertPosition(const BRect& frame)
 BMessage*
 BWindow::ConvertToMessage(void* raw, int32 code)
 {
-	return BLooper::ConvertToMessage(raw, code);
+	debugger(NULL);
+	return NULL;
 }
 
 

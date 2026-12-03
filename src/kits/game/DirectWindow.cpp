@@ -344,7 +344,8 @@ BDirectWindow::task_looper()
 BMessage*
 BDirectWindow::ConvertToMessage(void* raw, int32 code)
 {
-	return inherited::ConvertToMessage(raw, code);
+	debugger(NULL);
+	return NULL;
 }
 
 

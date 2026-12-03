@@ -127,7 +127,7 @@ private:
 	virtual	void				_ReservedDirectWindow4();
 
 	virtual	void				task_looper();
-	virtual	BMessage*			ConvertToMessage(void* raw, int32 code);
+	virtual	BMessage*			ConvertToMessage(void* raw, int32 code) _DEPRECATED;
 
 	static	int32				_daemon_thread(void* arg);
 			int32				_DirectDaemon();
