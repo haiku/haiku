@@ -30,8 +30,6 @@ extern status_t select_sem(int32 object, struct select_info *info, bool kernel);
 extern status_t deselect_sem(int32 object, struct select_info *info,
 			bool kernel);
 
-extern sem_id create_sem_etc(int32 count, const char *name, team_id owner);
-
 extern const char* sem_get_name_unsafe(sem_id id);
 
 /* user calls */
