@@ -641,7 +641,7 @@ remove_thread_from_sem(queued_thread *entry, struct sem_entry *sem)
 void
 sem_delete_owned_sems(Team* team)
 {
-	while (true) {
+	while (!list_is_empty(&team->sem_list)) {
 		char* name;
 
 		{
@@ -649,8 +649,7 @@ sem_delete_owned_sems(Team* team)
 			InterruptsLocker _;
 			SpinLocker semListLocker(sSemsSpinlock);
 			sem_entry* sem = (sem_entry*)list_remove_head_item(&team->sem_list);
-			if (sem == NULL)
-				break;
+			ASSERT(sem != NULL);
 
 			// delete the semaphore
 			SpinLocker semLocker(sem->lock);
