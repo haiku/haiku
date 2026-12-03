@@ -89,7 +89,7 @@ private:
 
 }	// namespace BPrivate
 
-class _BMethodAddOn_ {
+class _BMethodAddOn_ : private BLocker {
 	public:
 		_BMethodAddOn_(BInputServerMethod *method, const char* name,
 			const uchar* icon);
@@ -100,11 +100,12 @@ class _BMethodAddOn_ {
 		status_t SetMenu(const BMenu* menu, const BMessenger& messenger);
 		status_t MethodActivated(bool activate);
 		status_t AddMethod();
-		int32 Cookie() { return fCookie; }
+
+		int32 Cookie() const { return fCookie; }
 
 	private:
 		BInputServerMethod* fMethod;
-		char* fName;
+		BString fName;
 		uchar fIcon[16*16*1];
 		const BMenu* fMenu;
 		BMessenger fMessenger;

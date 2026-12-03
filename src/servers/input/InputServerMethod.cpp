@@ -4,6 +4,8 @@
  */
 
 #include <InputServerMethod.h>
+
+#include <Autolock.h>
 #include <Menu.h>
 #include <Messenger.h>
 
@@ -77,11 +79,12 @@ void BInputServerMethod::_ReservedInputServerMethod4() {}
 _BMethodAddOn_::_BMethodAddOn_(BInputServerMethod *method, const char *name,
 		const uchar *icon)
 	:
+	BLocker("_BMethodAddOn_"),
 	fMethod(method),
 	fMenu(NULL),
-	fCookie(sNextMethodCookie++)
+	fCookie(atomic_add(&sNextMethodCookie, 1))
 {
-	fName = strdup(name);
+	fName = name;
 	if (icon != NULL)
 		memcpy(fIcon, icon, 16*16*1);
 	else
@@ -91,7 +94,6 @@ _BMethodAddOn_::_BMethodAddOn_(BInputServerMethod *method, const char *name,
 
 _BMethodAddOn_::~_BMethodAddOn_()
 {
-	free(fName);
 	delete fMenu;
 }
 
@@ -100,10 +102,9 @@ status_t
 _BMethodAddOn_::SetName(const char* name)
 {
 	CALLED();
-	if (fName)
-		free(fName);
-	if (name)
-		fName = strdup(name);
+	BAutolock _(this);
+
+	fName = name;
 
 	BMessage msg(IS_UPDATE_NAME);
 	msg.AddInt32("cookie", fCookie);
@@ -119,6 +120,7 @@ status_t
 _BMethodAddOn_::SetIcon(const uchar* icon)
 {	
 	CALLED();
+	BAutolock _(this);
 
 	if (icon != NULL)
 		memcpy(fIcon, icon, 16*16*1);
@@ -139,6 +141,8 @@ status_t
 _BMethodAddOn_::SetMenu(const BMenu *menu, const BMessenger &messenger)
 {
 	CALLED();
+	BAutolock _(this);
+
 	fMenu = menu;
 	fMessenger = messenger;
 
@@ -160,16 +164,17 @@ status_t
 _BMethodAddOn_::MethodActivated(bool activate)
 {
 	CALLED();
-	if (fMethod) {
-		PRINT(("%s cookie %" B_PRId32 "\n", __PRETTY_FUNCTION__, fCookie));
-		if (activate && ((InputServer*)be_app)->MethodReplicant()) {
-			BMessage msg(IS_UPDATE_METHOD);
-        		msg.AddInt32("cookie", fCookie);
-                	((InputServer*)be_app)->MethodReplicant()->SendMessage(&msg);
-		}
-		return fMethod->MethodActivated(activate);
+
+	if (fMethod == NULL)
+		return B_ERROR;
+
+	PRINT(("%s cookie %" B_PRId32 "\n", __PRETTY_FUNCTION__, fCookie));
+	if (activate && ((InputServer*)be_app)->MethodReplicant()) {
+		BMessage msg(IS_UPDATE_METHOD);
+			msg.AddInt32("cookie", fCookie);
+				((InputServer*)be_app)->MethodReplicant()->SendMessage(&msg);
 	}
-	return B_ERROR;
+	return fMethod->MethodActivated(activate);
 }
 
 
@@ -177,6 +182,8 @@ status_t
 _BMethodAddOn_::AddMethod()
 {
 	PRINT(("%s cookie %" B_PRId32 "\n", __PRETTY_FUNCTION__, fCookie));
+	BAutolock _(this);
+
 	BMessage msg(IS_ADD_METHOD);
 	msg.AddInt32("cookie", fCookie);
 	msg.AddString("name", fName);
