@@ -875,12 +875,13 @@ common_close_range(u_int minFd, u_int maxFd, int flags, bool kernel)
 	if (maxFd < minFd)
 		return B_BAD_VALUE;
 	struct io_context* context = get_current_io_context(kernel);
-	maxFd = min_c(maxFd, context->table_size - 1);
 	if ((flags & CLOSE_RANGE_CLOEXEC) == 0) {
+		maxFd = min_c(maxFd, context->table_size - 1);
 		for (u_int fd = minFd; fd <= maxFd; fd++)
 			close_fd_index(context, fd);
 	} else {
 		WriteLocker locker(context->lock);
+		maxFd = min_c(maxFd, context->table_size - 1);
 		for (u_int fd = minFd; fd <= maxFd; fd++) {
 			if (context->fds[fd] != NULL)
 				fd_set_close_on_exec(context, fd, true);
