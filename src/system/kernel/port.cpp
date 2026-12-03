@@ -1663,6 +1663,12 @@ writev_port_etc(port_id id, int32 msgCode, const iovec* msgVecs,
 
 			offset += bytes;
 		}
+
+		if (bufferSize != 0) {
+			status = B_BAD_VALUE;
+			put_port_message(message);
+			goto error;
+		}
 	}
 
 	portRef->messages.Add(message);
