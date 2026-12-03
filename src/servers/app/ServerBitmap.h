@@ -127,7 +127,7 @@ public:
 uint32
 ServerBitmap::BitsLength() const
 {
-	int64 length = fBytesPerRow * fHeight;
+	int64 length = (int64)fBytesPerRow * fHeight;
 	return (length > 0 && length <= UINT32_MAX) ? (uint32)length : 0;
 }
 
