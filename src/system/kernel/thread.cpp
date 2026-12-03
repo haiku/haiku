@@ -3140,7 +3140,8 @@ user_unblock_thread(thread_id threadID, status_t status)
 	BReference<Thread> threadReference(thread, true);
 	ThreadLocker threadLocker(thread, true);
 
-	if (thread->user_thread == NULL)
+	if (thread->team != thread_get_current_thread()->team
+			|| thread->user_thread == NULL)
 		return B_NOT_ALLOWED;
 	if (status > 0)
 		return B_BAD_VALUE;
