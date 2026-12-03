@@ -2381,6 +2381,10 @@ debug_nub_thread(void *)
 				area_info areaInfo;
 				if (result == B_OK)
 					result = get_area_info(sampleArea, &areaInfo);
+				if (result == B_OK) {
+					if (areaInfo.team != nubThread->team->debug_info.debugger_team)
+						result = B_BAD_VALUE;
+				}
 
 				area_id clonedSampleArea = -1;
 				void* samples = NULL;
