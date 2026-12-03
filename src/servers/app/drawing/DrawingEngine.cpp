@@ -265,13 +265,19 @@ DrawingEngine::SetHWInterface(HWInterface* interface)
 	if (fGraphicsCard == interface)
 		return;
 
-	if (fGraphicsCard)
+	if (fGraphicsCard != NULL) {
+		fGraphicsCard->LockExclusiveAccess();
 		fGraphicsCard->RemoveListener(this);
+		fGraphicsCard->UnlockExclusiveAccess();
+	}
 
 	fGraphicsCard = interface;
 
-	if (fGraphicsCard)
+	if (fGraphicsCard != NULL) {
+		fGraphicsCard->LockExclusiveAccess();
 		fGraphicsCard->AddListener(this);
+		fGraphicsCard->UnlockExclusiveAccess();
+	}
 
 	FrameBufferChanged();
 }
