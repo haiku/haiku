@@ -129,9 +129,6 @@
 // Private implementations
 #define __swap_double		__fssh_swap_double
 #define __swap_float		__fssh_swap_float
-#define __swap_int64		__fssh_swap_int64
-#define __swap_int32		__fssh_swap_int32
-#define __swap_int16		__fssh_swap_int16
 
 
 ////////////////////////////////////////////////////////////////////////////////
