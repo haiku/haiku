@@ -74,6 +74,9 @@ ServerBitmap::ServerBitmap(BRect rect, color_space space, uint32 flags,
 	fOwner(NULL)
 	// fToken is initialized (if used) by the BitmapManager
 {
+	fWidth = max_c(fWidth, 0);
+	fHeight = max_c(fHeight, 0);
+
 	int32 minBytesPerRow = get_bytes_per_row(space, fWidth);
 
 	fBytesPerRow = max_c(bytesPerRow, minBytesPerRow);

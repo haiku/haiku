@@ -107,6 +107,10 @@ BitmapManager::CreateBitmap(ClientMemoryAllocator* allocator,
 
 	ServerBitmap* bitmap = new(std::nothrow) ServerBitmap(bounds, space, flags,
 		bytesPerRow);
+	if (bitmap != NULL && bitmap->BitsLength() == 0) {
+		delete bitmap;
+		bitmap = NULL;
+	}
 	if (bitmap == NULL) {
 		if (overlayToken != NULL)
 			hwInterface.ReleaseOverlayChannel(overlayToken);
