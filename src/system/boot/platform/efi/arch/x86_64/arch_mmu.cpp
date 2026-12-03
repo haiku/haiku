@@ -72,6 +72,9 @@ arch_mmu_post_efi_setup(size_t memory_map_size,
 	efi_memory_descriptor *memory_map, size_t descriptor_size,
 	uint32_t descriptor_version)
 {
+	// Switch to the kernel page tables now, as ExitBootServices could've changed things.
+	asm volatile("mov %0, %%cr3" : : "r" ((addr_t)gKernelArgs.arch_args.phys_pgdir) : "memory");
+
 	// Add physical memory to the kernel args and update virtual addresses for
 	// EFI regions.
 	addr_t addr = (addr_t)memory_map;
