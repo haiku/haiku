@@ -31,12 +31,12 @@
 #elif defined(BFS_LITTLE_ENDIAN_ONLY) && B_HOST_IS_BENDIAN \
 	|| defined(BFS_BIG_ENDIAN_ONLY) && B_HOST_IS_LENDIAN
 		/* host is big endian, BFS is little endian or vice versa */
-#	define BFS_ENDIAN_TO_HOST_INT16(value) __swap_int16(value)
-#	define BFS_ENDIAN_TO_HOST_INT32(value) __swap_int32(value)
-#	define BFS_ENDIAN_TO_HOST_INT64(value) __swap_int64(value)
-#	define HOST_ENDIAN_TO_BFS_INT16(value) __swap_int16(value)
-#	define HOST_ENDIAN_TO_BFS_INT32(value) __swap_int32(value)
-#	define HOST_ENDIAN_TO_BFS_INT64(value) __swap_int64(value)
+#	define BFS_ENDIAN_TO_HOST_INT16(value) B_BENDIAN_TO_HOST_INT16(value)
+#	define BFS_ENDIAN_TO_HOST_INT32(value) B_BENDIAN_TO_HOST_INT32(value)
+#	define BFS_ENDIAN_TO_HOST_INT64(value) B_BENDIAN_TO_HOST_INT64(value)
+#	define HOST_ENDIAN_TO_BFS_INT16(value) B_HOST_TO_BENDIAN_INT16(value)
+#	define HOST_ENDIAN_TO_BFS_INT32(value) B_HOST_TO_BENDIAN_INT32(value)
+#	define HOST_ENDIAN_TO_BFS_INT64(value) B_HOST_TO_BENDIAN_INT64(value)
 #else
 	// TODO: maybe build a version that supports both, big & little endian?
 	//		But since that will need some kind of global data (to
