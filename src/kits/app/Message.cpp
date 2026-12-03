@@ -66,6 +66,8 @@ const char* B_SPECIFIER_ENTRY = "specifiers";
 const char* B_PROPERTY_ENTRY = "property";
 const char* B_PROPERTY_NAME_ENTRY = "name";
 
+static const char* kMessageDataAreaName = "BMessage data";
+
 
 static status_t handle_reply(port_id replyPort, int32* pCode,
 	bigtime_t timeout, BMessage* reply);
@@ -406,8 +408,7 @@ BMessage::_Clear()
 		if (IsSourceWaiting())
 			SendReply(B_NO_REPLY);
 
-		if (fHeader->message_area >= 0)
-			_Dereference();
+		_Dereference();
 
 		free(fHeader);
 		fHeader = NULL;
@@ -1154,7 +1155,7 @@ BMessage::_FlattenToArea(message_header** _header) const
 	size_t fieldsSize = header->field_count * sizeof(field_header);
 	size_t size = fieldsSize + header->data_size;
 	size = (size + B_PAGE_SIZE) & ~(B_PAGE_SIZE - 1);
-	area_id area = create_area("BMessage data", (void**)&address,
+	area_id area = create_area(kMessageDataAreaName, (void**)&address,
 		B_ANY_ADDRESS, size, B_NO_LOCK, B_READ_AREA | B_WRITE_AREA);
 
 	if (area < 0) {
@@ -1180,7 +1181,7 @@ BMessage::_Reference()
 
 	fHeader->flags &= ~MESSAGE_FLAG_PASS_BY_AREA;
 
-	/* if there is no data at all we don't need the area */
+	// if there is no data at all, we don't need the area
 	if (fHeader->field_count == 0 && fHeader->data_size == 0)
 		return B_OK;
 
@@ -1189,7 +1190,10 @@ BMessage::_Reference()
 	if (result != B_OK)
 		return result;
 
-	if (areaInfo.team != BPrivate::current_team())
+	if (areaInfo.team != BPrivate::current_team()
+			|| areaInfo.size < (size_t)FlattenedSize()
+			|| (areaInfo.protection & B_WRITE_AREA) == 0
+			|| strcmp(areaInfo.name, kMessageDataAreaName) != 0)
 		return B_BAD_VALUE;
 
 	set_area_protection(fHeader->message_area, B_READ_AREA);
@@ -1208,6 +1212,8 @@ BMessage::_Dereference()
 	DEBUG_FUNCTION_ENTER;
 	if (fHeader == NULL)
 		return B_NO_INIT;
+	if (fHeader->message_area < 0)
+		return B_OK;
 
 	delete_area(fHeader->message_area);
 	fHeader->message_area = -1;
@@ -1270,16 +1276,25 @@ BMessage::_ValidateMessage()
 	if (fFields == NULL)
 		return B_NO_INIT;
 
-	for (uint32 i = 0; i < fHeader->field_count; i++) {
+	if (fHeader->hash_table_size > MESSAGE_BODY_HASH_TABLE_SIZE) {
+		MakeEmpty();
+		return B_BAD_VALUE;
+	}
+
+	status_t status = B_OK;
+
+	for (uint32 i = 0; status == B_OK && i < fHeader->field_count; i++) {
 		field_header* field = &fFields[i];
-		if ((field->next_field >= 0
-				&& (uint32)field->next_field > fHeader->field_count)
-			|| (field->offset + field->name_length + field->data_size
-				> fHeader->data_size)) {
-			// the message is corrupt
-			MakeEmpty();
-			return B_BAD_VALUE;
-		}
+		if ((field->next_field >= 0 && (uint32)field->next_field > fHeader->field_count))
+			status = B_BAD_VALUE;
+		if ((field->offset + field->name_length + field->data_size) > fHeader->data_size)
+			status = B_BAD_VALUE;
+	}
+
+	if (status != B_OK) {
+		// the message is corrupt
+		MakeEmpty();
+		return status;
 	}
 
 	return B_OK;
