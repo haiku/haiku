@@ -1028,8 +1028,8 @@ ProcessGroup::Get(pid_t id)
 {
 	InterruptsSpinLocker groupHashLocker(sGroupHashLock);
 	ProcessGroup* group = sGroupHash.Lookup(id);
-	if (group != NULL)
-		group->AcquireReference();
+	if (group == NULL || !group->TryAcquireReference())
+		return NULL;
 	return group;
 }
 
@@ -2772,7 +2772,10 @@ orphaned_process_group_check()
 			return;
 
 		group->UnsetOrphanedCheck();
-		BReference<ProcessGroup> groupReference(group);
+
+		if (!group->TryAcquireReference())
+			continue;
+		BReference<ProcessGroup> groupReference(group, true);
 
 		orphanedCheckLocker.Unlock();
 
