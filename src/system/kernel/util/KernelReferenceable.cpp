@@ -22,6 +22,21 @@ KernelReferenceable::AcquireReference()
 #endif
 
 
+bool
+KernelReferenceable::TryAcquireReference()
+{
+	int32 count;
+	do {
+		count = atomic_get(&fReferenceCount);
+		if (count == 0)
+			return false;
+		ASSERT(count >= 0);
+	} while (atomic_test_and_set(&fReferenceCount, count + 1, count) != count);
+
+	return true;
+}
+
+
 void
 KernelReferenceable::LastReferenceReleased()
 {

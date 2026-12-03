@@ -20,6 +20,7 @@ public:
 #if KDEBUG
 			int32				AcquireReference();
 #endif
+			bool				TryAcquireReference();
 
 protected:
 	virtual	void				LastReferenceReleased();
