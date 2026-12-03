@@ -4221,7 +4221,7 @@ _user_setpgid(pid_t processID, pid_t groupID)
 		// If we created a new process group, publish it now.
 		if (newGroup) {
 			InterruptsSpinLocker groupHashLocker(sGroupHashLock);
-			if (sGroupHash.Lookup(groupID)) {
+			if (sGroupHash.Lookup(groupID) != NULL) {
 				// A group with the group ID appeared since we first checked.
 				// Back to square one.
 				continue;
@@ -4274,6 +4274,13 @@ _user_setsid(void)
 	// the team must not already be a process group leader
 	if (is_process_group_leader(team))
 		return B_NOT_ALLOWED;
+
+	// if the team created a process group before, it could still exist
+	{
+		InterruptsSpinLocker groupHashLocker(sGroupHashLock);
+		if (sGroupHash.Lookup(team->id) != NULL)
+			return B_NOT_ALLOWED;
+	}
 
 	// remove the team from the old and add it to the new process group
 	remove_team_from_group(team);
