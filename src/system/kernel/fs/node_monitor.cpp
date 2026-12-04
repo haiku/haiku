@@ -348,13 +348,6 @@ NodeMonitorService::_GetMonitor(io_context *context, dev_t device, ino_t node,
 	if (!addIfNecessary)
 		return B_BAD_VALUE;
 
-	// check if this team is allowed to have more listeners
-	if (context->num_monitors >= context->max_monitors) {
-		// the BeBook says to return B_NO_MEMORY in this case, but
-		// we should have another one.
-		return B_NO_MEMORY;
-	}
-
 	// create new monitor
 	monitor = new(std::nothrow) node_monitor;
 	if (monitor == NULL)
@@ -404,13 +397,27 @@ NodeMonitorService::_AddMonitorListener(io_context *context,
 	node_monitor* monitor, uint32 flags,
 	NotificationListener& notificationListener)
 {
-	monitor_listener *listener = new(std::nothrow) monitor_listener;
-	if (listener == NULL) {
-		// no memory for the listener, so remove the monitor as well if needed
+	status_t status = B_OK;
+
+	// check if this team is allowed to have more listeners
+	if (context->num_monitors >= context->max_monitors) {
+		// the BeBook says to return B_NO_MEMORY in this case, but
+		// we should have another one.
+		status = B_NO_MEMORY;
+	}
+
+	monitor_listener *listener = NULL;
+	if (status == B_OK) {
+		listener = new(std::nothrow) monitor_listener;
+		if (listener == NULL)
+			status = B_NO_MEMORY;
+	}
+	if (status != B_OK) {
+		// if we're bailing out, remove the monitor as well if needed
 		if (monitor->listeners.IsEmpty())
 			_RemoveMonitor(monitor, flags);
 
-		return B_NO_MEMORY;
+		return status;
 	}
 
 	// initialize listener, and add it to the lists
