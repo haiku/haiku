@@ -53,7 +53,7 @@ static void FormatAndThrow(int line, const char* file, const char* msg, int err)
 	sprintf(lineStr, "%d", err);
 	s += lineStr;
 	s += ")";
-	CppUnit::Exception re(s.c_str());
+	CppUnit::Exception re(CppUnit::Message(s.c_str()));
 	throw re;
 }
 

@@ -76,7 +76,7 @@ public:
 		Entry entry(123);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(0), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(0));
 	}
 
 	void Clear_EmptiesTable()
@@ -86,21 +86,21 @@ public:
 		BObjectList<Entry, true> entries(20);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init());
 
 		for (uint32_t i = 0; i < kEntryCount; ++i) {
 			Entry* entry = new Entry(i);
 			entries.AddItem(entry);
-			CPPUNIT_ASSERT_EQUAL(table.Insert(entry), B_OK);
+			CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(entry));
 		}
 
-		CPPUNIT_ASSERT_EQUAL(table.CountElements(), kEntryCount);
+		CPPUNIT_ASSERT_EQUAL(kEntryCount, table.CountElements());
 		CPPUNIT_ASSERT(table.Lookup(2) != NULL);
 
-		CPPUNIT_ASSERT_EQUAL(table.Clear(false), NULL);
-		CPPUNIT_ASSERT_EQUAL(table.CountElements(), 0);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(2), NULL);
-		CPPUNIT_ASSERT_EQUAL(table.GetIterator().HasNext(), false);
+		CPPUNIT_ASSERT_EQUAL(NULL, table.Clear(false));
+		CPPUNIT_ASSERT_EQUAL(0, table.CountElements());
+		CPPUNIT_ASSERT_EQUAL(NULL, table.Lookup(2));
+		CPPUNIT_ASSERT_EQUAL(false, table.GetIterator().HasNext());
 	}
 
 	void Clear_ReturnElementsSet_ClearsAndReturnsEntries()
@@ -110,22 +110,22 @@ public:
 		// the table.
 		const size_t kEntryCount = 3;
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init());
 
 		for (uint32_t i = 0; i < kEntryCount; ++i) {
 			Entry* entry = new Entry(i);
-			CPPUNIT_ASSERT_EQUAL(table.Insert(entry), B_OK);
+			CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(entry));
 		}
 
-		CPPUNIT_ASSERT_EQUAL(table.CountElements(), kEntryCount);
+		CPPUNIT_ASSERT_EQUAL(kEntryCount, table.CountElements());
 		CPPUNIT_ASSERT(table.Lookup(2) != NULL);
 
 		Entry* head = table.Clear(true);
 		CPPUNIT_ASSERT(head != NULL);
 
-		CPPUNIT_ASSERT_EQUAL(table.CountElements(), 0);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(2), NULL);
-		CPPUNIT_ASSERT_EQUAL(table.GetIterator().HasNext(), false);
+		CPPUNIT_ASSERT_EQUAL(0, table.CountElements());
+		CPPUNIT_ASSERT_EQUAL(NULL, table.Lookup(2));
+		CPPUNIT_ASSERT_EQUAL(false, table.GetIterator().HasNext());
 
 		size_t items_returned = 0;
 		while (head != NULL) {
@@ -136,7 +136,7 @@ public:
 			++items_returned;
 		}
 
-		CPPUNIT_ASSERT_EQUAL(items_returned, kEntryCount);
+		CPPUNIT_ASSERT_EQUAL(kEntryCount, items_returned);
 	}
 
 	void Insert_AutoExpandDisabled_InsertsEntriesWithoutResize()
@@ -148,11 +148,11 @@ public:
 		Entry entry2(456);
 
 		BOpenHashTable<EntryDefinition, false> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(1), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(1));
 
-		CPPUNIT_ASSERT_EQUAL(table.Insert(&entry1), B_OK);
-		CPPUNIT_ASSERT_EQUAL(table.Insert(&entry2), B_OK);
-		CPPUNIT_ASSERT_EQUAL(table.CountElements(), 2);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(&entry1));
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(&entry2));
+		CPPUNIT_ASSERT_EQUAL(2, table.CountElements());
 	}
 
 	void Insert_DuplicateEntry_ReturnsError()
@@ -160,22 +160,22 @@ public:
 		Entry entry(123);
 
 		BOpenHashTable<EntryDefinition, true, true> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(0), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(0));
 
-		CPPUNIT_ASSERT_EQUAL(table.Insert(&entry), B_OK);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(&entry));
+		CPPUNIT_ASSERT_EQUAL(&entry, table.Lookup(123));
 
 		CPPUNIT_ASSERT_DEBUGGER(table.Insert(&entry));
 
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry);
+		CPPUNIT_ASSERT_EQUAL(&entry, table.Lookup(123));
 
 		// The item can basically never be removed now since there is a cycle,
 		// but we'll break into the debugger on remove when that happens as well.
 		CPPUNIT_ASSERT_DEBUGGER(table.Remove(&entry));
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry);
+		CPPUNIT_ASSERT_EQUAL(&entry, table.Lookup(123));
 
 		CPPUNIT_ASSERT_DEBUGGER(table.Remove(&entry));
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry);
+		CPPUNIT_ASSERT_EQUAL(&entry, table.Lookup(123));
 	}
 
 	void Insert_InsertsEntry_ReturnsOk()
@@ -183,9 +183,9 @@ public:
 		Entry entry(123);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init());
 
-		CPPUNIT_ASSERT_EQUAL(table.Insert(&entry), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(&entry));
 	}
 
 	void InsertUnchecked_InsertsEntry_ReturnsOk()
@@ -193,7 +193,7 @@ public:
 		Entry entry(123);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init());
 
 		table.InsertUnchecked(&entry);
 	}
@@ -205,12 +205,12 @@ public:
 		BObjectList<Entry, true> entries(20);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(kEntryCount * 2), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(kEntryCount * 2));
 
 		for (uint32_t i = 0; i < kEntryCount; ++i) {
 			Entry* entry = new Entry(i);
 			entries.AddItem(entry);
-			CPPUNIT_ASSERT_EQUAL(table.Insert(entry), B_OK);
+			CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(entry));
 		}
 
 		// Verify that the table contains the expected values.
@@ -222,8 +222,8 @@ public:
 			map |= (1 << entry->Value());
 		}
 
-		CPPUNIT_ASSERT_EQUAL(map, (1 << kEntryCount) - 1);
-		CPPUNIT_ASSERT_EQUAL(kEntryCount, table.CountElements());
+		CPPUNIT_ASSERT_EQUAL((1 << kEntryCount) - 1, map);
+		CPPUNIT_ASSERT_EQUAL(table.CountElements(), kEntryCount);
 	}
 
 	void Lookup_ExistingKey_ReturnsEntry()
@@ -231,10 +231,10 @@ public:
 		Entry entry(123);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(0), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(0));
 
-		CPPUNIT_ASSERT_EQUAL(table.Insert(&entry), B_OK);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(&entry));
+		CPPUNIT_ASSERT_EQUAL(&entry, table.Lookup(123));
 	}
 
 	void Remove_ExistingEntry_ReturnsOk()
@@ -242,13 +242,13 @@ public:
 		Entry entry(123);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(0), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(0));
 
-		CPPUNIT_ASSERT_EQUAL(table.Insert(&entry), B_OK);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(&entry));
+		CPPUNIT_ASSERT_EQUAL(&entry, table.Lookup(123));
 
 		table.Remove(&entry);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), NULL);
+		CPPUNIT_ASSERT_EQUAL(NULL, table.Lookup(123));
 	}
 
 	void Remove_NotPresent_ReturnsNull()
@@ -258,7 +258,7 @@ public:
 		Entry entry3(789);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init());
 
 		// Only add the first two entries.
 		table.Insert(&entry1);
@@ -269,10 +269,10 @@ public:
 		table.RemoveUnchecked(&entry3);
 
 		// The original two entries should still be there.
-		CPPUNIT_ASSERT_EQUAL(table.CountElements(), 2);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry1);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(456), &entry2);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(789), NULL);
+		CPPUNIT_ASSERT_EQUAL(2, table.CountElements());
+		CPPUNIT_ASSERT_EQUAL(&entry1, table.Lookup(123));
+		CPPUNIT_ASSERT_EQUAL(&entry2, table.Lookup(456));
+		CPPUNIT_ASSERT_EQUAL(NULL, table.Lookup(789));
 	}
 
 	void RemoveUnchecked_RemovesEntry_ReturnsOk()
@@ -280,13 +280,13 @@ public:
 		Entry entry(123);
 
 		BOpenHashTable<EntryDefinition> table;
-		CPPUNIT_ASSERT_EQUAL(table.Init(0), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(0));
 
-		CPPUNIT_ASSERT_EQUAL(table.Insert(&entry), B_OK);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), &entry);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(&entry));
+		CPPUNIT_ASSERT_EQUAL(&entry, table.Lookup(123));
 
 		table.RemoveUnchecked(&entry);
-		CPPUNIT_ASSERT_EQUAL(table.Lookup(123), NULL);
+		CPPUNIT_ASSERT_EQUAL(NULL, table.Lookup(123));
 	}
 
 	void Resize_InsertsManyEntries_ResizesSuccessfully()
@@ -299,12 +299,12 @@ public:
 
 		// Start off with capacity for 8 elements. This will mean that the table
 		// will be resized in the loop below since we are inserting 20 elements.
-		CPPUNIT_ASSERT_EQUAL(table.Init(8), B_OK);
+		CPPUNIT_ASSERT_EQUAL(B_OK, table.Init(8));
 
 		for (uint32_t i = 0; i < kEntryCount; ++i) {
 			Entry* entry = new Entry(i);
 			entries.AddItem(entry);
-			CPPUNIT_ASSERT_EQUAL(table.Insert(entry), B_OK);
+			CPPUNIT_ASSERT_EQUAL(B_OK, table.Insert(entry));
 		}
 
 		// Verify that after resize the expected elements are present within
@@ -317,7 +317,7 @@ public:
 			map |= (1 << entry->Value());
 		}
 
-		CPPUNIT_ASSERT_EQUAL(map, (1 << kEntryCount) - 1);
+		CPPUNIT_ASSERT_EQUAL((1 << kEntryCount) - 1, map);
 		CPPUNIT_ASSERT_EQUAL(kEntryCount, table.CountElements());
 	}
 };

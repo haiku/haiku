@@ -16,7 +16,18 @@ std::string DecodeResult(status_t result);
 
 namespace CppUnit {
 
-template struct assertion_traits<status_t>;
+template<>
+struct assertion_traits<status_t> {
+	static bool equal( const status_t& x, const status_t& y )
+	{
+		return x == y;
+	}
+
+	static std::string toString( const status_t& x )
+	{
+		return DecodeResult(x);
+	}
+};
 
 }
 

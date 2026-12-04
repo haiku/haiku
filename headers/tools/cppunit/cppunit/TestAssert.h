@@ -329,11 +329,11 @@ void assertGreaterEqual( const T& expected,
  * The last two requirements (serialization and comparison) can be
  * removed by specializing the CppUnit::assertion_traits.
  */
-#define CPPUNIT_ASSERT_EQUAL(expected,actual)          \
-  ( CPPUNIT_NS::assertEquals( (expected),              \
-                              (actual),                \
-                              CPPUNIT_SOURCELINE(),    \
-                              "" ) )
+#define CPPUNIT_ASSERT_EQUAL(expected,actual)                          \
+  ( CPPUNIT_NS::assertEquals<typeof(actual)>( (expected),              \
+                                              (actual),                \
+                                              CPPUNIT_SOURCELINE(),    \
+                                              "" ) )
 
 /** Asserts that two values are equals, provides additional message on failure.
  * \ingroup Assertions
@@ -353,11 +353,11 @@ void assertGreaterEqual( const T& expected,
  * The last two requirements (serialization and comparison) can be
  * removed by specializing the CppUnit::assertion_traits.
  */
-#define CPPUNIT_ASSERT_EQUAL_MESSAGE(message,expected,actual)      \
-  ( CPPUNIT_NS::assertEquals( (expected),              \
-                              (actual),                \
-                              CPPUNIT_SOURCELINE(),    \
-                              CPPUNIT_NS::message_to_string(message) ) )
+#define CPPUNIT_ASSERT_EQUAL_MESSAGE(message,expected,actual)          \
+  ( CPPUNIT_NS::assertEquals<typeof(actual)>( (expected),              \
+                                              (actual),                \
+                                              CPPUNIT_SOURCELINE(),    \
+                                              CPPUNIT_NS::message_to_string(message) ) )
 #endif
 
 /** Asserts that actual is less than expected, provides additional message on failure.
@@ -380,11 +380,11 @@ void assertGreaterEqual( const T& expected,
  *
  * \sa CPPUNIT_ASSERT_GREATER
  */
-#define CPPUNIT_ASSERT_LESS(expected, actual)          \
-    ( CPPUNIT_NS::assertLess( (expected),              \
-                              (actual),                \
-                              CPPUNIT_SOURCELINE(),    \
-                              "" ) )
+#define CPPUNIT_ASSERT_LESS(expected, actual)                          \
+    ( CPPUNIT_NS::assertLess<typeof(actual)>( (expected),              \
+                                              (actual),                \
+                                              CPPUNIT_SOURCELINE(),    \
+                                              "" ) )
 
 /** Asserts that actual is greater than expected, provides additional message on failure.
  * \ingroup Assertions
@@ -406,11 +406,11 @@ void assertGreaterEqual( const T& expected,
  *
  * \sa CPPUNIT_ASSERT_LESS
  */
-#define CPPUNIT_ASSERT_GREATER(expected, actual)       \
-    ( CPPUNIT_NS::assertGreater( (expected),           \
-                                 (actual),             \
-                                 CPPUNIT_SOURCELINE(), \
-                                 "" ) )
+#define CPPUNIT_ASSERT_GREATER(expected, actual)                       \
+    ( CPPUNIT_NS::assertGreater<typeof(actual)>( (expected),           \
+                                                 (actual),             \
+                                                 CPPUNIT_SOURCELINE(), \
+                                                 "" ) )
 
 /** Asserts that actual is less or equal than expected, provides additional message on failure.
  * \ingroup Assertions
@@ -432,11 +432,11 @@ void assertGreaterEqual( const T& expected,
  *
  * \sa CPPUNIT_ASSERT_GREATEREQUAL
  */
-#define CPPUNIT_ASSERT_LESSEQUAL(expected, actual)               \
-    ( CPPUNIT_NS::assertLessEqual( (expected),              \
-                                   (actual),                \
-                                   CPPUNIT_SOURCELINE(),    \
-                                   "" ) )
+#define CPPUNIT_ASSERT_LESSEQUAL(expected, actual)                          \
+    ( CPPUNIT_NS::assertLessEqual<typeof(actual)>( (expected),              \
+                                                   (actual),                \
+                                                   CPPUNIT_SOURCELINE(),    \
+                                                   "" ) )
 
 /** Asserts that actual is greater than expected, provides additional message on failure.
  * \ingroup Assertions
@@ -458,11 +458,11 @@ void assertGreaterEqual( const T& expected,
  *
  * \sa CPPUNIT_ASSERT_LESSEQUAL
  */
-#define CPPUNIT_ASSERT_GREATEREQUAL(expected, actual)            \
-    ( CPPUNIT_NS::assertGreaterEqual( (expected),                \
-                                      (actual),              \
-                                      CPPUNIT_SOURCELINE(),    \
-                                      "" ) )
+#define CPPUNIT_ASSERT_GREATEREQUAL(expected, actual)                          \
+    ( CPPUNIT_NS::assertGreaterEqual<typeof(actual)>( (expected),              \
+                                                      (actual),                \
+                                                      CPPUNIT_SOURCELINE(),    \
+                                                      "" ) )
 /*! \brief Macro for primitive double value comparisons. 
  * \ingroup Assertions
  *
@@ -473,12 +473,12 @@ void assertGreaterEqual( const T& expected,
  * If either \c expected or \c actual is a NaN (not a number), then
  * the assertion fails.
  */
-#define CPPUNIT_ASSERT_DOUBLES_EQUAL(expected,actual,delta)        \
-  ( CPPUNIT_NS::assertDoubleEquals( (expected),            \
-                                    (actual),              \
-                                    (delta),               \
-                                    CPPUNIT_SOURCELINE(),  \
-                                    "" ) )
+#define CPPUNIT_ASSERT_DOUBLES_EQUAL(expected,actual,delta)                \
+  ( CPPUNIT_NS::assertDoubleEquals<typeof(actual)>( (expected),            \
+                                                    (actual),              \
+                                                    (delta),               \
+                                                    CPPUNIT_SOURCELINE(),  \
+                                                    "" ) )
 
 
 /*! \brief Macro for primitive double value comparisons, setting a 
@@ -487,11 +487,11 @@ void assertGreaterEqual( const T& expected,
  * \sa CPPUNIT_ASSERT_DOUBLES_EQUAL for detailed semantic of the assertion.
  */
 #define CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(message,expected,actual,delta)  \
-  ( CPPUNIT_NS::assertDoubleEquals( (expected),            \
-                                    (actual),              \
-                                    (delta),               \
-                                    CPPUNIT_SOURCELINE(),  \
-                                    CPPUNIT_NS::message_to_string(message) ) )
+  ( CPPUNIT_NS::assertDoubleEquals<typeof(actual)>( (expected),              \
+                                                    (actual),                \
+                                                    (delta),                 \
+                                                    CPPUNIT_SOURCELINE(),    \
+                                                    CPPUNIT_NS::message_to_string(message) ) )
 
 
 /** Asserts that the given expression throws an exception of the specified type. 
@@ -551,7 +551,7 @@ void assertGreaterEqual( const T& expected,
       }                                                                       \
                                                                               \
       if ( cpputCorrectExceptionThrown_ )                                     \
-	    { break; }                                                        \
+        { break; }                                                        \
                                                                               \
       CPPUNIT_NS::Asserter::fail( cpputMsg_,                                  \
                                   CPPUNIT_SOURCELINE() );                     \

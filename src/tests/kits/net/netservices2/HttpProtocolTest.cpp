@@ -222,7 +222,7 @@ HttpProtocolTest::HttpFieldsTest()
 			auto value = BString("value");
 			key << count;
 			value << count;
-			CPPUNIT_ASSERT_EQUAL(std::string_view(key.String()), field.Name());
+			CPPUNIT_ASSERT_EQUAL(std::string_view(key.String()), std::string_view(field.Name()));
 			CPPUNIT_ASSERT_EQUAL(value, BString(field.Value().data(), field.Value().length()));
 		}
 		CPPUNIT_ASSERT_EQUAL(count, 4);
@@ -552,7 +552,7 @@ HttpIntegrationTest::GetTest()
 		}
 		auto receivedBody = result.Body().text;
 		CPPUNIT_ASSERT(receivedBody.has_value());
-		CPPUNIT_ASSERT_EQUAL(kExpectedGetBody, receivedBody.value().String());
+		CPPUNIT_ASSERT_EQUAL(kExpectedGetBody, std::string_view(receivedBody.value().String()));
 	} catch (const BPrivate::Network::BError& e) {
 		CPPUNIT_FAIL(e.DebugMessage().String());
 	}
@@ -569,7 +569,7 @@ HttpIntegrationTest::GetWithBufferTest()
 		result.Body();
 		auto bodyString
 			= std::string(reinterpret_cast<const char*>(body->Buffer()), body->BufferLength());
-		CPPUNIT_ASSERT_EQUAL(kExpectedGetBody, bodyString);
+		CPPUNIT_ASSERT_EQUAL(kExpectedGetBody, std::string_view(bodyString));
 	} catch (const BPrivate::Network::BError& e) {
 		CPPUNIT_FAIL(e.DebugMessage().String());
 	}
@@ -653,7 +653,7 @@ HttpIntegrationTest::AutoRedirectTest()
 		}
 		auto receivedBody = result.Body().text;
 		CPPUNIT_ASSERT(receivedBody.has_value());
-		CPPUNIT_ASSERT_EQUAL(kExpectedGetBody, receivedBody.value().String());
+		CPPUNIT_ASSERT_EQUAL(kExpectedGetBody, std::string_view(receivedBody.value().String()));
 	} catch (const BPrivate::Network::BError& e) {
 		CPPUNIT_FAIL(e.DebugMessage().String());
 	}

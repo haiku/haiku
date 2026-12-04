@@ -26,7 +26,7 @@ public:
 		v->Insert(8, "(inserted) ", 10);
 		char buffer[12];
 		v->GetText(2, 11, buffer);
-		CPPUNIT_ASSERT_EQUAL(BString("itial (inse"), buffer);
+		CPPUNIT_ASSERT_EQUAL(BString("itial (inse"), BString(buffer));
 	}
 };
 

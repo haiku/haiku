@@ -105,8 +105,8 @@ class MimeSnifferTest : public CppUnit::TestFixture {
 				CPPUNIT_ASSERT(*token == *(tokens[j]));
 			}
 			CPPUNIT_ASSERT(stream.IsEmpty());
-		} catch (Err* e) {
-			CppUnit::Exception* err = new CppUnit::Exception(e->Msg());
+		} catch (Err *e) {
+			CppUnit::Exception *err = new CppUnit::Exception(CppUnit::Message(e->Msg()));
 			delete e;
 			throw *err;
 		}

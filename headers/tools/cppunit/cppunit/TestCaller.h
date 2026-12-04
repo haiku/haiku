@@ -81,7 +81,7 @@ bind_gcc2(void(Fixture::*test)(T), Fixture* fixture, T value) {
 #endif
 
 
-#if 0
+#if 1
 /*! \brief Marker class indicating that no exception is expected by TestCaller.
  * This class is an implementation detail. You should never use this class directly.
  */

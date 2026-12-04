@@ -213,7 +213,7 @@ BThreadedTestCaller<TestClass, ExpectedException>::run(CppUnit::TestResult *resu
 			// Add on the a note that this exception was caught by the
 			// thread caller (which is a bad thing), then note the exception
 	        CppUnit::Exception *threadException = new CppUnit::Exception(
-	        	std::string(e.what()) + " (NOTE: caught by BThreadedTestCaller)",
+	        	CppUnit::Message(std::string(e.what()) + " (NOTE: caught by BThreadedTestCaller)"),
 	        	e.sourceLine()
 	        );
 			result->addFailure( fObject, threadException );
@@ -221,14 +221,14 @@ BThreadedTestCaller<TestClass, ExpectedException>::run(CppUnit::TestResult *resu
 		catch ( std::exception &e ) {
 			// Add on the thread name, then note the exception
 	        CppUnit::Exception *threadException = new CppUnit::Exception(
-	        	std::string(e.what()) + " (NOTE: caught by BThreadedTestCaller)"
+	        	CppUnit::Message(std::string(e.what()) + " (NOTE: caught by BThreadedTestCaller)")
 	        );
 			result->addError( fObject, threadException );
 		}
 		catch (...) {
 			// Add on the thread name, then note the exception
 			CppUnit::Exception *threadException = new CppUnit::Exception(
-				"caught unknown exception (NOTE: caught by BThreadedTestCaller)"
+				CppUnit::Message("caught unknown exception (NOTE: caught by BThreadedTestCaller)")
 			);
 			result->addError( fObject, threadException );
 		}
@@ -238,10 +238,10 @@ BThreadedTestCaller<TestClass, ExpectedException>::run(CppUnit::TestResult *resu
 		try {
 		    tearDown();
 		} catch (...) {
-			result->addError(this, new CppUnit::Exception("tearDown() failed"));
+			result->addError(this, new CppUnit::Exception(CppUnit::Message("tearDown() failed")));
 		}
 	} catch (...) {
-		result->addError(this, new CppUnit::Exception("setUp() failed"));
+		result->addError(this, new CppUnit::Exception(CppUnit::Message("setUp() failed")));
 	}	// setUp() try/catch block
 
 	result->endTest(this);
@@ -252,9 +252,9 @@ void
 BThreadedTestCaller<TestClass, ExpectedException>::setUp() {
 	// Verify we have a valid object that's not currently in use first.
 	if (!fObject)
-		throw CppUnit::Exception("BThreadedTestCaller::runTest() -- NULL fObject pointer");
+		throw CppUnit::Exception(CppUnit::Message("BThreadedTestCaller::runTest() -- NULL fObject pointer"));
 	if (!fObject->RegisterForUse())
-		throw CppUnit::Exception("BThreadedTestCaller::runTest() -- Attempt to reuse ThreadedTestCase object already in use");
+		throw CppUnit::Exception(CppUnit::Message("BThreadedTestCaller::runTest() -- Attempt to reuse ThreadedTestCase object already in use"));
 
 	fObject->setUp();
 }
