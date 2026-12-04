@@ -5757,7 +5757,7 @@ _user_get_area_info(area_id area, area_info* userInfo)
 	if (!IS_USER_ADDRESS(userInfo))
 		return B_BAD_ADDRESS;
 
-	area_info info;
+	area_info info = {};
 	status_t status = get_area_info(area, &info);
 	if (status < B_OK)
 		return status;
@@ -5788,7 +5788,7 @@ _user_get_next_area_info(team_id team, ssize_t* userCookie, area_info* userInfo)
 		|| user_memcpy(&cookie, userCookie, sizeof(ssize_t)) < B_OK)
 		return B_BAD_ADDRESS;
 
-	area_info info;
+	area_info info = {};
 	status_t status = _get_next_area_info(team, &cookie, &info,
 		sizeof(area_info));
 	if (status != B_OK)

@@ -736,7 +736,8 @@ switch_sem_etc(sem_id semToBeReleased, sem_id id, int32 count,
 	if (id < 0)
 		return B_BAD_SEM_ID;
 	if (count <= 0
-		|| (flags & (B_RELATIVE_TIMEOUT | B_ABSOLUTE_TIMEOUT)) == (B_RELATIVE_TIMEOUT | B_ABSOLUTE_TIMEOUT)) {
+			|| (flags & (B_RELATIVE_TIMEOUT | B_ABSOLUTE_TIMEOUT))
+				== (B_RELATIVE_TIMEOUT | B_ABSOLUTE_TIMEOUT)) {
 		return B_BAD_VALUE;
 	}
 
@@ -1251,7 +1252,7 @@ _user_get_sem_count(sem_id id, int32 *userCount)
 status_t
 _user_get_sem_info(sem_id id, struct sem_info *userInfo, size_t size)
 {
-	struct sem_info info;
+	struct sem_info info = {};
 	status_t status;
 
 	if (userInfo == NULL || !IS_USER_ADDRESS(userInfo))
@@ -1269,7 +1270,7 @@ status_t
 _user_get_next_sem_info(team_id team, int32 *userCookie, struct sem_info *userInfo,
 	size_t size)
 {
-	struct sem_info info;
+	struct sem_info info = {};
 	int32 cookie;
 	status_t status;
 
