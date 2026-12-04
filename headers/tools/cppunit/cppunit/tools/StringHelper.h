@@ -4,8 +4,9 @@
 #include <cppunit/Portability.h>
 #include <cppunit/portability/Stream.h>
 #include <string>
+#if __cplusplus >= 201103L
 #include <type_traits>
-
+#endif
 
 CPPUNIT_NS_BEGIN
 
@@ -15,6 +16,7 @@ CPPUNIT_NS_BEGIN
 namespace StringHelper
 {
 
+#if __cplusplus >= 201103L
 // work around to handle C++11 enum class correctly. We need an own conversion to std::string
 // as there is no implicit coversion to int for enum class.
 
@@ -35,6 +37,15 @@ typename std::enable_if<std::is_enum<T>::value, std::string>::type toString(cons
 
     return ost.str();
 }
+#else
+template<typename T>
+inline std::string toString(const T& x) {
+    OStringStream ost;
+    ost << x;
+
+    return ost.str();
+}
+#endif
 
 template<> inline std::string toString(const signed char& x)
 {
@@ -52,4 +63,3 @@ template<> inline std::string toString(const unsigned char& x)
 CPPUNIT_NS_END
 
 #endif  // CPPUNIT_TOOLS_STRINGHELPER_H
-

@@ -23,11 +23,12 @@ class CPPUNIT_API TextTestResult : public TestResult,
 public:
   TextTestResult();
 
+  virtual void addFailure( Test *test, Exception *e ); // placate gcc2
   virtual void addFailure( const TestFailure &failure );
   virtual void startTest( Test *test );
   virtual void print( OStream &stream );
 
-  using TestResult::addFailure;
+  //using TestResult::addFailure; // gcc2 has issues with this
 };
 
 /** insertion operator for easy output */

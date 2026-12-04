@@ -40,10 +40,12 @@ public:
 
   virtual ~TestSuiteBuilderContextBase();
 
+#if __cplusplus >= 201103L
   TestSuiteBuilderContextBase(TestSuiteBuilderContextBase const &) = default;
   TestSuiteBuilderContextBase(TestSuiteBuilderContextBase &&) = default;
   TestSuiteBuilderContextBase & operator =(TestSuiteBuilderContextBase const &) = delete;
   TestSuiteBuilderContextBase & operator =(TestSuiteBuilderContextBase &&) = delete;
+#endif
 
   /*! \brief Adds a test to the fixture suite.
    *

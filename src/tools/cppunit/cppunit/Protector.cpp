@@ -16,7 +16,9 @@ Protector::~Protector()
 {
 }
 
-
+#if __cplusplus < 201103L
+#define unique_ptr auto_ptr
+#endif
 void 
 Protector::reportError( const ProtectorContext &context,
                         const Exception &error ) const
@@ -47,7 +49,9 @@ Protector::reportFailure( const ProtectorContext &context,
   context.m_result->addFailure( context.m_test, 
                                 actualFailure.release() );
 }
-
+#if __cplusplus < 201103L
+#undef unique_ptr
+#endif
 
 Message 
 Protector::actualMessage( const Message &message,

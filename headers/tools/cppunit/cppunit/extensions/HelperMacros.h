@@ -163,6 +163,7 @@
  * \see  CPPUNIT_TEST_SUITE.
  * \see  CPPUNIT_TEST_SUITE_REGISTRATION.
  */
+#if __cplusplus >= 201103L
 #define CPPUNIT_TEST_SUITE_END()                                               \
     }                                                                          \
                                                                                \
@@ -181,7 +182,26 @@ public:									       \
     }                                                                          \
   private: /* dummy typedef so that the macro can still end with ';'*/         \
     typedef int CppUnitDummyTypedefForSemiColonEnding__
-
+#else
+#define CPPUNIT_TEST_SUITE_END()                                               \
+    }                                                                          \
+                                                                               \
+public:									       \
+    static CPPUNIT_NS::TestSuite *suite()                                      \
+    {                                                                          \
+      const CPPUNIT_NS::TestNamer &namer = getTestNamer__();                   \
+      std::auto_ptr<CPPUNIT_NS::TestSuite> guard(                              \
+              new CPPUNIT_NS::TestSuite( namer.getFixtureName() ));            \
+      CPPUNIT_NS::ConcretTestFixtureFactory<TestFixtureType> factory;          \
+      CPPUNIT_NS::TestSuiteBuilderContextBase context( *guard.get(),           \
+                                                       namer,                  \
+                                                       factory );              \
+      TestFixtureType::addTestsToSuite( context );                             \
+      return guard.release();                                                  \
+    }                                                                          \
+  private: /* dummy typedef so that the macro can still end with ';'*/         \
+    typedef int CppUnitDummyTypedefForSemiColonEnding__
+#endif
 /*! \brief End declaration of an abstract test suite.
  *
  * Use this macro to indicate that the %TestFixture is abstract. No
@@ -324,8 +344,9 @@ public:									       \
                   &TestFixtureType::testMethod,           \
                   context.makeFixture() ) ) )
 
+#if __cplusplus >= 201103L
 #define CPPUNIT_TEST_PARAMETERIZED( testMethod, ... )    \
-    for (auto& i : __VA_ARGS__)                                  \
+    for (auto& i : {__VA_ARGS__})                                  \
     {                                                           \
         TestFixtureType* fixture = context.makeFixture();       \
         CPPUNIT_TEST_SUITE_ADD_TEST(                            \
@@ -334,6 +355,64 @@ public:									       \
                     std::bind(&TestFixtureType::testMethod, fixture, i),          \
                     fixture)));                                  \
     }
+#else
+#define CPPUNIT_INTERNAL_TEST_ADD_PARAM( testMethod, i )    \
+  do { \
+    TestFixtureType* fixture = context.makeFixture();       \
+    CPPUNIT_TEST_SUITE_ADD_TEST(                            \
+    ( new CPPUNIT_NS::TestCaller<TestFixtureType>(          \
+          context.getTestNameFor(#testMethod, i),     \
+          bind_gcc2(&TestFixtureType::testMethod, fixture, i),          \
+          fixture))); \
+  } while(0)
+
+// Laurent Deniau, "__VA_NARG__," 17 January 2006, <comp.std.c>
+// https://groups.google.com/g/comp.std.c/c/d-6Mj5Lko_s?pli=1
+#define CPPUNIT_INTERNAL_NARG(...) \
+  CPPUNIT_INTERNAL_NARG_(__VA_ARGS__, CPPUNIT_INTERNAL_RSEQ_N())
+#define CPPUNIT_INTERNAL_NARG_(...)   CPPUNIT_INTERNAL_ARG_N(__VA_ARGS__)
+
+#define CPPUNIT_INTERNAL_ARG_N( _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, N, ... ) N
+
+#define CPPUNIT_INTERNAL_RSEQ_N() 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0
+
+#define CPPUNIT_INTERNAL_EXPAND1(test, a1) \
+  CPPUNIT_INTERNAL_TEST_ADD_PARAM(test, a1)
+#define CPPUNIT_INTERNAL_EXPAND2(test, a1, a2) \
+  CPPUNIT_INTERNAL_TEST_ADD_PARAM(test, a1); \
+  CPPUNIT_INTERNAL_TEST_ADD_PARAM(test, a2)
+#define CPPUNIT_INTERNAL_EXPAND3(test, a1, a2, a3) \
+  CPPUNIT_INTERNAL_EXPAND2(test, a1, a2); \
+  CPPUNIT_INTERNAL_TEST_ADD_PARAM(test, a3)
+#define CPPUNIT_INTERNAL_EXPAND4(test, a1, a2, a3, a4) \
+  CPPUNIT_INTERNAL_EXPAND2(test, a1, a2); \
+  CPPUNIT_INTERNAL_EXPAND2(test, a3, a4)
+#define CPPUNIT_INTERNAL_EXPAND5(test, a1, a2, a3, a4, a5) \
+  CPPUNIT_INTERNAL_EXPAND2(test, a1, a2); \
+  CPPUNIT_INTERNAL_EXPAND3(test, a3, a4, a5)
+#define CPPUNIT_INTERNAL_EXPAND6(test, a1, a2, a3, a4, a5, a6) \
+  CPPUNIT_INTERNAL_EXPAND3(test, a1, a2, a3); \
+  CPPUNIT_INTERNAL_EXPAND3(test, a4, a5, a6)
+#define CPPUNIT_INTERNAL_EXPAND7(test, a1, a2, a3, a4, a5, a6, a7) \
+  CPPUNIT_INTERNAL_EXPAND3(test, a1, a2, a3); \
+  CPPUNIT_INTERNAL_EXPAND4(test, a4, a5, a6, a7)
+#define CPPUNIT_INTERNAL_EXPAND8(test, a1, a2, a3, a4, a5, a6, a7, a8) \
+  CPPUNIT_INTERNAL_EXPAND4(test, a1, a2, a3, a4); \
+  CPPUNIT_INTERNAL_EXPAND4(test, a5, a6, a7, a8)
+#define CPPUNIT_INTERNAL_EXPAND9(test, a1, a2, a3, a4, a5, a6, a7, a8, a9) \
+  CPPUNIT_INTERNAL_EXPAND5(test, a1, a2, a3, a4, a5); \
+  CPPUNIT_INTERNAL_EXPAND4(test, a6, a7, a8, a9)
+#define CPPUNIT_INTERNAL_EXPAND10(test, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10) \
+  CPPUNIT_INTERNAL_EXPAND5(test, a1, a2, a3, a4, a5); \
+  CPPUNIT_INTERNAL_EXPAND5(test, a6, a7, a8, a9, a10)
+
+#define CPPUNIT_INTERNAL_CONCAT_(x, y) x ## y
+#define CPPUNIT_INTERNAL_CONCAT(x, y) CPPUNIT_INTERNAL_CONCAT_(x, y)
+
+#define CPPUNIT_TEST_PARAMETERIZED( testMethod, ... ) \
+  CPPUNIT_INTERNAL_CONCAT(CPPUNIT_INTERNAL_EXPAND, \
+  CPPUNIT_INTERNAL_NARG(__VA_ARGS__))(testMethod, __VA_ARGS__)
+#endif
 
 /*! \brief Add a test which fail if the specified exception is not caught.
  *
