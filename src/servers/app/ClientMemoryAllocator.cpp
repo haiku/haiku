@@ -387,11 +387,19 @@ ClonedAreaMemory::~ClonedAreaMemory()
 
 
 void*
-ClonedAreaMemory::Clone(area_id area, size_t offset)
+ClonedAreaMemory::Clone(area_id area, size_t offset, size_t size)
 {
 	BAutolock locker(sLocker);
 	if (sClonedAreaMemoryAllocator.AddArea(area, fClonedArea, fBase, 0, false) != B_OK)
 		return NULL;
+
+	area_info info;
+	if (get_area_info(fClonedArea, &info) != B_OK || info.size < (offset + size)) {
+		sClonedAreaMemoryAllocator.RemoveArea(area);
+		fBase = NULL;
+		fClonedArea = -1;
+		return NULL;
+	}
 
 	fArea = area;
 	fOffset = offset;
