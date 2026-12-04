@@ -1681,6 +1681,8 @@ ServerApp::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 			}
 
 			status_t status = get_area_info(fontAreaCloneID, &fontAreaInfo);
+			if (status == B_OK && offset >= fontAreaInfo.size)
+				status = B_BAD_VALUE;
 			if (status != B_OK) {
 				fLink.StartMessage(status);
 				fLink.Flush();
