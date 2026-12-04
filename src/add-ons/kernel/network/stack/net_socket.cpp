@@ -210,7 +210,9 @@ add_ancillary_data(net_socket* socket, ancillary_data_container* container,
 		return B_NOT_SUPPORTED;
 
 	while (true) {
-		if (header->cmsg_len < CMSG_LEN(0) || header->cmsg_len > dataLen)
+		if (dataLen < sizeof(cmsghdr)
+				|| header->cmsg_len < CMSG_LEN(0)
+				|| header->cmsg_len > dataLen)
 			return B_BAD_VALUE;
 
 		status_t status = socket->first_info->add_ancillary_data(
