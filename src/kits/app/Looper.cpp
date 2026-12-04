@@ -26,6 +26,7 @@
 #include <MessageQueue.h>
 #include <Messenger.h>
 #include <PropertyInfo.h>
+#include <StackOrHeapArray.h>
 
 #include <AppMisc.h>
 #include <AutoLocker.h>
@@ -1082,64 +1083,45 @@ BLooper::_task0_(void* arg)
 }
 
 
-void*
-BLooper::_ReadRawFromPort(int32& msgCode, size_t& size, bigtime_t timeout)
-{
-	PRINT(("BLooper::ReadRawFromPort()\n"));
-	uint8* buffer = NULL;
-	ssize_t bufferSize;
-
-	do {
-		bufferSize = port_buffer_size_etc(fMsgPort, B_RELATIVE_TIMEOUT, timeout);
-	} while (bufferSize == B_INTERRUPTED);
-
-	if (bufferSize < B_OK) {
-		PRINT(("BLooper::ReadRawFromPort(): failed: %ld\n", bufferSize));
-		return NULL;
-	}
-
-	if (bufferSize > 0)
-		buffer = (uint8*)malloc(bufferSize);
-
-	// we don't want to wait again here, since that can only mean
-	// that someone else has read our message and our bufferSize
-	// is now probably wrong
-	PRINT(("read_port()...\n"));
-	bufferSize = read_port_etc(fMsgPort, &msgCode, buffer, bufferSize,
-		B_RELATIVE_TIMEOUT, 0);
-
-	if (bufferSize < B_OK) {
-		free(buffer);
-		return NULL;
-	}
-
-	PRINT(("BLooper::ReadRawFromPort() read: %.4s, %p (%d bytes)\n",
-		(char*)msgCode, buffer, bufferSize));
-
-	size = bufferSize;
-	return buffer;
-}
-
-
 BMessage*
 BLooper::_ReadMessageFromPort(bigtime_t timeout)
 {
 	PRINT(("BLooper::_ReadMessageFromPort()\n"));
 
-	int32 msgCode;
-	size_t size;
-	void* buffer = _ReadRawFromPort(msgCode, size, timeout);
-	if (buffer == NULL)
+	ssize_t bufferSize;
+	do {
+		bufferSize = port_buffer_size_etc(fMsgPort, B_RELATIVE_TIMEOUT, timeout);
+	} while (bufferSize == B_INTERRUPTED);
+
+	if (bufferSize < B_OK) {
+		PRINT(("BLooper::_ReadMessageFromPort() failed: %ld\n", bufferSize));
+		return NULL;
+	}
+
+	BStackOrHeapArray<uint8, 4096> buffer(bufferSize);
+	if (!buffer.IsValid())
 		return NULL;
 
+	// we don't want to wait again here, since that can only mean
+	// that someone else has read our message and our bufferSize
+	// is now probably wrong
+	PRINT(("read_port()...\n"));
+	int32 msgCode;
+	bufferSize = read_port_etc(fMsgPort, &msgCode, buffer, bufferSize,
+		B_RELATIVE_TIMEOUT, 0);
+
+	if (bufferSize < B_OK)
+		return NULL;
+
+	PRINT(("BLooper::_ReadMessageFromPort() read: %.4s, %p (%d bytes)\n",
+		(char*)msgCode, buffer, bufferSize));
+
 	BMessage* message = new BMessage();
-	if (message->Unflatten(buffer, size) != B_OK) {
+	if (message->Unflatten(buffer, bufferSize) != B_OK) {
 		PRINT(("BLooper::_ReadMessageFromPort(): unflattening message failed\n"));
 		delete message;
 		message = NULL;
 	}
-
-	free(buffer);
 
 	PRINT(("BLooper::_ReadMessageFromPort() done: %p\n", message));
 	return message;
