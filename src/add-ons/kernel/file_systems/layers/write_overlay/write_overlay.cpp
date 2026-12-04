@@ -137,7 +137,6 @@ public:
 
 		void				SetModified();
 		void				SetDataModified();
-		void				CreateCache();
 
 		void				SetParentDir(OverlayInode *parentDir);
 		OverlayInode *		ParentDir() { return fParentDir; }
@@ -158,6 +157,8 @@ public:
 								void **cookie, ino_t *newInodeNumber,
 								bool attribute = false,
 								type_code attributeType = 0);
+		status_t			CreateSpecialNode(const char *name, int mode,
+								OverlayInode **node, ino_t *nodeID);
 		status_t			Open(int openMode, void **cookie);
 		status_t			Close(void *cookie);
 		status_t			FreeCookie(void *cookie);
@@ -368,17 +369,6 @@ OverlayInode::SetDataModified()
 
 
 void
-OverlayInode::CreateCache()
-{
-	if (!S_ISDIR(fStat.st_mode) && !S_ISLNK(fStat.st_mode)) {
-		fFileCache = file_cache_create(fStat.st_dev, fStat.st_ino, 0);
-		if (fFileCache != NULL)
-			file_cache_disable(fFileCache);
-	}
-}
-
-
-void
 OverlayInode::SetParentDir(OverlayInode *parentDir)
 {
 	RecursiveLocker locker(fLock);
@@ -564,6 +554,14 @@ OverlayInode::Create(const char *name, int openMode, int perms, void **cookie,
 		return result;
 
 	return newNode->Open(openMode, cookie);
+}
+
+
+status_t
+OverlayInode::CreateSpecialNode(const char* name, int mode, OverlayInode** node,
+	ino_t* nodeId)
+{
+	return _CreateCommon(name, mode & S_IFMT, mode, nodeId, node, false, 0, true);
 }
 
 
@@ -1502,8 +1500,11 @@ OverlayInode::_CreateCommon(const char *name, int type, int perms,
 
 	node->Lock();
 	node->SetDataModified();
-	if (!attribute)
-		node->CreateCache();
+	if (!attribute && S_ISREG(fStat.st_mode)) {
+		fFileCache = file_cache_create(fStat.st_dev, fStat.st_ino, 0);
+		if (fFileCache != NULL)
+			file_cache_disable(fFileCache);
+	}
 	node->Unlock();
 
 	if (newInodeNumber != NULL)
@@ -2203,7 +2204,18 @@ overlay_create_special_node(fs_volume *volume, fs_vnode *vnode,
 	const char *name, fs_vnode *subVnode, mode_t mode, uint32 flags,
 	fs_vnode *_superVnode, ino_t *nodeID)
 {
-	OVERLAY_CALL(create_special_node, name, subVnode, mode, flags, _superVnode, nodeID)
+	TRACE("create_special_node\n");
+
+	OverlayInode *node;
+	status_t status = ((OverlayInode*)vnode->private_node)->CreateSpecialNode(name, mode, &node,
+		nodeID);
+	if (status != B_OK)
+		return status;
+
+	_superVnode->private_node = node;
+	_superVnode->ops = vnode->ops;
+
+	return B_OK;
 }
 
 
