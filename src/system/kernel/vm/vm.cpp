@@ -5884,7 +5884,7 @@ _user_clone_area(const char* userName, void** userAddress, uint32 addressSpec,
 		return clonedArea;
 
 	if (user_memcpy(userAddress, &address, sizeof(address)) < B_OK) {
-		delete_area(clonedArea);
+		vm_delete_area(VMAddressSpace::CurrentID(), clonedArea, false);
 		return B_BAD_ADDRESS;
 	}
 
@@ -5927,7 +5927,7 @@ _user_create_area(const char* userName, void** userAddress, uint32 addressSpec,
 
 	if (area >= B_OK
 		&& user_memcpy(userAddress, &address, sizeof(address)) < B_OK) {
-		delete_area(area);
+		vm_delete_area(VMAddressSpace::CurrentID(), area, false);
 		return B_BAD_ADDRESS;
 	}
 
@@ -5982,8 +5982,10 @@ _user_map_file(const char* userName, void** userAddress, uint32 addressSpec,
 	if (area < B_OK)
 		return area;
 
-	if (user_memcpy(userAddress, &address, sizeof(address)) < B_OK)
+	if (user_memcpy(userAddress, &address, sizeof(address)) < B_OK) {
+		vm_delete_area(VMAddressSpace::CurrentID(), area, false);
 		return B_BAD_ADDRESS;
+	}
 
 	return area;
 }
@@ -6447,8 +6449,7 @@ user_set_memory_swappable(const void* _address, size_t size, bool swappable)
 
 	AddressSpaceReadLocker addressSpaceLocker;
 	error = addressSpaceLocker.SetTo(team_get_current_team_id());
-	if (error != B_OK)
-		return error;
+	ASSERT(error == B_OK);
 	VMAddressSpace* addressSpace = addressSpaceLocker.AddressSpace();
 
 	// iterate through all concerned areas
