@@ -216,6 +216,22 @@ acpi_std_ops(int32 op,...)
 			AcpiDbgLayer = ACPI_ALL_COMPONENTS;
 #endif
 
+			bool isApple = false;
+#if defined(__i386__) || defined(__x86_64__)
+			smbios_module_info* smbios;
+			if (get_module(SMBIOS_MODULE_NAME, (module_info**)&smbios) == B_OK) {
+				if (smbios->match_vendor_product("Apple Inc.", NULL)
+					|| smbios->match_vendor_product("Apple Computer, Inc.", NULL))
+					isApple = true;
+				else if (smbios->match_vendor_product("Dell Inc.", "XPS 13 9343"))
+					// Dell XPS 13 9343 needs _REV to be 5, as otherwise the Intel HDA does not show
+					// up on the bus. Needs to be set before AcpiInitializeSubsystem() is called.
+					gOverrideREV = 5;
+
+				put_module(SMBIOS_MODULE_NAME);
+			}
+#endif
+
 			if (checkAndLogFailure(AcpiInitializeSubsystem(),
 					"AcpiInitializeSubsystem failed"))
 				goto err_dpc;
@@ -227,20 +243,13 @@ acpi_std_ops(int32 op,...)
 					"AcpiInitializeTables failed"))
 				goto err_acpi;
 
-#if defined(__i386__) || defined(__x86_64__)
-			smbios_module_info* smbios;
-			if (get_module(SMBIOS_MODULE_NAME, (module_info**)&smbios) == B_OK) {
-				if (smbios->match_vendor_product("Apple Inc.", NULL)
-					|| smbios->match_vendor_product("Apple Computer, Inc.", NULL)) {
-					// Apple's ACPI disables certain hardware (iGPUs, Thunderbolt
-					// controllers) when _OSI returns values other than "Darwin".
-					if (AcpiUpdateInterfaces(ACPI_DISABLE_ALL_VENDOR_STRINGS) != AE_OK
-						|| AcpiInstallInterface((ACPI_STRING)"Darwin") != AE_OK)
-						ERROR("failed to install Darwin OSI");
-				}
-				put_module(SMBIOS_MODULE_NAME);
+			if (isApple) {
+				// Apple's ACPI disables certain hardware (iGPUs, Thunderbolt controllers) when _OSI
+				// returns values other than "Darwin".
+				if (AcpiUpdateInterfaces(ACPI_DISABLE_ALL_VENDOR_STRINGS) != AE_OK
+					|| AcpiInstallInterface((ACPI_STRING)"Darwin") != AE_OK)
+					ERROR("failed to install Darwin OSI");
 			}
-#endif
 
 			if (checkAndLogFailure(AcpiLoadTables(),
 					"AcpiLoadTables failed"))

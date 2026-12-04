@@ -32,6 +32,10 @@ __BEGIN_DECLS
 extern device_manager_info* gDeviceManager;
 extern pci_module_info* gPCIManager;
 
+// Used to override ACPI _REV. Needed for some devices (see BusManager.cpp).
+extern intptr_t gOverrideREV;
+
+
 // information about one ACPI device
 typedef struct acpi_device_cookie {
 	char*			path;			// path
