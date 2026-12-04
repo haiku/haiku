@@ -523,6 +523,7 @@ OverlayInode::WriteStat(const struct stat *stat, uint32 statMask)
 			if (!fIsDataModified)
 				SetDataModified();
 			_TrimBuffers();
+			fOriginalNodeLength = MIN(fOriginalNodeLength, fStat.st_size);
 		}
 	}
 
@@ -605,6 +606,7 @@ OverlayInode::Open(int openMode, void **_cookie)
 
 			notify_stat_changed(SuperVolume()->id, -1, fInodeNumber, B_STAT_SIZE);
 		}
+		fOriginalNodeLength = 0;
 	}
 
 	openMode &= ~(O_RDWR | O_WRONLY | O_TRUNC | O_CREAT);
@@ -620,22 +622,6 @@ OverlayInode::Open(int openMode, void **_cookie)
 	if (result != B_OK) {
 		free(cookie);
 		return result;
-	}
-
-	if (fOriginalNodeLength < 0) {
-		struct stat stat;
-		if (fIsAttribute) {
-			result = fSuperVnode.ops->read_attr_stat(SuperVolume(),
-				&fSuperVnode, cookie->super_cookie, &stat);
-		} else {
-			result = fSuperVnode.ops->read_stat(SuperVolume(),
-				&fSuperVnode, &stat);
-		}
-
-		if (result != B_OK)
-			return result;
-
-		fOriginalNodeLength = stat.st_size;
 	}
 
 	return B_OK;
@@ -1227,13 +1213,14 @@ OverlayInode::_PopulateStat()
 		return B_OK;
 
  	fHasStat = true;
+	status_t result;
 	if (fIsAttribute) {
 		if (fName == NULL || fSuperVnode.ops->open_attr == NULL
 			|| fSuperVnode.ops->read_attr_stat == NULL)
 			return B_UNSUPPORTED;
 
 		void *cookie = NULL;
-		status_t result = fSuperVnode.ops->open_attr(SuperVolume(),
+		result = fSuperVnode.ops->open_attr(SuperVolume(),
 			&fSuperVnode, fName, O_RDONLY, &cookie);
 		if (result != B_OK)
 			return result;
@@ -1248,14 +1235,18 @@ OverlayInode::_PopulateStat()
 			fSuperVnode.ops->free_attr_cookie(SuperVolume(), &fSuperVnode,
 				cookie);
 		}
-
-		return B_OK;
+	} else {
+		if (fSuperVnode.ops->read_stat == NULL)
+			return B_UNSUPPORTED;
+		result = fSuperVnode.ops->read_stat(SuperVolume(), &fSuperVnode, &fStat);
 	}
 
-	if (fSuperVnode.ops->read_stat == NULL)
-		return B_UNSUPPORTED;
+	if (result != B_OK)
+		return result;
 
-	return fSuperVnode.ops->read_stat(SuperVolume(), &fSuperVnode, &fStat);
+	fOriginalNodeLength = fStat.st_size;
+
+	return B_OK;
 }
 
 
