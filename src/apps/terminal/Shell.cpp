@@ -137,10 +137,12 @@ Shell::Close()
 
 	if (fFd >= 0) {
 		close(fFd);
-		kill(-fShellInfo.ProcessID(), SIGHUP);
+		pid_t processId = fShellInfo.ProcessID();
+		kill(-processId, SIGHUP);
 		fShellInfo.SetProcessID(-1);
 		int status;
-		wait(&status);
+		while (waitpid(processId, &status, 0) < 0 && errno == EINTR)
+			;
 		fFd = -1;
 	}
 }
