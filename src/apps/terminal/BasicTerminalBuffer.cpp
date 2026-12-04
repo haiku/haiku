@@ -1708,6 +1708,11 @@ BasicTerminalBuffer::_PadLineToCursor()
 	if (line->length < fCursor.x)
 		for (int32 i = line->length; i < fCursor.x; i++)
 			line->cells[i].character = kSpaceChar;
+
+	for (int32 i = 0; i < fCursor.x; i++) {
+		if (line->cells[i].character == kNonCharacter)
+			line->cells[i].character = kSpaceChar;
+	}
 }
 
 
@@ -1759,10 +1764,8 @@ BasicTerminalBuffer::_GetPartialLineString(BString& string, int32 row,
 
 	for (int32 x = startColumn; x < endColumn; x++) {
 		const TerminalCell& cell = line->cells[x];
-		if (cell.character == kNonCharacter)
-			string.Append(kSpaceChar.bytes, kSpaceChar.ByteCount());
-		else
-			string.Append(cell.character.bytes, cell.character.ByteCount());
+		const UTF8Char& character = (cell.character == kNonCharacter ? kSpaceChar : cell.character);
+		string.Append(character.bytes, character.ByteCount());
 
 		if (cell.attributes.IsWidth())
 			x++;
