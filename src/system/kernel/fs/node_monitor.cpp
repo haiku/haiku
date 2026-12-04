@@ -47,6 +47,7 @@ typedef struct node_monitor node_monitor;
 
 struct monitor_listener {
 	list_link			context_link;
+	io_context			*context;
 	DoublyLinkedListLink<monitor_listener> monitor_link;
 	NotificationListener *listener;
 	uint32				flags;
@@ -137,8 +138,8 @@ class NodeMonitorService : public NotificationService {
 		status_t _GetMonitor(io_context *context, dev_t device, ino_t node,
 			bool addIfNecessary, node_monitor **_monitor,
 			bool isVolumeListener);
-		monitor_listener *_MonitorListenerFor(node_monitor* monitor,
-			NotificationListener& notificationListener);
+		monitor_listener *_MonitorListenerFor(io_context* context,
+			node_monitor* monitor, NotificationListener& notificationListener);
 		status_t _AddMonitorListener(io_context *context,
 			node_monitor* monitor, uint32 flags,
 			NotificationListener& notificationListener);
@@ -275,7 +276,7 @@ NodeMonitorService::_RemoveListener(io_context *context, dev_t device,
 		return B_BAD_VALUE;
 
 	// see if it has the listener we are looking for
-	monitor_listener* listener = _MonitorListenerFor(monitor,
+	monitor_listener* listener = _MonitorListenerFor(context, monitor,
 		notificationListener);
 	if (listener == NULL)
 		return B_BAD_VALUE;
@@ -382,7 +383,7 @@ NodeMonitorService::_GetMonitor(io_context *context, dev_t device, ino_t node,
 	Must be called with monitors lock hold.
 */
 monitor_listener*
-NodeMonitorService::_MonitorListenerFor(node_monitor* monitor,
+NodeMonitorService::_MonitorListenerFor(io_context* context, node_monitor* monitor,
 	NotificationListener& notificationListener)
 {
 	MonitorListenerList::Iterator iterator
@@ -390,7 +391,7 @@ NodeMonitorService::_MonitorListenerFor(node_monitor* monitor,
 
 	while (monitor_listener* listener = iterator.Next()) {
 		// does this listener match?
-		if (*listener->listener == notificationListener)
+		if (listener->context == context && *listener->listener == notificationListener)
 			return listener;
 	}
 
@@ -417,8 +418,9 @@ NodeMonitorService::_AddMonitorListener(io_context *context,
 	listener->flags = flags;
 	listener->monitor = monitor;
 
-	monitor->listeners.Add(listener);
+	listener->context = context;
 	list_add_link_to_head(&context->node_monitors, listener);
+	monitor->listeners.Add(listener);
 
 	context->num_monitors++;
 	return B_OK;
@@ -441,7 +443,6 @@ NodeMonitorService::AddListener(io_context *context, dev_t device, ino_t node,
 		return status;
 
 	// add listener
-
 	return _AddMonitorListener(context, monitor, flags, notificationListener);
 }
 
@@ -464,7 +465,7 @@ NodeMonitorService::_UpdateListener(io_context *context, dev_t device,
 
 	MonitorListenerList::Iterator iterator = monitor->listeners.GetIterator();
 	while (monitor_listener* listener = iterator.Next()) {
-		if (*listener->listener == notificationListener) {
+		if (listener->context == context && *listener->listener == notificationListener) {
 			if (addFlags)
 				listener->flags |= flags;
 			else
@@ -1021,7 +1022,7 @@ NodeMonitorService::UpdateUserListener(io_context *context, dev_t device,
 
 	MonitorListenerList::Iterator iterator = monitor->listeners.GetIterator();
 	while (monitor_listener* listener = iterator.Next()) {
-		if (*listener->listener == userListener) {
+		if (listener->context == context && *listener->listener == userListener) {
 			listener->flags |= flags;
 			return B_OK;
 		}
