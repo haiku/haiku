@@ -656,7 +656,9 @@ ThreadCreationAttributes::InitFromUserAttributes(
 	}
 
 	if (entry == NULL || !IS_USER_ADDRESS(entry)
-		|| (stack_address != NULL && !IS_USER_ADDRESS(stack_address))
+		|| (stack_address != NULL && (!IS_USER_ADDRESS(stack_address)
+			|| ((addr_t)stack_address + stack_size - 1) <= (addr_t)stack_address
+			|| !IS_USER_ADDRESS((addr_t)stack_address + stack_size - 1)))
 		|| (name != NULL && (!IS_USER_ADDRESS(name)
 			|| user_strlcpy(nameBuffer, name, B_OS_NAME_LENGTH) < 0))) {
 		return B_BAD_ADDRESS;
