@@ -232,7 +232,7 @@ process_options(tcp_segment_header &segment, net_buffer *buffer, size_t size)
 					segment.options |= TCP_SACK_PERMITTED;
 				break;
 			case TCP_OPTION_SACK:
-				if (size >= option->length) {
+				if (option->length > 2 && size >= option->length) {
 					segment.options |= TCP_HAS_SACK;
 					segment.sackCount = min_c((option->length - 2)
 						/ sizeof(tcp_sack), MAX_SACK_BLKS);
