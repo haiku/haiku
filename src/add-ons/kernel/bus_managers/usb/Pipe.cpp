@@ -11,11 +11,13 @@
 
 
 Pipe::Pipe(Object *parent)
-	:	Object(parent),
-		fMaxBurst(0),
-		fBytesPerInterval(0),
-		fDataToggle(false),
-		fControllerCookie(NULL)
+	:
+	Object(parent),
+	fMaxPacketSize(0),
+	fMaxBurst(0),
+	fBytesPerInterval(0),
+	fDataToggle(false),
+	fControllerCookie(NULL)
 {
 	// all other init is to be done in InitCommon()
 }
@@ -24,6 +26,10 @@ Pipe::Pipe(Object *parent)
 Pipe::~Pipe()
 {
 	PutUSBID(false);
+
+	if (fMaxPacketSize == 0)
+		return;
+
 	Pipe::CancelQueuedTransfers(true);
 	WaitForIdle();
 
@@ -32,6 +38,14 @@ Pipe::~Pipe()
 
 
 void
+Pipe::InitSuperSpeed(uint8 maxBurst, uint16 bytesPerInterval)
+{
+	fMaxBurst = maxBurst;
+	fBytesPerInterval = bytesPerInterval;
+}
+
+
+status_t
 Pipe::InitCommon(int8 deviceAddress, uint8 endpointAddress, usb_speed speed,
 	pipeDirection direction, size_t maxPacketSize, uint8 interval,
 	int8 hubAddress, uint8 hubPort)
@@ -58,15 +72,13 @@ Pipe::InitCommon(int8 deviceAddress, uint8 endpointAddress, usb_speed speed,
 		}
 	}
 
-	GetBusManager()->NotifyPipeChange(this, USB_CHANGE_CREATED);
-}
+	if (fMaxPacketSize == 0) {
+		// At least for isochronous pipes on default interfaces, this is
+		// expected (USB 2.0 § 5.6.3 p75). Don't create the pipe in this case.
+		return B_NO_INIT;
+	}
 
-
-void
-Pipe::InitSuperSpeed(uint8 maxBurst, uint16 bytesPerInterval)
-{
-	fMaxBurst = maxBurst;
-	fBytesPerInterval = bytesPerInterval;
+	return GetBusManager()->NotifyPipeChange(this, USB_CHANGE_CREATED);
 }
 
 
@@ -194,7 +206,7 @@ BulkPipe::BulkPipe(Object *parent)
 }
 
 
-void
+status_t
 BulkPipe::InitCommon(int8 deviceAddress, uint8 endpointAddress,
 	usb_speed speed, pipeDirection direction, size_t maxPacketSize,
 	uint8 interval, int8 hubAddress, uint8 hubPort)
@@ -213,7 +225,7 @@ BulkPipe::InitCommon(int8 deviceAddress, uint8 endpointAddress,
 			break;
 	}
 
-	Pipe::InitCommon(deviceAddress, endpointAddress, speed, direction,
+	return Pipe::InitCommon(deviceAddress, endpointAddress, speed, direction,
 		maxPacketSize, interval, hubAddress, hubPort);
 }
 
@@ -397,7 +409,7 @@ ControlPipe::~ControlPipe()
 }
 
 
-void
+status_t
 ControlPipe::InitCommon(int8 deviceAddress, uint8 endpointAddress,
 	usb_speed speed, pipeDirection direction, size_t maxPacketSize,
 	uint8 interval, int8 hubAddress, uint8 hubPort)
@@ -422,7 +434,7 @@ ControlPipe::InitCommon(int8 deviceAddress, uint8 endpointAddress,
 			break;
 	}
 
-	Pipe::InitCommon(deviceAddress, endpointAddress, speed, direction,
+	return Pipe::InitCommon(deviceAddress, endpointAddress, speed, direction,
 		maxPacketSize, interval, hubAddress, hubPort);
 }
 
