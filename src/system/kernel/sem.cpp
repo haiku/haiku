@@ -1081,8 +1081,8 @@ _get_next_sem_info(team_id teamID, int32 *_cookie, struct sem_info *info,
 }
 
 
-status_t
-set_sem_owner(sem_id id, team_id newTeamID)
+static status_t
+set_sem_owner(sem_id id, team_id newTeamID, bool kernel)
 {
 	if (sSemsActive == false)
 		return B_NO_MORE_SEMS;
@@ -1106,12 +1106,21 @@ set_sem_owner(sem_id id, team_id newTeamID)
 		TRACE(("set_sem_owner: invalid sem_id %ld\n", id));
 		return B_BAD_SEM_ID;
 	}
+	if (!kernel && sSems[slot].u.used.owner != team_get_current_team_id())
+		return B_NOT_ALLOWED;
 
 	list_remove_link(&sSems[slot].u.used.team_link);
 	list_add_item(&newTeam->sem_list, &sSems[slot].u.used.team_link);
 
 	sSems[slot].u.used.owner = newTeam->id;
 	return B_OK;
+}
+
+
+status_t
+set_sem_owner(sem_id id, team_id newTeamID)
+{
+	return set_sem_owner(id, newTeamID, true);
 }
 
 
@@ -1284,5 +1293,5 @@ _user_get_next_sem_info(team_id team, int32 *userCookie, struct sem_info *userIn
 status_t
 _user_set_sem_owner(sem_id id, team_id team)
 {
-	return set_sem_owner(id, team);
+	return set_sem_owner(id, team, false);
 }
