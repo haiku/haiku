@@ -1358,6 +1358,28 @@ TermParse::EscParse()
 					parsestate = groundtable;
 					break;
 
+				case CASE_XTWINOPS:	// Window operations
+					{
+						BString reply;
+						switch (param[0])
+						{
+							case 14:
+								// Report text area size in pixels - not yet supported
+								break;
+							case 16:
+								// Report cell size in pixels - not yet supported
+								break;
+							case 18:
+								// Report text area size in characters
+								reply.SetToFormat("\033[8;%" B_PRIi32 ";%" B_PRIi32 "t",
+									fBuffer->Height(), fBuffer->Width());
+								_WriteReply(reply);
+								break;
+						}
+					}
+					parsestate = groundtable;
+					break;
+
 				default:
 					break;
 			}
