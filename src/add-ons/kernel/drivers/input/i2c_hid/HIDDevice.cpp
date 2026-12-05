@@ -42,7 +42,8 @@ HIDDevice::HIDDevice(uint16 descriptorAddress, i2c_device_interface* i2c,
 		fProtocolHandlerList(NULL),
 		fDescriptorAddress(descriptorAddress),
 		fI2C(i2c),
-		fI2CCookie(i2cCookie)
+		fI2CCookie(i2cCookie),
+		fPolling(true)
 {
 	// fetch HID descriptor
 	fStatus = _FetchBuffer((uint8*)&fDescriptorAddress,
@@ -217,7 +218,10 @@ HIDDevice::~HIDDevice()
 status_t
 HIDDevice::Open(ProtocolHandler *handler, uint32 flags)
 {
-	atomic_add(&fOpenCount, 1);
+	if (atomic_add(&fOpenCount, 1) == 0) {
+		status_t status = fI2C->intr_establish(fI2CCookie, _HandleInterrupt, this);
+		fPolling = status != B_OK;
+	}
 
 	return B_OK;
 }
@@ -228,7 +232,9 @@ HIDDevice::Close(ProtocolHandler *handler)
 {
 	// TODO what's the use for fOpenCount? It's not referenced anywhere and this function powers
 	// the device off in any case.
-	atomic_add(&fOpenCount, -1);
+	if (atomic_add(&fOpenCount, -1) == 1) {
+		// TODO remove or disable interrupt
+	}
 	_SetPower(I2C_HID_POWER_OFF);
 
 	return B_OK;
@@ -252,6 +258,9 @@ HIDDevice::MaybeScheduleTransfer(HIDReport *report)
 		// someone else already caused a transfer to be scheduled
 		return B_OK;
 	}
+
+	if (!fPolling)
+		return B_OK;
 
 	status_t status = _FetchBuffer((uint8*)&fDescriptor.wInputRegister,
 		sizeof(fDescriptor.wInputRegister), fTransferBuffer, fDescriptor.wMaxInputLength);
@@ -495,3 +504,39 @@ HIDDevice::_ExecCommand(i2c_op op, uint8* cmd, size_t cmdLength, void* buffer,
 	fI2C->release_bus(fI2CCookie);
 	return status;
 }
+
+
+/* static */ int32
+HIDDevice::_HandleInterrupt(void *data)
+{
+	HIDDevice* device = (HIDDevice*)data;
+	return device->_InterruptCallback();
+}
+
+
+int32
+HIDDevice::_InterruptCallback()
+{
+	status_t status = _FetchBuffer((uint8*)&fDescriptor.wInputRegister,
+		sizeof(fDescriptor.wInputRegister), fTransferBuffer, fDescriptor.wMaxInputLength);
+	if (status != B_OK) {
+		atomic_set(&fTransferScheduled, 0);
+		ERROR("failed to fetch HID report\n");
+		return B_HANDLED_INTERRUPT;
+	}
+
+	uint16 actualLength = fTransferBuffer[0] | (fTransferBuffer[1] << 8);
+
+	if (actualLength <= 2 || actualLength == 0xffff)
+		actualLength = 0;
+	else
+		actualLength -= 2;
+
+	atomic_set(&fTransferScheduled, 0);
+
+	fParser.SetReport(status,
+		(uint8*)((addr_t)fTransferBuffer + 2), actualLength);
+
+	return B_OK;
+}
+

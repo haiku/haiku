@@ -40,6 +40,7 @@ public:
 			ProtocolHandler *	ProtocolHandlerAt(uint32 index) const;
 
 private:
+	static  int32				_HandleInterrupt(void *data);
 #if 0
 	static	void				_TransferCallback(void *cookie,
 									status_t status, void *data,
@@ -59,6 +60,7 @@ private:
 			status_t			_ExecCommand(i2c_op op, uint8* cmd,
 									size_t cmdLength, void* buffer,
 									size_t bufferLength);
+			int32				_InterruptCallback();
 
 private:
 			status_t			fStatus;
@@ -84,7 +86,8 @@ private:
 
 			i2c_device_interface*	fI2C;
 			i2c_device				fI2CCookie;
-	
+
+			bool				fPolling;
 };
 
 
