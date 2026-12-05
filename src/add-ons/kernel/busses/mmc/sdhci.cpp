@@ -570,6 +570,10 @@ SdhciBus::SetScanSemaphore(sem_id sem)
 {
 	fScanSemaphore = sem;
 
+	// Acknowledge any card insertion event already pending, it is handled
+	// below by looking at the present state.
+	fRegisters->interrupt_status = SDHCI_INT_CARD_INS;
+
 	// If there is already a card in, start a scan immediately
 	if (fRegisters->present_state.IsCardInserted())
 		release_sem(fScanSemaphore);
