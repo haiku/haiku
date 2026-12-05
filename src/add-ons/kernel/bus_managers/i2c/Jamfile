@@ -3,6 +3,9 @@ SubDir HAIKU_TOP src add-ons kernel bus_managers i2c ;
 UsePrivateHeaders i2c ;
 UsePrivateKernelHeaders ;
 
+SubDirHdrs [ FDirName $(SUBDIR) $(DOTDOT) $(DOTDOT) bus_managers acpi acpica include ] ;
+SubDirHdrs [ FDirName $(SUBDIR) $(DOTDOT) $(DOTDOT) bus_managers acpi acpica include platform ] ;
+
 KernelAddon i2c :
 	I2CBus.cpp
 	I2CDevice.cpp

@@ -6,14 +6,27 @@
 
 #include "I2CPrivate.h"
 
+extern "C" {
+#	include "acpi.h"
+}
 
-I2CDevice::I2CDevice(device_node *node, I2CBus* bus, i2c_addr slaveAddress)
+
+I2CDevice::I2CDevice(device_node *node, I2CBus* bus, i2c_addr slaveAddress, acpi_handle handle)
 	:
 	fNode(node),
 	fBus(bus),
 	fSlaveAddress(slaveAddress)
 {
 	CALLED();
+
+	// Find I2C resources with ACPI
+	fCrs = {};
+	status_t status = gACPI->walk_resources(handle, (ACPI_STRING)"_CRS",
+		_ScanParseCallback, &fCrs);
+	if (status != B_OK) {
+		ERROR("Error while getting I2C resources\n");
+		return;
+	}
 }
 
 
@@ -55,6 +68,42 @@ I2CDevice::ReleaseBus()
 }
 
 
+/*static*/ acpi_status
+I2CDevice::_ScanParseCallback(ACPI_RESOURCE *res, void *context)
+{
+	struct i2c_crs* crs = (struct i2c_crs*)context;
+
+	TRACE("_ScanParseCallback: res type %x\n", res->Type);
+
+	if (res->Type == ACPI_RESOURCE_TYPE_GPIO) {
+		if (res->Data.Gpio.ConnectionType == ACPI_RESOURCE_GPIO_TYPE_INT) {
+			if (ACPI_FAILURE(gACPI->get_handle(ACPI_ROOT_OBJECT,
+				res->Data.Gpio.ResourceSource.StringPtr, &crs->gpio_handle))) {
+				crs->gpio_handle = NULL;
+			} else {
+				crs->gpio_pin = res->Data.Gpio.PinTable[0];
+			}
+		}
+	} else if (res->Type == ACPI_RESOURCE_TYPE_IRQ) {
+		crs->irq = res->Data.Irq.Interrupts[0];
+		crs->irq_triggering = res->Data.Irq.Triggering;
+		crs->irq_polarity = res->Data.Irq.Polarity;
+		crs->irq_shareable = res->Data.Irq.Shareable;
+		TRACE("_ScanParseCallback: ACPI_RESOURCE_TYPE_IRQ %x %x %x\n", crs->irq,
+			crs->irq_triggering, crs->irq_polarity);
+	} else if (res->Type == ACPI_RESOURCE_TYPE_EXTENDED_IRQ) {
+		crs->irq = res->Data.ExtendedIrq.Interrupts[0];
+		crs->irq_triggering = res->Data.ExtendedIrq.Triggering;
+		crs->irq_polarity = res->Data.ExtendedIrq.Polarity;
+		crs->irq_shareable = res->Data.ExtendedIrq.Shareable;
+		TRACE("_ScanParseCallback: ACPI_RESOURCE_TYPE_EXTENDED_IRQ %x %x %x\n", crs->irq,
+			crs->irq_triggering, crs->irq_polarity);
+	}
+
+	return B_OK;
+}
+
+
 static status_t
 i2c_init_device(device_node *node, void **_device)
 {
@@ -72,9 +121,14 @@ i2c_init_device(device_node *node, void **_device)
 		&slaveAddress, false) != B_OK) {
 		return B_ERROR;
 	}
+	acpi_handle handle;
+	if (gDeviceManager->get_attr_uint64(node, ACPI_DEVICE_HANDLE_ITEM,
+		(uint64*)&handle, false) != B_OK) {
+		handle = 0;
+	}
 
 
-	I2CDevice *device = new(std::nothrow) I2CDevice(node, bus, slaveAddress);
+	I2CDevice *device = new(std::nothrow) I2CDevice(node, bus, slaveAddress, handle);
 	if (device == NULL)
 		return B_NO_MEMORY;
 

@@ -8,6 +8,7 @@
 
 
 device_manager_info *gDeviceManager = NULL;
+acpi_module_info* gACPI = NULL;
 
 
 //	#pragma mark -
@@ -92,6 +93,7 @@ i2c_for_controller_interface gI2CForControllerModule = {
 
 module_dependency module_dependencies[] = {
 	{ B_DEVICE_MANAGER_MODULE_NAME, (module_info **)&gDeviceManager },
+	{ B_ACPI_MODULE_NAME, (module_info**)&gACPI },
 	{}
 };
 
