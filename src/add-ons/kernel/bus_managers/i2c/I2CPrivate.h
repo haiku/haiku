@@ -66,7 +66,11 @@ public:
 									size_t dataLength);
 			status_t			AcquireBus();
 			void				ReleaseBus();
+			status_t			IntrEstablish(interrupt_handler handler, void* data);
 private:
+	static	int32				_InterruptHandler(void* data);
+	static	int32				_EventThread(void* data);
+			void				_CompleteEvents();
 	static	acpi_status			_ScanParseCallback(ACPI_RESOURCE *res, void *context);
 
 private:
@@ -74,6 +78,12 @@ private:
 			I2CBus* 			fBus;
 			i2c_addr 			fSlaveAddress;
 			i2c_crs				fCrs;
+			uint32				fInterrupt;
+
+			sem_id				fEventSem;
+			thread_id			fEventThread;
+			interrupt_handler	fHandler;
+			void*				fData;
 };
 
 

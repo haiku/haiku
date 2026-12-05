@@ -55,6 +55,7 @@ typedef struct {
 		size_t dataLength);
 	status_t (*acquire_bus)(i2c_device cookie);
 	void (*release_bus)(i2c_device cookie);
+	status_t (*intr_establish)(i2c_device cookie, interrupt_handler handler, void* data);
 } i2c_device_interface;
 
 
