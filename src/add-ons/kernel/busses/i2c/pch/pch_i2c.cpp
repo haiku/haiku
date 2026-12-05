@@ -48,27 +48,25 @@ pch_i2c_interrupt_handler(pch_i2c_sim_info* bus)
 
 	uint32 status = read32(bus->registers + PCH_IC_INTR_STAT);
 	if ((status & PCH_IC_INTR_STAT_RX_UNDER) != 0)
-		write32(bus->registers + PCH_IC_CLR_RX_UNDER, 0);
+		read32(bus->registers + PCH_IC_CLR_RX_UNDER);
 	if ((status & PCH_IC_INTR_STAT_RX_OVER) != 0)
-		write32(bus->registers + PCH_IC_CLR_RX_OVER, 0);
+		read32(bus->registers + PCH_IC_CLR_RX_OVER);
 	if ((status & PCH_IC_INTR_STAT_TX_OVER) != 0)
-		write32(bus->registers + PCH_IC_CLR_TX_OVER, 0);
+		read32(bus->registers + PCH_IC_CLR_TX_OVER);
 	if ((status & PCH_IC_INTR_STAT_RD_REQ) != 0)
-		write32(bus->registers + PCH_IC_CLR_RD_REQ, 0);
+		read32(bus->registers + PCH_IC_CLR_RD_REQ);
 	if ((status & PCH_IC_INTR_STAT_TX_ABRT) != 0)
-		write32(bus->registers + PCH_IC_CLR_TX_ABRT, 0);
+		read32(bus->registers + PCH_IC_CLR_TX_ABRT);
 	if ((status & PCH_IC_INTR_STAT_RX_DONE) != 0)
-		write32(bus->registers + PCH_IC_CLR_RX_DONE, 0);
+		read32(bus->registers + PCH_IC_CLR_RX_DONE);
 	if ((status & PCH_IC_INTR_STAT_ACTIVITY) != 0)
-		write32(bus->registers + PCH_IC_CLR_ACTIVITY, 0);
+		read32(bus->registers + PCH_IC_CLR_ACTIVITY);
 	if ((status & PCH_IC_INTR_STAT_STOP_DET) != 0)
-		write32(bus->registers + PCH_IC_CLR_STOP_DET, 0);
+		read32(bus->registers + PCH_IC_CLR_STOP_DET);
 	if ((status & PCH_IC_INTR_STAT_START_DET) != 0)
-		write32(bus->registers + PCH_IC_CLR_START_DET, 0);
+		read32(bus->registers + PCH_IC_CLR_START_DET);
 	if ((status & PCH_IC_INTR_STAT_GEN_CALL) != 0)
-		write32(bus->registers + PCH_IC_CLR_GEN_CALL, 0);
-
-	TRACE("pch_i2c_interrupt_handler %" B_PRIx32 "\n", status);
+		read32(bus->registers + PCH_IC_CLR_GEN_CALL);
 
 	if ((status & ~PCH_IC_INTR_STAT_ACTIVITY) == 0)
 		return handled;
@@ -104,13 +102,12 @@ exec_command(i2c_bus_cookie cookie, i2c_op op, i2c_addr slaveAddress,
 	const void *cmdBuffer, size_t cmdLength, void* dataBuffer,
 	size_t dataLength)
 {
-	CALLED();
 	pch_i2c_sim_info* bus = (pch_i2c_sim_info*)cookie;
 
 	if (atomic_test_and_set(&bus->busy, 1, 0) != 0)
 		return B_BUSY;
 
-	TRACE("exec_command: acquired busy flag\n");
+	bus->error = 0;
 
 	uint32 status = 0;
 	for (int tries = 100; tries >= 0; tries--) {
@@ -124,8 +121,6 @@ exec_command(i2c_bus_cookie cookie, i2c_op op, i2c_addr slaveAddress,
 		bus->busy = 0;
 		return B_BUSY;
 	}
-
-	TRACE("exec_command: write slave address\n");
 
 	enable_device(bus, false);
 	write32(bus->registers + PCH_IC_CON,
@@ -144,7 +139,6 @@ exec_command(i2c_bus_cookie cookie, i2c_op op, i2c_addr slaveAddress,
 	// wait_lock
 
 	if (cmdLength > 0) {
-		TRACE("exec_command: write command buffer\n");
 		uint16 txLimit = bus->tx_fifo_depth
 			- read32(bus->registers + PCH_IC_TXFLR);
 		if (cmdLength > txLimit) {
@@ -163,8 +157,6 @@ exec_command(i2c_bus_cookie cookie, i2c_op op, i2c_addr slaveAddress,
 		}
 	}
 
-	TRACE("exec_command: processing buffer %" B_PRIuSIZE " bytes\n",
-		dataLength);
 	uint16 txLimit = bus->tx_fifo_depth
 		- read32(bus->registers + PCH_IC_TXFLR);
 	uint8* buffer = (uint8*)dataBuffer;
@@ -224,8 +216,6 @@ exec_command(i2c_bus_cookie cookie, i2c_op op, i2c_addr slaveAddress,
 			if (readPos >= dataLength)
 				break;
 
-			TRACE("exec_command %" B_PRIuSIZE" bytes to be read\n",
-				dataLength - readPos);
 			txLimit = bus->tx_fifo_depth
 				- read32(bus->registers + PCH_IC_TXFLR);
 		}
@@ -233,7 +223,6 @@ exec_command(i2c_bus_cookie cookie, i2c_op op, i2c_addr slaveAddress,
 
 	status_t err = B_OK;
 	if (IS_STOP_OP(op) && IS_WRITE_OP(op)) {
-		TRACE("exec_command: waiting busy condition\n");
 		while (bus->busy) {
 			write32(bus->registers + PCH_IC_INTR_MASK,
 				PCH_IC_INTR_STAT_STOP_DET);
@@ -250,7 +239,8 @@ exec_command(i2c_bus_cookie cookie, i2c_op op, i2c_addr slaveAddress,
 				ERROR("exec_command timed out waiting for busy\n");
 		}
 	}
-	TRACE("exec_command: processing done\n");
+	if (bus->error != 0)
+		err = B_ERROR;
 
 	bus->busy = 0;
 
@@ -263,26 +253,14 @@ pch_i2c_scan_parse_callback(ACPI_RESOURCE *res, void *context)
 {
 	struct pch_i2c_crs* crs = (struct pch_i2c_crs*)context;
 
-	TRACE("scan_parse_callback: res type %x\n", res->Type);
+	TRACE("pch_i2c_scan_parse_callback: res type %x\n", res->Type);
 
 	if (res->Type == ACPI_RESOURCE_TYPE_SERIAL_BUS) {
 		TRACE("scan_parse_callback:     serial bus type %x\n", res->Data.CommonSerialBus.Type);
 		if (res->Data.CommonSerialBus.Type == ACPI_RESOURCE_SERIAL_TYPE_I2C) {
-			crs->i2c_addr = B_LENDIAN_TO_HOST_INT16(
-				res->Data.I2cSerialBus.SlaveAddress);
+			crs->i2c_addr = B_LENDIAN_TO_HOST_INT16(res->Data.I2cSerialBus.SlaveAddress);
 			crs->bus_speed = res->Data.I2cSerialBus.ConnectionSpeed;
-			return AE_CTRL_TERMINATE;
 		}
-	} else if (res->Type == ACPI_RESOURCE_TYPE_IRQ) {
-		crs->irq = res->Data.Irq.Interrupts[0];
-		crs->irq_triggering = res->Data.Irq.Triggering;
-		crs->irq_polarity = res->Data.Irq.Polarity;
-		crs->irq_shareable = res->Data.Irq.Shareable;
-	} else if (res->Type == ACPI_RESOURCE_TYPE_EXTENDED_IRQ) {
-		crs->irq = res->Data.ExtendedIrq.Interrupts[0];
-		crs->irq_triggering = res->Data.ExtendedIrq.Triggering;
-		crs->irq_polarity = res->Data.ExtendedIrq.Polarity;
-		crs->irq_shareable = res->Data.ExtendedIrq.Shareable;
 	}
 
 	return B_OK;
@@ -339,7 +317,7 @@ pch_i2c_scan_bus_callback(acpi_handle object, uint32 nestingLevel,
 		return B_OK;
 	}
 
-	TRACE("pch_i2c_scan_bus_callback deviceAddress %x speed %x\n", crs.i2c_addr, crs.bus_speed);
+	TRACE("pch_i2c_scan_bus_callback deviceAddress %x speed %x irq 0x%x\n", crs.i2c_addr, crs.bus_speed, crs.irq);
 
 	acpi_data buffer;
 	buffer.pointer = NULL;
@@ -386,7 +364,6 @@ scan_bus(i2c_bus_cookie cookie)
 static status_t
 acquire_bus(i2c_bus_cookie cookie)
 {
-	CALLED();
 	pch_i2c_sim_info* bus = (pch_i2c_sim_info*)cookie;
 	return mutex_lock(&bus->lock);
 }
@@ -395,7 +372,6 @@ acquire_bus(i2c_bus_cookie cookie)
 static void
 release_bus(i2c_bus_cookie cookie)
 {
-	CALLED();
 	pch_i2c_sim_info* bus = (pch_i2c_sim_info*)cookie;
 	mutex_unlock(&bus->lock);
 }

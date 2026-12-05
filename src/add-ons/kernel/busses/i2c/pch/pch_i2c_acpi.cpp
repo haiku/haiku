@@ -76,6 +76,8 @@ pch_i2c_scan_parse_callback(ACPI_RESOURCE *res, void *context)
 	} else if (res->Type == ACPI_RESOURCE_TYPE_FIXED_MEMORY32) {
 		crs->addr_bas = res->Data.FixedMemory32.Address;
 		crs->addr_len = res->Data.FixedMemory32.AddressLength;
+	} else {
+		TRACE_ALWAYS("acpi pch_i2c_scan_parse_callback unknown type %d\n", res->Type);
 	}
 
 	return B_OK;
@@ -167,7 +169,7 @@ init_device(device_node* node, void** device_cookie)
 	bus->info.scan_bus = acpi_scan_bus;
 
 	// Attach devices for I2C resources
-	struct pch_i2c_crs crs;
+	struct pch_i2c_crs crs = {};
 	status = acpi->walk_resources(device, (ACPI_STRING)"_CRS",
 		pch_i2c_scan_parse_callback, &crs);
 	if (status != B_OK) {
