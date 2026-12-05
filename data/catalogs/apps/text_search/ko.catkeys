@@ -1,4 +1,4 @@
-1	korean	x-vnd.Haiku.TextSearch	1757850908
+1	korean	x-vnd.Haiku.TextSearch	1542642434
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Tracker에서 선택하였으면 하는 파일들을 선택하십시오.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		xargs 프로그램 실행에 실패했습니다!
@@ -11,7 +11,6 @@ OK	GrepWindow		확인
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		닫기
 Look in sub-folders	GrepWindow		하위 폴더 검색
-%s: Not enough room to escape the filename.	Grepper		%s: 파일이름을 변경할 충분한 공간이 없습니다.
 Text files only	GrepWindow		텍스트 파일만
 Follow symbolic links	GrepWindow		심볼릭 링크 따라가기
 Regular expression	GrepWindow		정규표현식

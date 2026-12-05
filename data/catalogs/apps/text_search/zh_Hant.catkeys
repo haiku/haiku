@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku.TextSearch	1461663588
+1	english	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		請選擇您希望在Tracker中為您選擇的檔案。
 %appname% : %path%	GrepWindow		%appname%：%path%
 Failed to start xargs program!	Grepper		無法啟動 xargs 程式！
@@ -13,7 +13,6 @@ OK	GrepWindow		確認
 Close	GrepWindow		關閉
 Look in sub-folders	GrepWindow		在子資料夾中尋找
 File filter:	GrepWindow		档案過濾器：
-%s: Not enough room to escape the filename.	Grepper		%s：沒有足夠的空間來轉義檔名。
 Text files only	GrepWindow		僅文字檔案
 Follow symbolic links	GrepWindow		遵循符號鏈結
 Regular expression	GrepWindow		正規表示式

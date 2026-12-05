@@ -1,4 +1,4 @@
-1	greek, modern (1453-)	x-vnd.Haiku.TextSearch	1461663588
+1	greek, modern (1453-)	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Παρακαλώ επιλέξτε τα αρχεία που επιθυμείτε, τα οποία έχουν επιλέγει στον Ιχνηλάτη για σας.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Το ξεκίνημα του προγράμματος xargs απέτυχε!
@@ -13,7 +13,6 @@ OK	GrepWindow		Εντάξει
 Close	GrepWindow		Κλείσιμο
 Look in sub-folders	GrepWindow		Ψάξε στους υποφακέλους
 File filter:	GrepWindow		Φίλτρο αρχείων:
-%s: Not enough room to escape the filename.	Grepper		%s: Δεν υπάρχει αρκετός χώρος για την αποφυγή του ονόματος αρχείου.
 Text files only	GrepWindow		Μόνο αρχεία κειμένου
 Follow symbolic links	GrepWindow		Ακολούθησε τους συμβολικούς δεσμούς
 Regular expression	GrepWindow		Κανονική έκφραση

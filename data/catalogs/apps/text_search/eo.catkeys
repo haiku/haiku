@@ -1,4 +1,4 @@
-1	esperanto	x-vnd.Haiku.TextSearch	1757850908
+1	esperanto	x-vnd.Haiku.TextSearch	1542642434
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Bonvolu elekti la dosierojn, kiuj por via deziro estus elektitaj en Spurilo.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		La programa xargs ne eblas komenciĝi!
@@ -11,7 +11,6 @@ OK	GrepWindow		Bone
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		Fermi
 Look in sub-folders	GrepWindow		Serĉi en subdosierujojn
-%s: Not enough room to escape the filename.	Grepper		%s: Spaco ne sufiĉas por eskapi la dosiernomon.
 Text files only	GrepWindow		Nur tekstaj dosieroj
 Follow symbolic links	GrepWindow		Sekvi simbolajn ligilojn
 Regular expression	GrepWindow		Regula esprimo

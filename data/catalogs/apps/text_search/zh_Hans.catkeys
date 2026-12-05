@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku.TextSearch	4043418158
+1	english	x-vnd.Haiku.TextSearch	3828209684
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		请选择需要在文件浏览器中显示的文件。
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		启动 xargs 程序失败！
@@ -12,7 +12,6 @@ OK	GrepWindow		确定
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		关闭
 Look in sub-folders	GrepWindow		在子目录中搜索
-%s: Not enough room to escape the filename.	Grepper		%s：没有足够的空间以消除文件名。
 Text files only	GrepWindow		仅文本文件
 Follow symbolic links	GrepWindow		对符号链接有效
 Regular expression	GrepWindow		正则表达式

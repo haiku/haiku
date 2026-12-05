@@ -1,4 +1,4 @@
-1	danish	x-vnd.Haiku.TextSearch	1757850908
+1	danish	x-vnd.Haiku.TextSearch	1542642434
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Vælg de filer, du vil have valgt for dig i Tracker.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Kunne ikke starte xargs-program!
@@ -11,7 +11,6 @@ OK	GrepWindow		O.k.
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		Luk
 Look in sub-folders	GrepWindow		Kig i undermapper
-%s: Not enough room to escape the filename.	Grepper		%s: Ikke nok plads til at omkode filnavnet.
 Text files only	GrepWindow		Kun tekstfiler
 Follow symbolic links	GrepWindow		Følg symbolske lænker
 Regular expression	GrepWindow		Regulært udtryk

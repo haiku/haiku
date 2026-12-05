@@ -1,4 +1,4 @@
-1	romanian	x-vnd.Haiku.TextSearch	1461663588
+1	romanian	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Selectați fișierele pe care doriți să le aveți selectate în Tracker.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Nu s-a putut porni programul xargs!
@@ -13,7 +13,6 @@ OK	GrepWindow		OK
 Close	GrepWindow		Închide
 Look in sub-folders	GrepWindow		Caută în sub-dosare
 File filter:	GrepWindow		Filtru de fișier:
-%s: Not enough room to escape the filename.	Grepper		%s: Nu este suficient spațiu pentru a escapa numele de fișier.
 Text files only	GrepWindow		Doar fișiere text
 Follow symbolic links	GrepWindow		Urmărește legăturile simbolice
 Regular expression	GrepWindow		Expresie regulată

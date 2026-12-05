@@ -1,4 +1,4 @@
-1	czech	x-vnd.Haiku.TextSearch	1461663588
+1	czech	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Prosím vyberte soubory, které si přejete mít vybrány v Trackeru.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Selhalo spuštění aplikace xargs!
@@ -13,7 +13,6 @@ OK	GrepWindow		OK
 Close	GrepWindow		Zavřít
 Look in sub-folders	GrepWindow		Dívat se do podsložek
 File filter:	GrepWindow		Souborový filtr:
-%s: Not enough room to escape the filename.	Grepper		%s: Málo prostoru pro GREP vypíchnutí jména souboru.
 Text files only	GrepWindow		Pouze textové soubory
 Follow symbolic links	GrepWindow		Následovat symbolické linky
 Regular expression	GrepWindow		Regulární výraz

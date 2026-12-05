@@ -1,4 +1,4 @@
-1	dutch; flemish	x-vnd.Haiku.TextSearch	1757850908
+1	dutch; flemish	x-vnd.Haiku.TextSearch	1542642434
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Kies alstublieft de bestanden die u in Tracker geselecteerd wilt hebben.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Het starten van de xargs-toepassing is mislukt!
@@ -11,7 +11,6 @@ OK	GrepWindow		Oké
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		Sluiten
 Look in sub-folders	GrepWindow		In submappen zoeken
-%s: Not enough room to escape the filename.	Grepper		%s: Niet genoeg ruimte om de bestandsnaam om te vormen.
 Text files only	GrepWindow		Alleen tekstbestanden
 Follow symbolic links	GrepWindow		Symbolische koppelingen volgen
 Regular expression	GrepWindow		Reguliere expressie

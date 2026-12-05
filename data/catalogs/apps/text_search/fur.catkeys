@@ -1,4 +1,4 @@
-1	friulian	x-vnd.Haiku.TextSearch	1461663588
+1	friulian	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Sielç i files che tu desideris che a vegnin selezionâts par te tal Tracker.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		No si è rivâts a inviâ il program xargs!
@@ -13,7 +13,6 @@ OK	GrepWindow		Va ben
 Close	GrepWindow		Siere
 Look in sub-folders	GrepWindow		Cîr tes sot-cartelis
 File filter:	GrepWindow		Filtri files:
-%s: Not enough room to escape the filename.	Grepper		%s: No'nd è vonde spazi par evitâ il non dal file.
 Text files only	GrepWindow		Dome files di test
 Follow symbolic links	GrepWindow		Seguìs i colegaments simbolics
 Regular expression	GrepWindow		Espression regolâr

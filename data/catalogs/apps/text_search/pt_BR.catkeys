@@ -1,4 +1,4 @@
-1	portuguese (brazil)	x-vnd.Haiku.TextSearch	1757850908
+1	portuguese (brazil)	x-vnd.Haiku.TextSearch	1542642434
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Por favor selecione os arquivos que você deseja ter selecionados por você no Tracker
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Falha ao iniciar o programa xargs!
@@ -11,7 +11,6 @@ OK	GrepWindow		OK
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		Fechar
 Look in sub-folders	GrepWindow		Procurar nas sub-pastas
-%s: Not enough room to escape the filename.	Grepper		%s: Não há espaço suficiente para escapar o nome do arquivo.
 Text files only	GrepWindow		Somente arquivos de texto
 Follow symbolic links	GrepWindow		Seguir atalhos
 Regular expression	GrepWindow		Expressão regular

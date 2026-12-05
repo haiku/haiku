@@ -1,4 +1,4 @@
-1	german	x-vnd.Haiku.TextSearch	1461663588
+1	german	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Bitte die Dateien auswählen, die im Tracker markiert werden sollen.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Konnte xargs Program nicht starten!
@@ -13,7 +13,6 @@ OK	GrepWindow		OK
 Close	GrepWindow		Schließen
 Look in sub-folders	GrepWindow		Unterordner durchsuchen
 File filter:	GrepWindow		Datei-Filter:
-%s: Not enough room to escape the filename.	Grepper		%s: Nicht genügend Platz für Escape-Sequenzen für den Dateinamen.
 Text files only	GrepWindow		Nur Textdateien
 Follow symbolic links	GrepWindow		Verknüpfungen folgen
 Regular expression	GrepWindow		Regulärer Ausdruck

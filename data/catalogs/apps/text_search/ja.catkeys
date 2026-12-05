@@ -1,4 +1,4 @@
-1	japanese	x-vnd.Haiku.TextSearch	1461663588
+1	japanese	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Tracker で選択するファイルを選んでください。
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		xargs プログラムを開けません!
@@ -13,7 +13,6 @@ OK	GrepWindow		OK
 Close	GrepWindow		閉じる
 Look in sub-folders	GrepWindow		サブフォルダーも調べる
 File filter:	GrepWindow		ファイルフィルター:
-%s: Not enough room to escape the filename.	Grepper		%s: ファイル名をエスケープする余裕がありません。
 Text files only	GrepWindow		テキストファイルのみ
 Follow symbolic links	GrepWindow		シンボリックリンクに従う
 Regular expression	GrepWindow		正規表現

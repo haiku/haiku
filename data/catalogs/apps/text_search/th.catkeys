@@ -1,4 +1,4 @@
-1	thai	x-vnd.Haiku.TextSearch	2224690775
+1	thai	x-vnd.Haiku.TextSearch	2009482301
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		โปรดเลือกไฟล์ที่คุณต้องการให้คุณเลือกในตัวติดตาม
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		ไม่สามารถเริ่มโปรแกรม xargs ได้!
@@ -10,7 +10,6 @@ OK	GrepWindow		ตกลง
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		ปิด
 Look in sub-folders	GrepWindow		ดูในโฟลเดอร์ย่อย
-%s: Not enough room to escape the filename.	Grepper		%s: มีพื้นที่ไม่เพียงพอที่จะเปลี่ยนรูปแบบชื่อไฟล์
 Text files only	GrepWindow		ไฟล์ข้อความเท่านั้น
 Follow symbolic links	GrepWindow		ติดตามลิงก์สัญลักษณ์
 Regular expression	GrepWindow		การแสดงออกปกติ

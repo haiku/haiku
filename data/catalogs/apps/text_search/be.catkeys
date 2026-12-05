@@ -1,4 +1,4 @@
-1	belarusian	x-vnd.Haiku.TextSearch	1966170500
+1	belarusian	x-vnd.Haiku.TextSearch	1750962026
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Калі ласка, выберыце файлы, якія вы жадалі б мець пазначанымі ў Трэкеры.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Open selection	GrepWindow		Адкрыць выдзяленне
@@ -9,7 +9,6 @@ OK	GrepWindow		ОК
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		Закрыць
 Look in sub-folders	GrepWindow		Глядзець у даччыных каталогах
-%s: Not enough room to escape the filename.	Grepper		%s: Не хапае месца для перадання імя файла.
 Text files only	GrepWindow		Толькі тэкставыя файлы
 Follow symbolic links	GrepWindow		Прытрымлівацца сімвалічных спасылак
 Quit	GrepWindow		Выйсці

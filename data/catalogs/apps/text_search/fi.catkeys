@@ -1,4 +1,4 @@
-1	finnish	x-vnd.Haiku.TextSearch	1461663588
+1	finnish	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Valitse tiedostot, jotka haluat valittaviksi Seuraajassa.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Xargs-ohjelman käynnistäminen epäonnistui!
@@ -13,7 +13,6 @@ OK	GrepWindow		Valmis
 Close	GrepWindow		Sulje
 Look in sub-folders	GrepWindow		Etsi alikansioista
 File filter:	GrepWindow		Tiedostosuodatin:
-%s: Not enough room to escape the filename.	Grepper		%s: Ei kylliksi tilaa tiedostonimen ohittamiseen.
 Text files only	GrepWindow		Vain tekstitiedostot
 Follow symbolic links	GrepWindow		Seuraa symbolisia linkkejä
 Regular expression	GrepWindow		Säännöllinen lauseke

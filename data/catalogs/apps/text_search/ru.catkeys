@@ -1,4 +1,4 @@
-1	russian	x-vnd.Haiku.TextSearch	1461663588
+1	russian	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Выберите файлы, которые Вы хотите увидеть выделенными в Tracker.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Не удалось запустить программу xargs!
@@ -13,7 +13,6 @@ OK	GrepWindow		ОК
 Close	GrepWindow		Закрыть
 Look in sub-folders	GrepWindow		Искать в подпапках
 File filter:	GrepWindow		Фильтр файлов:
-%s: Not enough room to escape the filename.	Grepper		%s: Недостаточно места для экранирования имени файла.
 Text files only	GrepWindow		Только текстовые файлы
 Follow symbolic links	GrepWindow		Переходить по ссылкам
 Regular expression	GrepWindow		Регулярное выражение

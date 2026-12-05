@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.Haiku.TextSearch	1757850908
+1	indonesian	x-vnd.Haiku.TextSearch	1542642434
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Silakan pilih file yang ingin Anda pilih untuk Anda di Tracker.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Gagal memulai program xargs!
@@ -11,7 +11,6 @@ OK	GrepWindow		Oke
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		Tutup
 Look in sub-folders	GrepWindow		Lihat di sub-folder
-%s: Not enough room to escape the filename.	Grepper		%s: Tidak cukup ruang untuk lepas dari nama file.
 Text files only	GrepWindow		Hanya file teks
 Follow symbolic links	GrepWindow		Ikuti tautan simbolik
 Regular expression	GrepWindow		Regular expression

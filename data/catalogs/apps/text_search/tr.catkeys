@@ -1,4 +1,4 @@
-1	turkish	x-vnd.Haiku.TextSearch	1461663588
+1	turkish	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Lütfen sizin için İzleyici’de seçilmesini dilediğiniz dosyaları seçin.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		xargs programı başlatılamadı!
@@ -13,7 +13,6 @@ OK	GrepWindow		Tamam
 Close	GrepWindow		Kapat
 Look in sub-folders	GrepWindow		Alt klasörlerde bak
 File filter:	GrepWindow		Dosya süzgeci:
-%s: Not enough room to escape the filename.	Grepper		%s: Dosya adını kaçıracak kadar yer yok.
 Text files only	GrepWindow		Yalnızca metin dosyaları
 Follow symbolic links	GrepWindow		Sembolik bağlantıları izle
 Regular expression	GrepWindow		Düzenli ifade

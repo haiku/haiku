@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.Haiku.TextSearch	1461663588
+1	hungarian	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Válassza ki azokat a fájlokat a Nyomkövetőben, melyek kijelölésre kerüljenek.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Az xargs indítása sikertelen!
@@ -13,7 +13,6 @@ OK	GrepWindow		Rendben
 Close	GrepWindow		Bezárás
 Look in sub-folders	GrepWindow		Keresés almappákban is
 File filter:	GrepWindow		Fájl szűrő:
-%s: Not enough room to escape the filename.	Grepper		%s: Nincs elég hely kihagyni a fájlnevet.
 Text files only	GrepWindow		Csak szövegfájlokban
 Follow symbolic links	GrepWindow		Szimbolikus linkek követése
 Regular expression	GrepWindow		Reguláris kifejezés

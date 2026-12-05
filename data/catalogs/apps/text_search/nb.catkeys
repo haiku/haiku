@@ -1,4 +1,4 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.Haiku.TextSearch	1461663588
+1	bokmål, norwegian; norwegian bokmål	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Vennligst velg filene du ønsker å ha valg for deg i Tracker.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Kunne ikke starte xargs-programmet!
@@ -13,7 +13,6 @@ OK	GrepWindow		OK
 Close	GrepWindow		Lukk
 Look in sub-folders	GrepWindow		Se i undermapper
 File filter:	GrepWindow		Filfilter:
-%s: Not enough room to escape the filename.	Grepper		%s: Ikke nok rom til å avslutte filenavnet.
 Text files only	GrepWindow		Kun tekstfiler
 Follow symbolic links	GrepWindow		Følg symbolske lenker
 Regular expression	GrepWindow		Regulært uttrykk

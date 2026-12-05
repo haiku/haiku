@@ -1,4 +1,4 @@
-1	ukrainian	x-vnd.Haiku.TextSearch	1461663588
+1	ukrainian	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		Виберіть файли які Ви маєте виділити у Tracker.
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		Не вдалося запустити програму xargs!
@@ -13,7 +13,6 @@ OK	GrepWindow		ОК
 Close	GrepWindow		Закрити
 Look in sub-folders	GrepWindow		Дивитися в підпапках
 File filter:	GrepWindow		Фільтр файлів:
-%s: Not enough room to escape the filename.	Grepper		%s: Недостатньо місця щоб екранувати ім'я файлу.
 Text files only	GrepWindow		Тільки текстові файли
 Follow symbolic links	GrepWindow		Переходити за символьними посиланнями
 Regular expression	GrepWindow		Регулярний вираз
