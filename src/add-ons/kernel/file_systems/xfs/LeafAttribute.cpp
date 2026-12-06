@@ -91,7 +91,7 @@ LeafAttribute::_FillLeafBuffer()
 	if (fMap->br_state != 0)
 		return B_BAD_VALUE;
 
-	int len = fInode->DirBlockSize();
+	int len = fInode->BlockSize();
 	fLeafBuffer = new(std::nothrow) char[len];
 	if (fLeafBuffer == NULL)
 		return B_NO_MEMORY;

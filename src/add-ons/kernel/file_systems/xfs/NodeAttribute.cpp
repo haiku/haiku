@@ -46,7 +46,7 @@ NodeAttribute::Init()
 		return status;
 
     // allocate memory for both Node and Leaf Buffer
-	int len = fInode->DirBlockSize();
+	int len = fInode->BlockSize();
 	fLeafBuffer = new(std::nothrow) char[len];
 	if (fLeafBuffer == NULL)
 		return B_NO_MEMORY;
@@ -117,7 +117,7 @@ NodeAttribute::_LogicalToFileSystemBlock(uint32 logicalBlock)
 status_t
 NodeAttribute::_FillBuffer(char* buffer, xfs_fsblock_t block)
 {
-	int len = fInode->DirBlockSize();
+	int len = fInode->BlockSize();
 
 	xfs_daddr_t readPos =
 		fInode->FileSystemBlockToAddr(block);
