@@ -107,15 +107,19 @@ ShortAttribute::Read(attr_cookie* cookie, off_t pos, uint8* buffer, size_t* leng
 	if (status != B_OK)
 		return status;
 
+	if (pos >= fEntry->valuelen) {
+		*length = 0;
+		return B_OK;
+	}
+
 	if (pos + *length > fEntry->valuelen)
 		lengthToRead = fEntry->valuelen - pos;
 	else
 		lengthToRead = *length;
 
-	char* ptrToOffset = (char*) fHeader + sizeof(AShortFormHeader)
-		+ 3 * sizeof(uint8) + fEntry->namelen;
+	char* ptrToOffset = (char*)fEntry + 3 * sizeof(uint8) + fEntry->namelen;
 
-	if (user_memcpy(buffer, ptrToOffset, lengthToRead) != B_OK)
+	if (user_memcpy(buffer, ptrToOffset + pos, lengthToRead) != B_OK)
 		return B_BAD_ADDRESS;
 
 	*length = lengthToRead;
