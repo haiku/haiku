@@ -124,11 +124,12 @@ BRepositoryBuilder::AddPackage(const BPackageInfo& info,
 {
 	status_t error = fRepository.AddPackage(info, _package);
 	if (error != B_OK) {
-		DIE(error, "failed to add %s to %s repository",
+		DIE(error, "failed to add %s to %s repository (%s)",
 			packageErrorName != NULL
 				? packageErrorName
 				: (BString("package ") << info.Name()).String(),
-			fErrorName.String());
+			fErrorName.String(),
+			strerror(error));
 	}
 	return *this;
 }
