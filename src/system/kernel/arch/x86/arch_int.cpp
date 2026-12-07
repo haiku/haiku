@@ -385,6 +385,7 @@ x86_page_fault_exception(struct iframe* frame)
 void
 x86_set_irq_source(int32 irq, irq_source source)
 {
+	ASSERT(irq >= 0 && irq < NUM_IO_VECTORS);
 	sVectorSources[irq] = source;
 }
 
