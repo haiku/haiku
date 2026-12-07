@@ -28,13 +28,6 @@
  */
 
 
-static inline int32
-space_left_in_buffer(struct ring_buffer *buffer)
-{
-	return buffer->size - buffer->in;
-}
-
-
 static ssize_t
 read_from_buffer(struct ring_buffer *buffer, uint8 *data, ssize_t length,
 	bool user)
@@ -82,7 +75,7 @@ static ssize_t
 write_to_buffer(struct ring_buffer *buffer, const uint8 *data, ssize_t length,
 	bool user)
 {
-	int32 left = space_left_in_buffer(buffer);
+	int32 left = ring_buffer_writable(buffer);
 	if (length > left)
 		length = left;
 
@@ -175,6 +168,9 @@ struct ring_buffer*
 create_ring_buffer_etc(void* memory, size_t size, uint32 flags)
 {
 	if (memory == NULL) {
+		if (size > INT32_MAX)
+			return NULL;
+
 		ring_buffer* buffer = (ring_buffer*)malloc(sizeof(ring_buffer) + size);
 		if (buffer == NULL)
 			return NULL;
