@@ -1657,6 +1657,9 @@ vm_create_anonymous_area(team_id team, const char *name, addr_t size,
 			doReserveMemory = true;
 			break;
 		case B_ALREADY_WIRED:
+			if (!kernel)
+				return B_NOT_ALLOWED;
+
 			ASSERT(gKernelStartup);
 			// The used memory will already be accounted for.
 			reservedMemory = size;
