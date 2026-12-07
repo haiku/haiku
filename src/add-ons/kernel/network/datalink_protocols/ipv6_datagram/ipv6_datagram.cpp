@@ -24,6 +24,7 @@
 #include <netinet/in.h>
 #include <netinet6/in6.h>
 #include <netinet/icmp6.h>
+#include <netinet/ip6.h>
 #include <net/ethernet.h>
 #include <net/if.h>
 #include <net/if_types.h>
@@ -788,6 +789,14 @@ ndp_receive_data(net_buffer* buffer)
 	NetBufferHeaderReader<icmp6_hdr> icmp6Header(buffer);
 	if (icmp6Header.Status() < B_OK)
 		return icmp6Header.Status();
+
+	ip6_hdr ip6Header;
+	if (icmp6Header->icmp6_code != 0
+			|| gBufferModule->restore_header(buffer, 0, &ip6Header, sizeof(ip6Header)) != B_OK
+			|| ip6Header.ip6_hlim != 255)  {
+		gBufferModule->free(buffer);
+		return B_OK;
+	}
 
 	bool reuseBuffer = false;
 
