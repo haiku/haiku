@@ -648,7 +648,7 @@ EcGpeQueryHandler(void* context)
 		// Try to reset the pending count to zero. If this fails we
 		// know another GPE event has occurred while handling the
 		// current GPE event and need to loop.
-	} while (atomic_test_and_set(&sc->ec_sci_pending, 0, pending));
+	} while (atomic_test_and_set(&sc->ec_sci_pending, 0, pending) != pending);
 }
 
 
