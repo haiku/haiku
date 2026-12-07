@@ -425,8 +425,15 @@ user_mutex_sem_acquire_locked(UserMutexEntry* entry, int32* sem,
 		oldValue = value;
 	}
 
-	return user_mutex_wait_locked(entry, flags,
-		timeout, locker);
+	status_t status = user_mutex_wait_locked(entry, flags, timeout, locker);
+	if (status != B_OK) {
+		// Re-acquire the lock to prevent races with release().
+		locker.Lock();
+
+		// (Potentially) mark the semaphore uncontended.
+		user_atomic_test_and_set(sem, 0, -1, isWired);
+	}
+	return status;
 }
 
 
@@ -434,6 +441,13 @@ static void
 user_mutex_sem_release(UserMutexEntry* entry, int32* sem, bool isWired)
 {
 	WriteLocker entryLocker(entry->lock);
+
+	if (entry->condition.EntriesCount() == 1) {
+		// Mark the semaphore uncontended up-front, as after the waiter
+		// is notified, the semaphore's memory could be reused at any time.
+		user_atomic_test_and_set(sem, 0, -1, isWired);
+	}
+
 	if (entry->condition.NotifyOne(B_OK) == 0) {
 		// no waiters - mark as uncontended and release
 		int32 oldValue = user_atomic_get(sem, isWired);
@@ -444,11 +458,6 @@ user_mutex_sem_release(UserMutexEntry* entry, int32* sem, bool isWired)
 				return;
 			oldValue = value;
 		}
-	}
-
-	if (entry->condition.EntriesCount() == 0) {
-		// mark the semaphore uncontended
-		user_atomic_test_and_set(sem, 0, -1, isWired);
 	}
 }
 
