@@ -927,12 +927,17 @@ vm_page_schedule_write_page_range(struct VMCache *cache, uint32 firstPage,
 ModifiedPageQueue::~ModifiedPageQueue()
 {
 	thread_id writerThread = fWriterThread;
-	if (writerThread < 0)
-		return;
+	if (writerThread >= 0) {
+		fWriterThread = -1;
+		fPageWriterCondition.WakeUp();
+		wait_for_thread(writerThread, NULL);
+	}
 
-	fWriterThread = -1;
-	fPageWriterCondition.WakeUp();
-	wait_for_thread(writerThread, NULL);
+	atomic_add64(&sGlobalModifiedCount, -fLastReportedModifiedCount);
+	fLastReportedModifiedCount = 0;
+
+	atomic_add64(&sGlobalEstimatedWriteDuration, -fLastReportedEstimatedWriteDuration);
+	fLastReportedEstimatedWriteDuration = 0;
 }
 
 
