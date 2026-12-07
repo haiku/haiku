@@ -2657,6 +2657,7 @@ install_team_debugger(team_id teamID, port_id debuggerPort,
 		return error;
 	}
 	team_id debuggerTeam = debuggerPortInfo.team;
+	uid_t debuggerTeamUID = team_geteuid(debuggerTeam);
 
 	// Check the debugger team: It must neither be the kernel team nor the
 	// debugged team.
@@ -2676,6 +2677,14 @@ install_team_debugger(team_id teamID, port_id debuggerPort,
 	error = prepare_debugger_change(teamID, debugChangeCondition, team);
 	if (error != B_OK)
 		return error;
+	TeamLocker teamLocker(team);
+
+	// permissions check
+	if (debuggerTeamUID != 0 && team->effective_uid != debuggerTeamUID) {
+		teamLocker.Unlock();
+		finish_debugger_change(team);
+		return B_PERMISSION_DENIED;
+	}
 
 	// check, if a debugger is already installed
 
@@ -2685,7 +2694,6 @@ install_team_debugger(team_id teamID, port_id debuggerPort,
 	port_id oldDebuggerPort = -1;
 	port_id nubPort = -1;
 
-	TeamLocker teamLocker(team);
 	cpu_status state = disable_interrupts();
 	GRAB_TEAM_DEBUG_INFO_LOCK(team->debug_info);
 
@@ -2984,9 +2992,6 @@ _user_install_default_debugger(port_id debuggerPort)
 port_id
 _user_install_team_debugger(team_id teamID, port_id debuggerPort)
 {
-	if (geteuid() != 0 && team_geteuid(teamID) != geteuid())
-		return B_PERMISSION_DENIED;
-
 	return install_team_debugger(teamID, debuggerPort, -1, false, false);
 }
 

@@ -280,7 +280,18 @@ update_set_id_user_and_group(Team* team, const char* file)
 	if (status != B_OK)
 		return status;
 
+	if ((st.st_mode & (S_ISUID | S_ISGID)) == 0)
+		return B_OK;
+
 	TeamLocker teamLocker(team);
+
+	// Don't allow debugged teams to change IDs, unless the debugger team is root.
+	if ((atomic_get(&team->debug_info.flags) & B_TEAM_DEBUG_DEBUGGER_INSTALLED) != 0) {
+		port_info info;
+		if (get_port_info(team->debug_info.nub_port, &info) != B_OK
+				|| team_geteuid(info.team) != 0)
+			return B_NOT_ALLOWED;
+	}
 
 	if ((st.st_mode & S_ISUID) != 0) {
 		team->saved_set_uid = st.st_uid;
