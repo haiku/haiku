@@ -943,7 +943,7 @@ ModifiedPageQueue::StartWriter(const char* name)
 	}
 
 	fPageWriterCondition.Init("pgwr");
-	fLastAveragePageWriteDuration = 0;
+	fLastAveragePageWriteDuration = 1000;
 
 	char threadName[B_OS_NAME_LENGTH];
 	snprintf(threadName, sizeof(threadName), "page writer: %s", name);
