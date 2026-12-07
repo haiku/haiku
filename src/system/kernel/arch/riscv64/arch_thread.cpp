@@ -182,6 +182,9 @@ arch_setup_signal_frame(Thread *thread, struct sigaction *sa,
 	// dprintf("%s(%" B_PRId32 "(%s))\n", __func__, thread->id, thread->name);
 	iframe* frame = thread->arch_info.userFrame;
 
+	if (!IS_USER_ADDRESS(frame->sp))
+		return B_BAD_ADDRESS;
+
 	// fill signal context
 	signalFrameData->context.uc_mcontext.x[ 0] = frame->ra;
 	signalFrameData->context.uc_mcontext.x[ 1] = frame->sp;

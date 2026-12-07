@@ -254,6 +254,8 @@ arch_setup_signal_frame(Thread *thread, struct sigaction *sa,
 		panic("arch_setup_signal_frame(): No user iframe!");
 		return B_ERROR;
 	}
+	if (!IS_USER_ADDRESS(frame->usr_sp))
+		return B_BAD_ADDRESS;
 
 	// store the register state in signalFrameData->context.uc_mcontext
 	signalFrameData->context.uc_mcontext.r0   = frame->r0;

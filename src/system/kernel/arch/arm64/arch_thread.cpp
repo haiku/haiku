@@ -170,6 +170,9 @@ arch_setup_signal_frame(Thread *thread, struct sigaction *sa,
 	iframe_stack* iframes = &thread->arch_info.iframes;
 	iframe *frame = iframes->frames[iframes->index - 1];
 
+	if (!IS_USER_ADDRESS(frame->sp))
+		return B_BAD_ADDRESS;
+
 	memcpy(signalFrameData->context.uc_mcontext.x, frame->x, sizeof(frame->x));
 	signalFrameData->context.uc_mcontext.x[29] = frame->fp;
 	signalFrameData->context.uc_mcontext.lr = frame->lr;
