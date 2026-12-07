@@ -1694,7 +1694,9 @@ ipv4_send_data(net_protocol* _protocol, net_buffer* buffer)
 		if (route == NULL)
 			return ENETUNREACH;
 
-		return sDatalinkModule->send_routed_data(route, buffer);
+		status_t status = sDatalinkModule->send_routed_data(route, buffer);
+		sDatalinkModule->put_route(sDomain, route);
+		return status;
 	}
 
 	return sDatalinkModule->send_data(protocol, sDomain, buffer);
