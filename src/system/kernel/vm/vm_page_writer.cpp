@@ -732,8 +732,10 @@ ModifiedPageQueue::_PageWriter()
 		else
 			pagesSinceLastSuccessfulWrite = 0;
 
-		if (failedPages == 0 && numPages >= 8)
+		if (failedPages == 0 && numPages >= 8) {
 			fLastAveragePageWriteDuration = (system_time() - runStart) / numPages;
+			fLastAveragePageWriteDuration = max_c(fLastAveragePageWriteDuration, 1);
+		}
 
 		if (!IsOverQuota())
 			sUnderQuotaCondition.NotifyAll();
