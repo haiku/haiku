@@ -482,5 +482,6 @@ module_info *modules[] = {
 	(module_info *)&sWMIACPIDriverModule,
 	(module_info *)&gWMIAsusDriverModule,
 	(module_info *)&gWMIDeviceModule,
+	(module_info *)&gWMIQC71DriverModule,
 	NULL
 };

@@ -7,5 +7,6 @@ KernelAddon wmi :
 	WMIACPI.cpp
 	WMIAsus.cpp
 	WMIDevice.cpp
+	WMIQC71.cpp
 	;
 
