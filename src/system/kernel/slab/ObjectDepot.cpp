@@ -112,7 +112,7 @@ alloc_magazine(object_depot* depot, uint32 flags)
 	DepotMagazine* magazine = (DepotMagazine*)slab_internal_alloc(
 		sizeof(DepotMagazine) + depot->magazine_capacity * sizeof(void*),
 		flags);
-	if (magazine) {
+	if (magazine != NULL) {
 		magazine->next = NULL;
 		magazine->current_round = 0;
 		magazine->round_count = depot->magazine_capacity;
@@ -354,7 +354,8 @@ object_depot_store(object_depot* depot, void* object, uint32 flags)
 			interruptsLocker.Unlock();
 			readLocker.Unlock();
 
-			DepotMagazine* magazine = alloc_magazine(depot, flags);
+			DepotMagazine* magazine = alloc_magazine(depot,
+				flags | CACHE_DONT_WAIT_FOR_MEMORY);
 			if (magazine == NULL) {
 				depot->return_object(depot, depot->cookie, object, flags);
 				return;
