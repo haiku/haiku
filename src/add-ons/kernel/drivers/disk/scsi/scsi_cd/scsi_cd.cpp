@@ -142,7 +142,7 @@ test_capacity(cd_driver_info *info)
 
 	// Only try 1 second before the end (= 75 blocks)
 	while (offset > info->original_capacity - 75) {
-		size_t bytesTransferred;
+		size_t bytesTransferred = 0;
 		status_t status = sSCSIPeripheral->read_write(info->scsi_periph_device,
 			request, offset, numBlocks, entries, numEntries, false,
 			&bytesTransferred);
@@ -662,7 +662,7 @@ do_io(void* cookie, IOOperation* operation)
 
 	// TODO: this can go away as soon as we pushed the IOOperation to the upper
 	// layers - we can then set scsi_periph::io() as callback for the scheduler
-	size_t bytesTransferred;
+	size_t bytesTransferred = 0;
 	status_t status = sSCSIPeripheral->io(info->scsi_periph_device, operation,
 		&bytesTransferred);
 

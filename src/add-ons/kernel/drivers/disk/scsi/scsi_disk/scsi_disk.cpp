@@ -227,7 +227,7 @@ do_io(void* cookie, IOOperation* operation)
 
 	// TODO: this can go away as soon as we pushed the IOOperation to the upper
 	// layers - we can then set scsi_periph::io() as callback for the scheduler
-	size_t bytesTransferred;
+	size_t bytesTransferred = 0;
 	status_t status = sSCSIPeripheral->io(info->scsi_periph_device, operation,
 		&bytesTransferred);
 
