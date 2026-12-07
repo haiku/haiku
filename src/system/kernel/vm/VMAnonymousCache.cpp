@@ -422,11 +422,10 @@ public:
 			if (status == B_OK) {
 				fCache->_SwapBlockBuild(fPageIndex, fSlotIndex, 1);
 			} else {
+				swap_slot_dealloc(fSlotIndex, 1);
+
 				AutoLocker<VMCache> locker(fCache);
 				fCache->fAllocatedSwapSize -= B_PAGE_SIZE;
-				locker.Unlock();
-
-				swap_slot_dealloc(fSlotIndex, 1);
 			}
 		}
 
