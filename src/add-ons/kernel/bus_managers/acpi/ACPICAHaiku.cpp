@@ -857,9 +857,13 @@ AcpiOsExecute(ACPI_EXECUTE_TYPE type, ACPI_OSD_EXEC_CALLBACK  function,
 	}
 */
 
-	if (gDPC->queue_dpc(gDPCHandle, function, context) != B_OK) {
+	status_t status = gDPC->queue_dpc(gDPCHandle, function, context);
+	if (status != B_OK) {
 		DEBUG_FUNCTION_F("Serious failure in AcpiOsExecute! function: %p",
 			function);
+
+		if (status == B_NO_MEMORY)
+			return AE_LIMIT;
 		return AE_BAD_PARAMETER;
 	}
 	return AE_OK;
