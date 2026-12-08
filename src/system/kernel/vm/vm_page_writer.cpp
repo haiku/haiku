@@ -762,10 +762,12 @@ ModifiedPageQueue::_WriterThreadEntry(void* _this)
 	\param firstPage Offset (in page size units) of the first page in the range.
 	\param endPage End offset (in page size units) of the page range. The page
 		at this offset is not included.
+	\param testMapModifications Whether to invoke vm_test_map_modification()
+		to find modified pages that haven't yet been marked as modified.
 */
 status_t
 vm_page_write_modified_page_range(struct VMCache* cache, uint32 firstPage,
-	uint32 endPage)
+	uint32 endPage, bool testMapModifications)
 {
 	static const int32 kMaxPages = 256;
 	int32 maxPages = cache->MaxPagesPerWrite();
@@ -808,12 +810,14 @@ vm_page_write_modified_page_range(struct VMCache* cache, uint32 firstPage,
 			page = NULL;
 		}
 
+		if (page != NULL && page->busy)
+			page = NULL;
 		if (page != NULL) {
-			if (page->busy
-				|| (page->State() != PAGE_STATE_MODIFIED
-					&& !vm_test_map_modification(page))) {
+			bool modified = page->modified;
+			if (!modified && testMapModifications)
+				modified = vm_test_map_modification(page);
+			if (!modified)
 				page = NULL;
-			}
 		}
 
 		PageWriteWrapper* wrapper = NULL;
