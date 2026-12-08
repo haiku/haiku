@@ -223,11 +223,15 @@ put_fd(struct file_descriptor* descriptor)
 void
 close_fd(struct io_context* context, struct file_descriptor* descriptor)
 {
+	ASSERT(descriptor->open_count > 0);
+
 	// POSIX advisory locks need to be released when any file descriptor closes
 	if (fd_is_file(descriptor))
 		vfs_release_posix_lock(context, descriptor);
 
 	if (atomic_add(&descriptor->open_count, -1) == 1) {
+		ASSERT(atomic_test_and_set(&descriptor->open_count, INT16_MIN, 0) == 0);
+
 		vfs_unlock_vnode_if_locked(descriptor);
 
 		if (descriptor->ops != NULL && descriptor->ops->fd_close != NULL)
@@ -318,7 +322,6 @@ get_open_fd(const struct io_context* context, int fd)
 		return NULL;
 
 	atomic_add(&descriptor->open_count, 1);
-
 	return descriptor;
 }
 
