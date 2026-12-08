@@ -363,23 +363,22 @@ remove_fd(struct io_context* context, int fd)
 static int
 dup_fd(int fd, bool kernel)
 {
-	struct io_context* context = get_current_io_context(kernel);
-	struct file_descriptor* descriptor;
-	int status;
-
 	TRACE(("dup_fd: fd = %d\n", fd));
 
+	struct io_context* context = get_current_io_context(kernel);
+	WriteLocker locker(context->lock);
+
 	// Try to get the fd structure
-	descriptor = get_fd(context, fd);
+	struct file_descriptor* descriptor = get_fd(context, fd);
 	if (descriptor == NULL)
 		return B_FILE_ERROR;
 
 	// now put the fd in place
-	status = new_fd(context, descriptor);
+	int status = new_fd(context, descriptor);
 	if (status < 0) {
+		locker.Unlock();
 		put_fd(descriptor);
 	} else {
-		WriteLocker locker(context->lock);
 		fd_set_close_on_exec(context, status, false);
 		fd_set_close_on_fork(context, status, false);
 	}
@@ -473,6 +472,7 @@ dup_foreign_fd(team_id fromTeam, int fd, bool kernel)
 	BReference<Team> teamReference(team, true);
 
 	io_context* fromContext = team->io_context;
+	WriteLocker fromContextLocker(fromContext->lock);
 
 	// get the file descriptor
 	file_descriptor* descriptor = get_fd(fromContext, fd);
@@ -480,8 +480,15 @@ dup_foreign_fd(team_id fromTeam, int fd, bool kernel)
 		return B_FILE_ERROR;
 	FileDescriptorPutter descriptorPutter(descriptor);
 
+	// We need the FD to stay open after we unlock the context.
+	inc_fd_open_count(descriptor);
+
+	fromContextLocker.Unlock();
+
 	// create a new FD in the target I/O context
 	int result = new_fd(get_current_io_context(kernel), descriptor);
+	close_fd(fromContext, descriptor);
+
 	if (result >= 0) {
 		// the descriptor reference belongs to the slot, now
 		descriptorPutter.Detach();
