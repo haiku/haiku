@@ -76,7 +76,7 @@ public:
 private:
 			addrinfo*			fInfo;
 			status_t			fStatus;
-
+	static const bigtime_t		kCacheEntryLifetime;
 
 	struct CacheEntry {
 		CacheEntry(int family, const char* address, const char* service,
@@ -86,6 +86,7 @@ private:
 			fAddress(address),
 			fService(service),
 			fFlags(flags),
+			fExpiresAfter(system_time() + kCacheEntryLifetime),
 			fResolver(resolver, false)
 		{
 		}
@@ -100,6 +101,7 @@ private:
 		BString fAddress;
 		BString fService;
 		uint32 fFlags;
+		bigtime_t fExpiresAfter;
 
 		BReference<const BNetworkAddressResolver> fResolver;
 	};

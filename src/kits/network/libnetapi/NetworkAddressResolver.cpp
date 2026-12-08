@@ -14,6 +14,10 @@
 #include <NetworkAddress.h>
 
 
+const bigtime_t BNetworkAddressResolver::kCacheEntryLifetime = 60 * 1000000LL;
+	// after this much the cache entry gets discarded as too old
+
+
 static bool
 strip_port(BString& host, BString& port)
 {
@@ -308,9 +312,11 @@ BNetworkAddressResolver::Resolve(int family, const char* address,
 	for (int i = 0; i < sCacheMap.CountItems(); i++) {
 		CacheEntry* entry = sCacheMap.ItemAt(i);
 		if (entry->Matches(family, address, service, flags)) {
+			if (entry->fExpiresAfter < system_time()) {
+				delete sCacheMap.RemoveItemAt(i);
+				break;
+			}
 			// This entry is now the MRU, move to end of list.
-			// TODO if the item is old (more than 1 minute), it should be
-			// dropped and a new request made.
 			sCacheMap.MoveItem(i, sCacheMap.CountItems());
 			return entry->fResolver;
 		}
@@ -328,7 +334,7 @@ BNetworkAddressResolver::Resolve(int family, const char* address,
 			service, flags, resolver);
 
 		locker.Lock();
-		// TODO adjust capacity. Chrome uses 256 entries with a timeout of
+		// Adjust capacity. Chrome uses 256 entries with a timeout of
 		// 1 minute, IE uses 1000 entries with a timeout of 30 seconds.
 		if (sCacheMap.CountItems() > 255)
 			delete sCacheMap.RemoveItemAt(0);
