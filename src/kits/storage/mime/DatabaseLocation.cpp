@@ -356,13 +356,19 @@ DatabaseLocation::GetAppHint(const char* type, entry_ref& _ref)
 	if (type == NULL)
 		return B_BAD_VALUE;
 
-	char path[B_PATH_NAME_LENGTH];
+	char path[B_PATH_NAME_LENGTH + 1];
 	BEntry entry;
-	ssize_t status = ReadAttribute(type, kAppHintAttr, path, B_PATH_NAME_LENGTH,
+	ssize_t bytesRead = ReadAttribute(type, kAppHintAttr, path, B_PATH_NAME_LENGTH,
 		kAppHintType);
 
-	if (status >= B_OK)
+	status_t status = B_OK;
+	if (bytesRead < 0)
+		status = bytesRead;
+
+	if (status == B_OK) {
+		path[bytesRead] = '\0';
 		status = entry.SetTo(path);
+	}
 	if (status == B_OK)
 		status = entry.GetRef(&_ref);
 
@@ -422,10 +428,14 @@ DatabaseLocation::GetAttributesInfo(const char* type, BMessage& _info)
 status_t
 DatabaseLocation::GetShortDescription(const char* type, char* description)
 {
-	ssize_t result = ReadAttribute(type, kShortDescriptionAttr, description,
-		B_MIME_TYPE_LENGTH, kShortDescriptionType);
+	ssize_t bytesRead = ReadAttribute(type, kShortDescriptionAttr, description,
+		B_MIME_TYPE_LENGTH - 1, kShortDescriptionType);
 
-	return result >= 0 ? B_OK : result;
+	if (bytesRead >= 0) {
+		description[bytesRead] = '\0';
+		return B_OK;
+	}
+	return bytesRead;
 }
 
 
@@ -447,10 +457,14 @@ DatabaseLocation::GetShortDescription(const char* type, char* description)
 status_t
 DatabaseLocation::GetLongDescription(const char* type, char* description)
 {
-	ssize_t result = ReadAttribute(type, kLongDescriptionAttr, description,
-		B_MIME_TYPE_LENGTH, kLongDescriptionType);
+	ssize_t bytesRead = ReadAttribute(type, kLongDescriptionAttr, description,
+		B_MIME_TYPE_LENGTH - 1, kLongDescriptionType);
 
-	return result >= 0 ? B_OK : result;
+	if (bytesRead >= 0) {
+		description[bytesRead] = '\0';
+		return B_OK;
+	}
+	return bytesRead;
 }
 
 
@@ -685,12 +699,15 @@ status_t
 DatabaseLocation::GetPreferredApp(const char* type, char* signature,
 	app_verb verb)
 {
-	// Since B_OPEN is the currently the only app_verb, it is essentially
-	// ignored
-	ssize_t result = ReadAttribute(type, kPreferredAppAttr, signature,
-		B_MIME_TYPE_LENGTH, kPreferredAppType);
+	// Since B_OPEN is the currently the only app_verb, it is essentially ignored
+	ssize_t bytesRead = ReadAttribute(type, kPreferredAppAttr, signature,
+		B_MIME_TYPE_LENGTH - 1, kPreferredAppType);
 
-	return result >= 0 ? B_OK : result;
+	if (bytesRead >= 0) {
+		signature[bytesRead] = '\0';
+		return B_OK;
+	}
+	return bytesRead;
 }
 
 

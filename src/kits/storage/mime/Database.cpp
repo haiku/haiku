@@ -201,15 +201,15 @@ Database::_SetStringValue(const char *type, int32 what, const char* attribute,
 		return B_BAD_VALUE;
 
 	char oldValue[maxLength];
-	status_t status = fLocation->ReadAttribute(type, attribute, oldValue,
+	ssize_t bytesRead = fLocation->ReadAttribute(type, attribute, oldValue,
 		maxLength, attributeType);
-	if (status >= B_OK && !strcmp(value, oldValue)) {
+	if (bytesRead == (ssize_t)length && strncmp(value, oldValue, length) == 0) {
 		// nothing has changed, no need to write back the data
 		return B_OK;
 	}
 
 	bool didCreate = false;
-	status = fLocation->WriteAttribute(type, attribute, value, length + 1,
+	status_t status = fLocation->WriteAttribute(type, attribute, value, length + 1,
 		attributeType, &didCreate);
 
 	if (status == B_OK) {
