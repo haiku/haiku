@@ -134,7 +134,7 @@ Bitmap::GetLowestContiguousClear(size_t count, size_t fromIndex) const
 ssize_t
 Bitmap::GetHighestSet() const
 {
-	size_t i = fElementsCount - 1;
+	ssize_t i = fElementsCount - 1;
 	while (i >= 0 && fBits[i] == 0)
 		i--;
 
