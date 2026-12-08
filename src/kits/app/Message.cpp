@@ -1191,7 +1191,7 @@ BMessage::_Reference()
 		return result;
 
 	if (areaInfo.team != BPrivate::current_team()
-			|| areaInfo.size < (size_t)FlattenedSize()
+			|| areaInfo.size < ((size_t)FlattenedSize() - sizeof(message_header))
 			|| (areaInfo.protection & B_WRITE_AREA) == 0
 			|| strcmp(areaInfo.name, kMessageDataAreaName) != 0)
 		return B_BAD_VALUE;
