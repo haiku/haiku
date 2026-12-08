@@ -717,12 +717,12 @@ remove_thread_from_team(Team *team, Thread *thread)
 static status_t
 enter_userspace(Thread* thread, UserThreadEntryArguments* args)
 {
-	status_t error = arch_thread_init_tls(thread);
-	if (error != B_OK) {
+	status_t status = arch_thread_init_tls(thread);
+	if (status != B_OK) {
 		dprintf("Failed to init TLS for new userland thread \"%s\" (%" B_PRId32
 			")\n", thread->name, thread->id);
 		free(args->forkArgs);
-		return error;
+		return status;
 	}
 
 	user_debug_update_new_thread_flags(thread);
@@ -751,13 +751,19 @@ enter_userspace(Thread* thread, UserThreadEntryArguments* args)
 	} else {
 		// This is a fork()ed thread.
 
+		addr_t* userTls = (addr_t*)thread->user_local_storage;
+		status = lock_memory(userTls, sizeof(tls), B_READ_DEVICE);
+		if (status != B_OK)
+			return status;
+
 		// Update select TLS values, do not clear the whole array.
 		arch_cpu_enable_user_access();
-		addr_t* userTls = (addr_t*)thread->user_local_storage;
 		ASSERT(userTls[TLS_BASE_ADDRESS_SLOT] == thread->user_local_storage);
 		userTls[TLS_THREAD_ID_SLOT] = tls[TLS_THREAD_ID_SLOT];
 		userTls[TLS_USER_THREAD_SLOT] = tls[TLS_USER_THREAD_SLOT];
 		arch_cpu_disable_user_access();
+
+		unlock_memory(userTls, sizeof(tls), B_READ_DEVICE);
 
 		// Copy the fork args onto the stack and free them.
 		arch_fork_arg archArgs = *args->forkArgs;
