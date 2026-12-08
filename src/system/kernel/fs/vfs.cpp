@@ -10269,6 +10269,8 @@ _user_change_root(const char* userPath)
 	status_t status = path_to_vnode(path, true, vnode, NULL, false);
 	if (status != B_OK)
 		return status;
+	if (!S_ISDIR(vnode->Type()))
+		return B_NOT_A_DIRECTORY;
 
 	// set the new root
 	struct io_context* context = get_current_io_context(false);
