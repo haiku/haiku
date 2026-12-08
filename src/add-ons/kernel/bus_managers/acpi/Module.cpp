@@ -103,6 +103,10 @@ acpi_enumerate_child_devices(device_node* node, const char* root)
 						acpi_enumerate_child_devices(node, result);
 						break;
 					}
+					if (strncmp(result, "\\_SB_.BAT", 9) == 0) {
+						// Always publish battery devices, no matter what their _STA returns.
+						status = ACPI_STA_DEVICE_FUNCTIONING;
+					}
 					if ((status & (ACPI_STA_DEVICE_PRESENT | ACPI_STA_DEVICE_FUNCTIONING)) == 0) {
 						// Device is neither PRESENT nor FUNCTIONING:
 						// completely skip this device and also its children.
