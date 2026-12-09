@@ -24,6 +24,7 @@
 #include <util/list.h>
 #include <util/DoublyLinkedList.h>
 #include <util/MultiHashTable.h>
+#include <util/Vector.h>
 
 #include <netinet/in.h>
 #include <netinet/ip.h>
@@ -700,13 +701,16 @@ deliver_multicast(net_protocol_module_info* module, net_buffer* buffer,
 	if (module->deliver_data == NULL)
 		return false;
 
-	MutexLocker _(sMulticastGroupsLock);
-
 	sockaddr_in* multicastAddr = (sockaddr_in*)buffer->destination;
 
 	uint32 index = buffer->index;
 	if (buffer->interface_address != NULL)
 		index = buffer->interface_address->interface->index;
+
+	net_socket* socketToRelease = NULL;
+	Vector<net_socket*> socketsToRelease;
+
+	MutexLocker locker(sMulticastGroupsLock);
 
 	MulticastState::ValueIterator it = sMulticastState->Lookup(std::make_pair(
 		&multicastAddr->sin_addr, index));
@@ -723,7 +727,15 @@ deliver_multicast(net_protocol_module_info* module, net_buffer* buffer,
 
 		if (state->FilterAccepts(buffer)) {
 			net_protocol* protocol = ipProtocol;
-			if (protocol->module != module) {
+			net_socket* socket = ipProtocol->socket;
+
+			// make sure the socket isn't being destroyed
+			if (!sSocketModule->acquire_socket(socket)) {
+				protocol = NULL;
+				socket = NULL;
+			}
+
+			if (protocol != NULL && protocol->module != module) {
 				// as multicast filters are installed with an IPv4 protocol
 				// reference, we need to go and find the appropriate instance
 				// related to the 'receiving protocol' with module 'module'.
@@ -737,8 +749,23 @@ deliver_multicast(net_protocol_module_info* module, net_buffer* buffer,
 				module->deliver_data(protocol, buffer);
 				count++;
 			}
+
+			if (socket != NULL) {
+				if (socketToRelease == NULL)
+					socketToRelease = socket;
+				else
+					socketsToRelease.Add(socket);
+			}
 		}
 	}
+
+	// We must release sockets without the multicast lock held.
+	locker.Unlock();
+
+	if (socketToRelease != NULL)
+		sSocketModule->release_socket(socketToRelease);
+	for (int32 i = 0; i < socketsToRelease.Count(); i++)
+		sSocketModule->release_socket(socketsToRelease[i]);
 
 	return count > 0;
 }
