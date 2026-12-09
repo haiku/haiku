@@ -832,7 +832,9 @@ Inode::Open(int openMode)
 
 	if (fReaderCount > 0 && fWriterCount > 0) {
 		TRACE("Inode %p::Open(): fifo becomes active\n", this);
-		fBuffer.CreateBuffer();
+		status_t status = fBuffer.CreateBuffer();
+		if (status != B_OK)
+			return status;
 		fActive = true;
 
 		// notify all waiting writers that they can start
