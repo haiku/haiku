@@ -177,7 +177,7 @@ smbios_scan()
 
 	phys_addr_t tablePhysAddr = 0;
 	size_t tablePhysLength = 0;
-	void* table;
+	void* table = NULL;
 	status_t status;
 	uint8* tableEnd;
 
@@ -234,6 +234,7 @@ smbios_scan()
 		sHardwareProduct);
 err:
 	delete_area(smbiosArea);
+	free(table);
 }
 
 
