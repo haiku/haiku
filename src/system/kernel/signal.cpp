@@ -2540,10 +2540,14 @@ _user_set_signal_stack(const stack_t* newUserStack, stack_t* oldUserStack)
 				return B_NO_MEMORY;
 			if (onStack)
 				return B_NOT_ALLOWED;
-			if (!IS_USER_ADDRESS(newStack.ss_sp))
+
+			const addr_t stackBase = (addr_t)newStack.ss_sp;
+			if ((stackBase + newStack.ss_size) < stackBase
+					|| !IS_USER_ADDRESS(stackBase)
+					|| !IS_USER_ADDRESS(stackBase + newStack.ss_size))
 				return B_BAD_VALUE;
 
-			thread->signal_stack_base = (addr_t)newStack.ss_sp;
+			thread->signal_stack_base = stackBase;
 			thread->signal_stack_size = newStack.ss_size;
 			thread->signal_stack_enabled = true;
 		} else
