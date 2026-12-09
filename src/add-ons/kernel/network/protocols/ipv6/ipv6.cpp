@@ -1275,6 +1275,9 @@ ipv6_send_routed_data(net_protocol* _protocol, struct net_route* route,
 	if (route == NULL)
 		return B_BAD_VALUE;
 
+	if (buffer->size > IPV6_MAXPACKET)
+		return EMSGSIZE;
+
 	ipv6_protocol* protocol = (ipv6_protocol*)_protocol;
 	net_interface* interface = route->interface_address->interface;
 	uint8 protocolNumber;
@@ -1304,9 +1307,6 @@ ipv6_send_routed_data(net_protocol* _protocol, struct net_route* route,
 	NetBufferPrepend<ip6_hdr> header(buffer);
 	if (header.Status() != B_OK)
 		return header.Status();
-
-	if (buffer->size > 0xffff)
-		return EMSGSIZE;
 
 	uint32 flowinfo = 0;
 		// TODO: fill in the flow id from somewhere
