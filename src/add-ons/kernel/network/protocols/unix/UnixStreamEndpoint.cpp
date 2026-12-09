@@ -292,6 +292,9 @@ UnixStreamEndpoint::Connect(const struct sockaddr* _address)
 	ObjectDeleter<UnixFifo> fifoDeleter(fifo);
 	ObjectDeleter<UnixFifo> peerFifoDeleter(peerFifo);
 
+	if (!fifoDeleter.IsSet() || !peerFifoDeleter.IsSet())
+		RETURN_ERROR(B_NO_MEMORY);
+
 	status_t error;
 	if ((error = fifo->Init()) != B_OK || (error = peerFifo->Init()) != B_OK)
 		return error;
