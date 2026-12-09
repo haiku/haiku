@@ -214,10 +214,9 @@ icmp6_close(net_protocol *protocol)
 }
 
 
-status_t
+void
 icmp6_free(net_protocol *protocol)
 {
-	return B_OK;
 }
 
 

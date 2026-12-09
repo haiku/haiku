@@ -330,10 +330,9 @@ link_close(net_protocol* protocol)
 }
 
 
-static status_t
+static void
 link_free(net_protocol* protocol)
 {
-	return B_OK;
 }
 
 

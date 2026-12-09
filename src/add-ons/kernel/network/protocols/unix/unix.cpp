@@ -123,10 +123,10 @@ unix_close(net_protocol *_protocol)
 }
 
 
-status_t
+void
 unix_free(net_protocol *_protocol)
 {
-	return ((UnixEndpoint*)_protocol)->Free();
+	((UnixEndpoint*)_protocol)->Free();
 }
 
 

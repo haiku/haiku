@@ -1036,10 +1036,9 @@ ipv6_close(net_protocol* _protocol)
 }
 
 
-status_t
+void
 ipv6_free(net_protocol* protocol)
 {
-	return B_OK;
 }
 
 

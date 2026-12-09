@@ -131,7 +131,7 @@ UnixStreamEndpoint::Close()
 }
 
 
-status_t
+void
 UnixStreamEndpoint::Free()
 {
 	TRACE("[%" B_PRId32 "] %p->UnixStreamEndpoint::Free()\n", find_thread(NULL),
@@ -140,8 +140,6 @@ UnixStreamEndpoint::Free()
 	UnixStreamEndpointLocker locker(this);
 
 	_UnsetReceiveFifo();
-
-	RETURN_ERROR(B_OK);
 }
 
 

@@ -40,7 +40,7 @@ public:
 
 			status_t			Open() override;
 			status_t			Close() override;
-			status_t			Free() override;
+			void				Free() override;
 
 			status_t			Bind(const struct sockaddr* _address) override;
 			status_t			Unbind() override;

@@ -45,7 +45,7 @@ public:
 
 	virtual	status_t			Open() = 0;
 	virtual	status_t			Close() = 0;
-	virtual	status_t			Free() = 0;
+	virtual	void				Free() = 0;
 
 	virtual	status_t			Bind(const struct sockaddr* _address) = 0;
 	virtual	status_t			Unbind() = 0;

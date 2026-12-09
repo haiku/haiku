@@ -73,10 +73,10 @@ l2cap_close(net_protocol* protocol)
 }
 
 
-status_t
+void
 l2cap_free(net_protocol* protocol)
 {
-	return ((L2capEndpoint*)protocol)->Free();
+	((L2capEndpoint*)protocol)->Free();
 }
 
 

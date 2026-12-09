@@ -75,7 +75,7 @@ struct net_protocol_module_info {
 
 	status_t	(*open)(net_protocol* self);
 	status_t	(*close)(net_protocol* self);
-	status_t	(*free)(net_protocol* self);
+	void		(*free)(net_protocol* self);
 
 	status_t	(*connect)(net_protocol* self, const struct sockaddr* address);
 	status_t	(*accept)(net_protocol* self, net_socket** _acceptedSocket);
