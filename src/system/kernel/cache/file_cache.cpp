@@ -822,6 +822,7 @@ do_cache_io(void* _cacheRef, off_t offset, addr_t buffer,
 	status_t status = B_OK;
 	while (bytesLeft > 0) {
 		// periodic rechecks
+		page_num_t toModified = 0;
 		if ((pagesProcessed % MAX_IO_VECS) == 0) {
 			// Re-evaluate the low memory situation and select the
 			// read/write hook accordingly
@@ -839,38 +840,40 @@ do_cache_io(void* _cacheRef, off_t offset, addr_t buffer,
 				// next set of pages. The situation can change while we have locks
 				// released, but since the modified quota is "best effort" anyway
 				// as mapped pages may be modified at any time, that's acceptable.
-				page_num_t toModified = 0;
 				for (size_t i = 0; i < bytesLeft && i < (B_PAGE_SIZE * MAX_IO_VECS);
 						i += B_PAGE_SIZE) {
 					vm_page* page = cache->LookupPage(offset + i);
 					if (page == NULL || page->State() != PAGE_STATE_MODIFIED)
 						toModified++;
 				}
+			}
+		}
 
+		// check if this page is already in memory
+		vm_page* page = cache->LookupPage(offset);
+		if (toModified > 0 || page != NULL) {
+			// We may need to wait for the modified queue to go under quota, or
+			// for the page to become unbusy. In either case, we need to unlock
+			// the cache. Before we do that, we need to satisfy the request of
+			// the pages we didn't get yet (to make sure no one else interferes
+			// in the meantime).
+			status = satisfy_cache_io(ref, function, offset,
+				buffer, useBuffer, pageOffset, bytesLeft, reservePages,
+				lastOffset, lastBuffer, lastPageOffset, lastLeft,
+				lastReservedPages, &reservation);
+			if (status != B_OK)
+				return partial(status);
+
+			if (toModified > 0) {
 				locker.Unlock();
 				status = modifiedQueue->WaitIfOverQuota(toModified, 0, B_CAN_INTERRUPT);
 				locker.Lock();
 				if (status != B_OK)
 					return partial(status);
 			}
-		}
 
-		// check if this page is already in memory
-		vm_page* page = cache->LookupPage(offset);
-		if (page != NULL) {
-			// The page may be busy - since we need to unlock the cache sometime
-			// in the near future, we need to satisfy the request of the pages
-			// we didn't get yet (to make sure no one else interferes in the
-			// meantime).
-			status = satisfy_cache_io(ref, function, offset,
-				buffer, useBuffer, pageOffset, bytesLeft, reservePages,
-				lastOffset, lastBuffer, lastPageOffset, lastLeft,
-				lastReservedPages, &reservation);
-			if (status != B_OK)
-				return status;
-
-			// Since satisfy_cache_io() unlocks the cache, we need to look up
-			// the page again.
+			// Since satisfy_cache_io() unlocks the cache, we always need
+			// to look up the page again.
 			page = cache->LookupPage(offset);
 			if (page != NULL && page->busy) {
 				cache->WaitForPageEvents(page, PAGE_EVENT_NOT_BUSY, true);
