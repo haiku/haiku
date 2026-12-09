@@ -610,9 +610,17 @@ Inode::ReadDataFromBuffer(void* data, size_t* _length, bool nonBlocking,
 		TRACE("Inode %p::%s(): wait for request %p to become the first "
 			"request.\n", this, __FUNCTION__, &request);
 
+		// check the list with the lock held before waiting
+		InterruptsSpinLocker readRequestsLocker(fReadRequestsLock);
+		if (fReadRequests.Head() != &request)
+			request.SetNotified(false);
+		readRequestsLocker.Unlock();
+
 		error = WaitForReadRequest(request);
 		if (error != B_OK)
 			return error;
+
+		ASSERT(fReadRequests.Head() == &request);
 	}
 
 	while (dataSize > 0) {
