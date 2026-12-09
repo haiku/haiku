@@ -174,7 +174,7 @@ smbios_scan()
 			smbios3 = (struct smbios3 *)p;
 			if (smbios3->version.major != 3)
 				smbios3 = NULL;
-			if (smbios3->entry_point_length < sizeof(struct smbios3))
+			else if (smbios3->entry_point_length < sizeof(struct smbios3))
 				smbios3 = NULL;
 			// TODO: Validate checksum?
 
@@ -184,7 +184,7 @@ smbios_scan()
 			smbios = (struct smbios *)p;
 			if (smbios->version.major != 2)
 				smbios = NULL;
-			if (memcmp(smbios->dmi_anchor_string, SMBIOS_DMI_ANCHOR, 5) != 0)
+			else if (memcmp(smbios->dmi_anchor_string, SMBIOS_DMI_ANCHOR, 5) != 0)
 				smbios = NULL;
 			// TODO: Validate checksums?
 		}
