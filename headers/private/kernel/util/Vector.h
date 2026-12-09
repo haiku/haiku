@@ -205,7 +205,6 @@ _VECTOR_CLASS_NAME::Vector(size_t chunkSize)
 {
 	if (fChunkSize == 0 || fChunkSize > kMaximalChunkSize)
 		fChunkSize = kDefaultChunkSize;
-	_Resize(0);
 }
 
 // destructor
