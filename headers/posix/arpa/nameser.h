@@ -501,6 +501,7 @@ typedef enum __ns_cert_types {
 #define ns_initparse		__ns_initparse
 #define ns_skiprr			__ns_skiprr
 #define ns_parserr			__ns_parserr
+#define ns_parserr2			__ns_parserr2
 #define	ns_sprintrr			__ns_sprintrr
 #define	ns_sprintrrf		__ns_sprintrrf
 #define	ns_format_ttl		__ns_format_ttl
@@ -509,7 +510,9 @@ typedef enum __ns_cert_types {
 #define	ns_name_ntol		__ns_name_ntol
 #define	ns_name_ntop		__ns_name_ntop
 #define	ns_name_pton		__ns_name_pton
+#define	ns_name_pton2		__ns_name_pton2
 #define	ns_name_unpack		__ns_name_unpack
+#define	ns_name_unpack2		__ns_name_unpack2
 #define	ns_name_pack		__ns_name_pack
 #define	ns_name_compress	__ns_name_compress
 #define	ns_name_uncompress	__ns_name_uncompress
@@ -544,6 +547,7 @@ void	ns_put32(uint32_t, unsigned char *);
 int		ns_initparse(const unsigned char *, int, ns_msg *);
 int		ns_skiprr(const unsigned char *, const unsigned char *, ns_sect, int);
 int		ns_parserr(ns_msg *, ns_sect, int, ns_rr *);
+int		ns_parserr2(ns_msg *, ns_sect, int, ns_rr2 *);
 int		ns_sprintrr(const ns_msg *, const ns_rr *,
 			const char *, const char *, char *, size_t);
 int		ns_sprintrrf(const unsigned char *, size_t, const char *,
@@ -556,8 +560,12 @@ uint32_t ns_datetosecs(const char *cp, int *errp);
 int		ns_name_ntol(const unsigned char *, unsigned char *, size_t);
 int		ns_name_ntop(const unsigned char *, char *, size_t);
 int		ns_name_pton(const char *, unsigned char *, size_t);
+int		ns_name_pton2(const char *, u_char *, size_t, size_t *);
 int		ns_name_unpack(const unsigned char *, const unsigned char *,
 			const unsigned char *, unsigned char *, size_t);
+int		ns_name_unpack2(const u_char *, const u_char *,
+			const u_char *, u_char *, size_t,
+			size_t *);
 int		ns_name_pack(const unsigned char *, unsigned char *, int,
 			const unsigned char **, const unsigned char **);
 int		ns_name_uncompress(const unsigned char *, const unsigned char *,
