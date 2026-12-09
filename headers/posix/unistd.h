@@ -437,7 +437,6 @@ extern void		_exit(int status) __attribute__ ((noreturn));
 extern pid_t	tcgetpgrp(int fd);
 extern int		tcsetpgrp(int fd, pid_t pgrpid);
 
-extern int		brk(void *addr);
 extern void		*sbrk(intptr_t increment);
 
 extern unsigned	int	alarm(unsigned int seconds);
