@@ -21,6 +21,7 @@
 class BBitmap;
 class BMessage;
 class BMessenger;
+class BAutolock;
 struct QueueEntry;
 
 
@@ -65,7 +66,7 @@ private:
 	static	status_t			_QueueWorkerThread(void* self);
 
 			status_t			_RetrieveImage(QueueEntry* entry,
-									CacheEntry** _entry);
+									CacheEntry** _entry, BAutolock& locker);
 			void				_NotifyListeners(CacheEntry* entry,
 									QueueEntry* queueEntry);
 			void				_NotifyTarget(CacheEntry* entry,

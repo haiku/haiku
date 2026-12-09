@@ -193,25 +193,30 @@ ImageCache::_QueueWorkerThread(void* _self)
 
 	// get next queue entry
 	while (true) {
-		self->fLocker.Lock();
-		if (self->fQueue.empty()) {
-			self->fLocker.Unlock();
+		BAutolock locker(self->fLocker);
+		if (self->fQueue.empty())
 			break;
-		}
 
 		QueueEntry* entry = *self->fQueue.begin();
 		TRACE("%ld: got entry %s from queue.\n", find_thread(NULL),
 			entry->ref.name);
 		self->fQueue.pop_front();
-		self->fLocker.Unlock();
+		locker.Unlock();
 
 		CacheEntry* cacheEntry = NULL;
-		entry->status = self->_RetrieveImage(entry, &cacheEntry);
+		entry->status = self->_RetrieveImage(entry, &cacheEntry, locker);
 
-		self->fLocker.Lock();
+		if (!locker.IsLocked()) {
+			// _RetrieveImage() returns with the lock held on success, to prevent
+			// other threads from potentially evicting our newly-cached entry
+			// before we have a chance to use it. But we need the lock on failure,
+			// too, so reacquire it here if necessary.
+			locker.Lock();
+		}
+
 		self->fQueueMap.erase(std::make_pair(entry->ref, entry->page));
 		self->_NotifyListeners(cacheEntry, entry);
-		self->fLocker.Unlock();
+		locker.Unlock();
 
 		delete entry;
 	}
@@ -223,7 +228,7 @@ ImageCache::_QueueWorkerThread(void* _self)
 
 
 status_t
-ImageCache::_RetrieveImage(QueueEntry* queueEntry, CacheEntry** _entry)
+ImageCache::_RetrieveImage(QueueEntry* queueEntry, CacheEntry** _entry, BAutolock& locker)
 {
 	CacheEntry* entry = new(std::nothrow) CacheEntry();
 	if (entry == NULL)
@@ -314,7 +319,7 @@ ImageCache::_RetrieveImage(QueueEntry* queueEntry, CacheEntry** _entry)
 	deleter.Detach();
 	*_entry = entry;
 
-	BAutolock locker(fLocker);
+	locker.Lock();
 
 	fCacheMap.insert(std::make_pair(
 		std::make_pair(entry->ref, entry->page), entry));
