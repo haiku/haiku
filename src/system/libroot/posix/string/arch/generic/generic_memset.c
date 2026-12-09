@@ -18,7 +18,7 @@ memset(void* dest, int _value, size_t count)
 	uint8_t value = _value;
 
 	// GCC and Clang optimize better without this extra loop.
-#if !defined(__GCC__)
+#if !defined(__GNUC__)
 	if (count > sizeof(size_t)) {
 		while (count > 0 && MISALIGNMENT(d, size_t) != 0) {
 			*d = value;

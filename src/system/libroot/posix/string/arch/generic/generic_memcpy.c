@@ -21,7 +21,7 @@ memcpy(void* restrict dest, const void* restrict source, size_t count)
 	const uint8_t* s = (const uint8_t*)source;
 
 	// GCC and Clang optimize better without this extra loop.
-#if !defined(__GCC__)
+#if !defined(__GNUC__)
 	if (MISALIGNMENT(d, size_t) == MISALIGNMENT(s, size_t)) {
 		while (count > 0 && MISALIGNMENT(d, size_t) != 0) {
 			*d = *s;
