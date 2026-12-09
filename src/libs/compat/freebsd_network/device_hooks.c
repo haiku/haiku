@@ -352,6 +352,9 @@ compat_control(void *cookie, uint32 op, void *arg, size_t length)
 
 		case SIOCGIFSTATS:
 		{
+			if (!IS_KERNEL_ADDRESS(arg))
+				return B_BAD_ADDRESS;
+
 			struct ifreq_stats stats;
 			stats.receive.packets = ifp->if_data.ifi_ipackets;
 			stats.receive.errors = ifp->if_data.ifi_ierrors;
@@ -372,6 +375,9 @@ compat_control(void *cookie, uint32 op, void *arg, size_t length)
 		case SIOCSIFMEDIA:
 		case SIOCSIFMTU:
 		{
+			if (!IS_KERNEL_ADDRESS(arg))
+				return B_BAD_ADDRESS;
+
 			IFF_LOCKGIANT(ifp);
 			status = ifp->if_ioctl(ifp, op, (caddr_t)arg);
 			IFF_UNLOCKGIANT(ifp);
