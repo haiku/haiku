@@ -28,7 +28,7 @@ typedef uint32_t in_addr_t;
 #		define htonl(x) ((uint32_t)htobe32(x))
 #		define ntohl(x) ((uint32_t)be32toh(x))
 #		define htons(x) ((uint16_t)htobe16(x))
-#		define ntohs(x) ((uint32_t)be16toh(x))
+#		define ntohs(x) ((uint16_t)be16toh(x))
 #	elif BYTE_ORDER == BIG_ENDIAN
 #		define htonl(x) (x)
 #		define ntohl(x) (x)
