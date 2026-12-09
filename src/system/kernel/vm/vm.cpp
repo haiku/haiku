@@ -2305,7 +2305,7 @@ _vm_map_file(team_id team, const char* name, void** _address,
 	// The FD must open for reading at any rate. For shared mapping with write
 	// access, additionally the FD must be open for writing.
 	if ((openMode & O_ACCMODE) == O_WRONLY
-		|| (mapping == REGION_NO_PRIVATE_MAP
+		|| ((protection & B_SHARED_AREA) != 0
 			&& (protection & (B_WRITE_AREA | B_KERNEL_WRITE_AREA)) != 0
 			&& (openMode & O_ACCMODE) == O_RDONLY)) {
 		return EACCES;
