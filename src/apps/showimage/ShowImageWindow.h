@@ -11,6 +11,7 @@
 #define SHOW_IMAGE_WINDOW_H
 
 
+#include <MimeType.h>
 #include <NumberFormat.h>
 #include <ToolBar.h>
 #include <Window.h>
@@ -24,7 +25,6 @@ class BMenu;
 class BMenuBar;
 class BMenuItem;
 class BMessageRunner;
-class BMimeType;
 class BScrollBar;
 
 class ShowImageView;
@@ -145,7 +145,7 @@ private:
 			PrintOptions		fPrintOptions;
 
 			BString				fImageType;
-			BMimeType*			fMimeType;
+			BMimeType			fMimeType;
 
 			BMessageRunner*		fSlideShowRunner;
 			bigtime_t			fSlideShowDelay;

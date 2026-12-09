@@ -300,6 +300,8 @@ ShowImageWindow::ShowImageWindow(BRect frame, const entry_ref& ref,
 ShowImageWindow::~ShowImageWindow()
 {
 	_StopSlideShow();
+
+	delete fPrintSettings;
 }
 
 
@@ -390,7 +392,7 @@ ShowImageWindow::_BuildViewMenu(BMenu* menu, bool popupMenu)
 void
 ShowImageWindow::_UpdateOpenWithMenu(BMenu* menu)
 {
-	update_supporting_apps_menu(menu, fMimeType, MSG_OPEN_WITH, this);
+	update_supporting_apps_menu(menu, &fMimeType, MSG_OPEN_WITH, this);
 }
 
 
@@ -693,7 +695,7 @@ ShowImageWindow::MessageReceived(BMessage* message)
 				Show();
 			}
 
-			fMimeType = new BMimeType(message->FindString("mime"));
+			fMimeType.SetTo(message->FindString("mime"));
 			_UpdateOpenWithMenu(fOpenWithMenu);
 			_UpdateRatingMenu();
 			// Set width and height attributes of the currently showed file.
