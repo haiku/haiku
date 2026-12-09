@@ -475,10 +475,10 @@ dup_foreign_fd(team_id fromTeam, int fd, bool kernel)
 	BReference<Team> teamReference(team, true);
 
 	io_context* fromContext = team->io_context;
-	WriteLocker fromContextLocker(fromContext->lock);
+	ReadLocker fromContextLocker(fromContext->lock);
 
 	// get the file descriptor
-	file_descriptor* descriptor = get_fd(fromContext, fd);
+	file_descriptor* descriptor = get_fd_locked(fromContext, fd);
 	if (descriptor == NULL)
 		return B_FILE_ERROR;
 	FileDescriptorPutter descriptorPutter(descriptor);
