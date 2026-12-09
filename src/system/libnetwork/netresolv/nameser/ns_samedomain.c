@@ -157,7 +157,6 @@ ns_subdomain(const char *a, const char *b) {
 	return (ns_samename(a, b) != 1 && ns_samedomain(a, b));
 }
 #endif
-#define _LIBC
 #ifdef _LIBC
 /*%
  *	make a canonical copy of domain name "src"
