@@ -3,7 +3,7 @@ SubDir HAIKU_TOP src bin screen_blanker ;
 UseHeaders [ FDirName headers os add-ons screen_saver ] ;
 	# we also need our headers when build for BeOS
 
-UsePrivateHeaders interface screen_saver ;
+UsePrivateHeaders interface screen_saver shared ;
 
 Application screen_blanker :
 	ScreenBlanker.cpp
@@ -14,7 +14,7 @@ Application screen_blanker :
 		# needed for some old/broken screen saver add-ons that do not
 		# link against libscreensaver.so
 
-	: be game localestub libscreensaver.so [ TargetLibsupc++ ]
+	: be game localestub shared libscreensaver.so [ TargetLibsupc++ ]
 	[ BuildFeatureAttribute mesa : library ]
 	: screen_blanker.rdef
 ;
