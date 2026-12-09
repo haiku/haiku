@@ -24,19 +24,10 @@ typedef uint32_t in_addr_t;
 
 
 #ifndef htonl
-#	if BYTE_ORDER == LITTLE_ENDIAN
-#		define htonl(x) ((uint32_t)htobe32(x))
-#		define ntohl(x) ((uint32_t)be32toh(x))
-#		define htons(x) ((uint16_t)htobe16(x))
-#		define ntohs(x) ((uint16_t)be16toh(x))
-#	elif BYTE_ORDER == BIG_ENDIAN
-#		define htonl(x) (x)
-#		define ntohl(x) (x)
-#		define htons(x) (x)
-#		define ntohs(x) (x)
-#	else
-#		error Unknown byte order.
-#	endif
+#define htonl(x) htobe32(x)
+#define ntohl(x) be32toh(x)
+#define htons(x) htobe16(x)
+#define ntohs(x) be16toh(x)
 #endif
 
 
