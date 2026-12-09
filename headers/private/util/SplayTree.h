@@ -544,6 +544,17 @@ public:
 		return true;
 	}
 
+	/*!	\brief Removes all elements from the tree.
+
+		The elements are not deleted, but returned, chained via their list link.
+	*/
+	Node* Clear()
+	{
+		Node* first = fFirst;
+		*this = Tree();
+		return first;
+	}
+
 	Node* Lookup(const Key& key)
 	{
 		return fTree.Lookup(key);
