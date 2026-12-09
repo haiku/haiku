@@ -11,6 +11,7 @@ extern "C" {
 #include <sys/systm.h>
 #include <sys/mbuf.h>
 #include <sys/kernel.h>
+#include <sys/priv.h>
 #include <sys/bus.h>
 #include <sys/socket.h>
 #include <sys/sockio.h>
@@ -168,6 +169,9 @@ wlan_control(void* cookie, uint32 op, void* arg, size_t length)
 {
 	if (op != SIOCG80211 && op != SIOCS80211)
 		return B_BAD_VALUE;
+
+	if (op == SIOCS80211 && priv_check(curthread, PRIV_NET80211_MANAGE) != 0)
+		return B_NOT_ALLOWED;
 
 	struct ifnet* ifp = (struct ifnet*)cookie;
 	struct ieee80211com* ic = (ieee80211com*)ifp;
