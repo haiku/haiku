@@ -367,7 +367,7 @@ dump_symbol(int argc, char **argv)
 						image->name, name);
 				}
 			}
-		} else {
+		} else if (image->symhash != NULL) {
 			// search standard symbol lookup table
 			for (uint32 i = 0; i < HASHTABSIZE(image); i++) {
 				for (uint32 j = HASHBUCKETS(image)[i]; j != STN_UNDEF;
@@ -472,7 +472,7 @@ dump_symbols(int argc, char **argv)
 				(long unsigned int)(symbol->st_size),
 				image->debug_string_table + symbol->st_name);
 		}
-	} else {
+	} else if (image->symhash != NULL) {
 		int32 j;
 
 		// search standard symbol lookup table
@@ -1843,7 +1843,7 @@ elf_debug_lookup_symbol_address(addr_t address, addr_t *_baseAddress,
 						break;
 				}
 			}
-		} else {
+		} else if (image->symhash != NULL) {
 			// search standard symbol lookup table
 
 			TRACE((" searching standard symbols...\n"));
@@ -1957,7 +1957,7 @@ elf_debug_lookup_symbol(const char* searchName)
 				if (symbol->st_value > 0 && !strcmp(name, searchName))
 					return symbol->st_value + image->text_region.delta;
 			}
-		} else {
+		} else if (image->symhash != NULL) {
 			// search standard symbol lookup table
 			for (uint32 i = 0; i < HASHTABSIZE(image); i++) {
 				for (uint32 j = HASHBUCKETS(image)[i]; j != STN_UNDEF;
