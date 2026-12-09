@@ -31,6 +31,8 @@ static char* sHardwareProduct = NULL;
 
 struct smbios {
 	uint32		anchor_string;
+#define SMBIOS	"_SM_"
+
 	uint8		entry_point_checksum;
 	uint8		entry_point_length;
 	struct {
@@ -42,6 +44,8 @@ struct smbios {
 	uint8		formatted_area[5];
 
 	uint8		dmi_anchor_string[5];
+#define SMBIOS_DMI_ANCHOR "_DMI_"
+
 	uint8		intermediate_checksum;
 	uint16		structure_table_size;
 	uint32		structure_table;
@@ -52,6 +56,8 @@ struct smbios {
 
 struct smbios3 {
 	uint8		anchor_string[5];
+#define SMBIOS3	"_SM3_"
+
 	uint8		entry_point_checksum;
 	uint8		entry_point_length;
 	struct {
@@ -72,9 +78,6 @@ struct smbios_structure_header {
 	uint16		handle;
 } _PACKED;
 
-
-#define SMBIOS	"_SM_"
-#define SMBIOS3	"_SM3_"
 
 enum {
 	SMBIOS_TYPE_BIOS 	= 0,
@@ -158,7 +161,7 @@ smbios_scan()
 		if (smbiosRootPointer != NULL)
 			smBiosSearchBase = *smbiosRootPointer;
 	}
-	area_id smbiosArea = map_physical_memory("pc bios", smBiosSearchBase, 0x10000,
+	area_id smbiosArea = map_physical_memory("smbios", smBiosSearchBase, 0x10000,
 		B_ANY_KERNEL_ADDRESS, B_KERNEL_READ_AREA, (void **)&smBiosBase);
 	if (smbiosArea < 0)
 		return;
@@ -169,9 +172,21 @@ smbios_scan()
 		void* p = (void*)(smBiosBase + offset);
 		if (memcmp(p, SMBIOS3, 5) == 0) {
 			smbios3 = (struct smbios3 *)p;
-			break;
-		} else if (memcmp(p, SMBIOS, 4) == 0) {
+			if (smbios3->version.major != 3)
+				smbios3 = NULL;
+			if (smbios3->entry_point_length < sizeof(struct smbios3))
+				smbios3 = NULL;
+			// TODO: Validate checksum?
+
+			if (smbios3 != NULL)
+				break;
+		} else if (memcmp(p, SMBIOS, 4) == 0 && smbios == NULL) {
 			smbios = (struct smbios *)p;
+			if (smbios->version.major != 2)
+				smbios = NULL;
+			if (memcmp(smbios->dmi_anchor_string, SMBIOS_DMI_ANCHOR, 5) != 0)
+				smbios = NULL;
+			// TODO: Validate checksums?
 		}
 	}
 
@@ -181,12 +196,12 @@ smbios_scan()
 	status_t status;
 	uint8* tableEnd;
 
-	if (smbios != NULL) {
-		tablePhysAddr = smbios->structure_table;
-		tablePhysLength = smbios->structure_table_size;
-	} else if (smbios3 != NULL) {
+	if (smbios3 != NULL) {
 		tablePhysAddr = smbios3->structure_table;
 		tablePhysLength = smbios3->structure_table_size;
+	} else if (smbios != NULL) {
+		tablePhysAddr = smbios->structure_table;
+		tablePhysLength = smbios->structure_table_size;
 	}
 
 	if (tablePhysAddr == 0)
@@ -230,8 +245,9 @@ smbios_scan()
 	}
 
 	scanDone = true;
-	TRACE("smbios_scan found vendor %s product %s\n", sHardwareVendor,
-		sHardwareProduct);
+	TRACE("smbios: found vendor \"%s\", product \"%s\"\n",
+		sHardwareVendor, sHardwareProduct);
+
 err:
 	delete_area(smbiosArea);
 	free(table);
