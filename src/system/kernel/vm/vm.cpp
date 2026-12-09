@@ -5172,6 +5172,10 @@ lock_memory_etc(team_id team, void* address, size_t numBytes, uint32 flags)
 			continue;
 		}
 
+		// Mark our newly added range temporarily non-implicit, so that it
+		// can't be removed while we have the cache and address space unlocked.
+		range->implicit = false;
+
 		// Lock the area's cache chain and the translation map. Needed to look
 		// up pages and play with their wired count.
 		cacheChainLocker.LockAllSourceCaches();
@@ -5213,6 +5217,8 @@ lock_memory_etc(team_id team, void* address, size_t numBytes, uint32 flags)
 		}
 
 		map->Unlock();
+
+		range->implicit = true;
 
 		if (error == B_OK) {
 			cacheChainLocker.Unlock();
