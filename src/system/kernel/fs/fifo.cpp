@@ -385,7 +385,7 @@ RingBuffer::Read(void* data, size_t length, bool isUser, bool* wasFull)
 
 		// move the read head forwards
 		if ((uint32)atomic_test_and_set((int32*)&fReadHead,
-				(readHead + length) % fBufferSize, readHead) == readHead)
+				(readHead + readable) % fBufferSize, readHead) == readHead)
 			break;
 
 		readable = 0;
