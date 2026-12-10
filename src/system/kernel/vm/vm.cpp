@@ -5184,11 +5184,11 @@ lock_memory_etc(team_id team, void* address, size_t numBytes, uint32 flags)
 		// iterate through the pages and wire them
 		for (; nextAddress != areaEnd; nextAddress += B_PAGE_SIZE) {
 			phys_addr_t physicalAddress;
-			uint32 flags;
+			uint32 pageFlags;
 
 			vm_page* page;
-			if (map->Query(nextAddress, &physicalAddress, &flags) == B_OK
-				&& (flags & requiredProtection) == requiredProtection
+			if (map->Query(nextAddress, &physicalAddress, &pageFlags) == B_OK
+				&& (pageFlags & requiredProtection) == requiredProtection
 				&& (page = vm_lookup_page(physicalAddress / B_PAGE_SIZE))
 					!= NULL) {
 				// Already mapped with the correct permissions -- just increment
@@ -5346,13 +5346,12 @@ unlock_memory_etc(team_id team, void* address, size_t numBytes, uint32 flags)
 		// iterate through the pages and unwire them
 		for (; nextAddress != areaEnd; nextAddress += B_PAGE_SIZE) {
 			phys_addr_t physicalAddress;
-			uint32 flags;
+			uint32 pageFlags;
 
 			vm_page* page;
-			if (map->Query(nextAddress, &physicalAddress, &flags) == B_OK
-				&& (flags & PAGE_PRESENT) != 0
-				&& (page = vm_lookup_page(physicalAddress / B_PAGE_SIZE))
-					!= NULL) {
+			if (map->Query(nextAddress, &physicalAddress, &pageFlags) == B_OK
+				&& (pageFlags & PAGE_PRESENT) != 0
+				&& (page = vm_lookup_page(physicalAddress / B_PAGE_SIZE)) != NULL) {
 				// Already mapped with the correct permissions -- just increment
 				// the page's wired count.
 				decrement_page_wired_count(page);
@@ -5362,6 +5361,12 @@ unlock_memory_etc(team_id team, void* address, size_t numBytes, uint32 flags)
 					nextAddress);
 				error = B_BAD_VALUE;
 				break;
+			}
+
+			if (writable && (flags & B_DMA_IO) != 0) {
+				// DMA writes to physical memory likely won't have marked
+				// pages as modified, so we need to do that here.
+				page->modified = true;
 			}
 		}
 
