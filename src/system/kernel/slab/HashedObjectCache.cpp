@@ -142,8 +142,6 @@ HashedObjectCache::ReturnSlab(slab* _slab, uint32 flags)
 	HashedSlab* slab = static_cast<HashedSlab*>(_slab);
 
 	hash_table.RemoveUnchecked(slab);
-	_ResizeHashTableIfNeeded(flags);
-
 	UninitSlab(slab);
 
 	Unlock();
@@ -151,6 +149,8 @@ HashedObjectCache::ReturnSlab(slab* _slab, uint32 flags)
 	MemoryManager::Free(slab->pages, flags);
 	free_slab(slab, flags);
 	Lock();
+
+	_ResizeHashTableIfNeeded(flags);
 }
 
 
