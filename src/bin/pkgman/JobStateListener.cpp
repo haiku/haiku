@@ -24,6 +24,7 @@ void
 JobStateListener::JobStarted(BJob* job)
 {
 	printf("%s ...\n", job->Title().String());
+	fflush(stdout);
 }
 
 
