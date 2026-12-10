@@ -3982,6 +3982,13 @@ fault_get_page(PageFaultContext& context)
 				cache->RemovePage(page);
 				vm_page_free_etc(cache, page, &context.reservation);
 
+				if (!cache->StoreHasPage(context.cacheOffset)) {
+					// The failure could just be due to the page being
+					// removed from the store. Ignore the error and retry.
+					context.restart = true;
+					status = B_OK;
+				}
+
 				cache->ReleaseRefAndUnlock();
 				return status;
 			}

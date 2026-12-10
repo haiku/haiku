@@ -85,8 +85,8 @@ protected:
 	virtual	void				DeleteObject();
 
 private:
-			class WriteCallback;
-			friend class WriteCallback;
+			class NewSlotWriteCallback;
+			friend class NewSlotWriteCallback;
 
 			void				_SwapBlockBuild(off_t pageIndex,
 									swap_addr_t slotIndex, uint32 count);

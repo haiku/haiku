@@ -399,45 +399,42 @@ swap_hash_resizer(void*, int)
 // #pragma mark -
 
 
-class VMAnonymousCache::WriteCallback : public StackableAsyncIOCallback {
+class VMAnonymousCache::NewSlotWriteCallback : public StackableAsyncIOCallback {
 public:
-	WriteCallback(VMAnonymousCache* cache, AsyncIOCallback* callback)
+	NewSlotWriteCallback(AsyncIOCallback* callback)
 		:
-		StackableAsyncIOCallback(callback),
-		fCache(cache)
+		StackableAsyncIOCallback(callback)
 	{
 	}
 
-	void SetTo(page_num_t pageIndex, swap_addr_t slotIndex, bool newSlot)
+	void SetTo(vm_page* page, swap_addr_t slotIndex)
 	{
-		fPageIndex = pageIndex;
+		fPage = page;
 		fSlotIndex = slotIndex;
-		fNewSlot = newSlot;
 	}
 
 	virtual void IOFinished(status_t status, bool partialTransfer,
 		generic_size_t bytesTransferred)
 	{
-		if (fNewSlot) {
-			if (status == B_OK) {
-				fCache->_SwapBlockBuild(fPageIndex, fSlotIndex, 1);
-			} else {
-				swap_slot_dealloc(fSlotIndex, 1);
+		VMCache* _cache = vm_cache_acquire_locked_page_cache(fPage, false);
+		VMAnonymousCache* cache = dynamic_cast<VMAnonymousCache*>(_cache);
 
-				AutoLocker<VMCache> locker(fCache);
-				fCache->fAllocatedSwapSize -= B_PAGE_SIZE;
-			}
+		if (status == B_OK) {
+			cache->_SwapBlockBuild(fPage->cache_offset, fSlotIndex, 1);
+		} else {
+			swap_slot_dealloc(fSlotIndex, 1);
+			cache->fAllocatedSwapSize -= B_PAGE_SIZE;
 		}
+
+		cache->ReleaseRefAndUnlock();
 
 		fNextCallback->IOFinished(status, partialTransfer, bytesTransferred);
 		delete this;
 	}
 
 private:
-	VMAnonymousCache*	fCache;
-	page_num_t			fPageIndex;
+	vm_page*			fPage;
 	swap_addr_t			fSlotIndex;
-	bool				fNewSlot;
 };
 
 
@@ -836,6 +833,9 @@ VMAnonymousCache::Read(off_t offset, const generic_io_vec* vecs, size_t count,
 
 	for (uint32 i = 0, j = 0; i < count; i = j) {
 		swap_addr_t startSlotIndex = _SwapBlockGetAddress(pageIndex + i);
+		if (startSlotIndex == SWAP_SLOT_NONE)
+			return B_BAD_INDEX;
+
 		for (j = i + 1; j < count; j++) {
 			swap_addr_t slotIndex = _SwapBlockGetAddress(pageIndex + j);
 			if (slotIndex != startSlotIndex + j - i)
@@ -959,7 +959,7 @@ VMAnonymousCache::Write(off_t offset, const generic_io_vec* vecs, size_t count,
 status_t
 VMAnonymousCache::WriteAsync(off_t offset, const generic_io_vec* vecs,
 	size_t count, generic_size_t numBytes, uint32 flags,
-	AsyncIOCallback* _callback)
+	AsyncIOCallback* callback)
 {
 	// TODO: Currently this method is only used for single pages. Either make
 	// more flexible use of it or change the interface!
@@ -973,10 +973,18 @@ VMAnonymousCache::WriteAsync(off_t offset, const generic_io_vec* vecs,
 
 	// If the page doesn't have any swap space yet, allocate it.
 	if (newSlot) {
+		NewSlotWriteCallback* writeCallback = (flags & B_VIP_IO_REQUEST) != 0
+			? new(malloc_flags(HEAP_PRIORITY_VIP)) NewSlotWriteCallback(callback)
+			: new(std::nothrow) NewSlotWriteCallback(callback);
+		if (writeCallback == NULL) {
+			callback->IOFinished(B_NO_MEMORY, true, 0);
+			return B_NO_MEMORY;
+		}
+
 		AutoLocker<VMCache> locker(this);
 		if ((fAllocatedSwapSize + B_PAGE_SIZE) > fReservedSwapSize) {
 			if (swap_space_reserve(B_PAGE_SIZE) != B_PAGE_SIZE) {
-				_callback->IOFinished(B_ERROR, true, 0);
+				callback->IOFinished(B_ERROR, true, 0);
 				return B_ERROR;
 			}
 			fReservedSwapSize += B_PAGE_SIZE;
@@ -984,27 +992,12 @@ VMAnonymousCache::WriteAsync(off_t offset, const generic_io_vec* vecs,
 
 		fAllocatedSwapSize += B_PAGE_SIZE;
 		slotIndex = swap_slot_alloc(1);
+
+		// We store the page itself, not this VMAnonymousCache, as the page
+		// could be moved to another cache while being written.
+		writeCallback->SetTo(pages.Lookup(pageIndex), slotIndex);
+		callback = writeCallback;
 	}
-
-	// create our callback
-	WriteCallback* callback = (flags & B_VIP_IO_REQUEST) != 0
-		? new(malloc_flags(HEAP_PRIORITY_VIP)) WriteCallback(this, _callback)
-		: new(std::nothrow) WriteCallback(this, _callback);
-	if (callback == NULL) {
-		if (newSlot) {
-			AutoLocker<VMCache> locker(this);
-			fAllocatedSwapSize -= B_PAGE_SIZE;
-			locker.Unlock();
-
-			swap_slot_dealloc(slotIndex, 1);
-		}
-		_callback->IOFinished(B_NO_MEMORY, true, 0);
-		return B_NO_MEMORY;
-	}
-	// TODO: If the page already had swap space assigned, we don't need an own
-	// callback.
-
-	callback->SetTo(pageIndex, slotIndex, newSlot);
 
 	T(WritePage(this, pageIndex, slotIndex));
 
@@ -1539,7 +1532,8 @@ swap_file_delete(const char* path)
 	if (swapFile->bmp->free_slots < swapFileSize)
 		return B_ERROR;
 
-	if (vm_try_reserve_memory_or_swap(swapFileSize, VM_PRIORITY_SYSTEM, 5 * 1000 * 1000) != B_OK)
+	if (vm_try_reserve_memory_or_swap(swapFileSize * B_PAGE_SIZE,
+			VM_PRIORITY_SYSTEM, 5 * 1000 * 1000) != B_OK)
 		return B_NO_MEMORY;
 
 	sSwapFileList.Remove(swapFile);
