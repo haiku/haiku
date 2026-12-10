@@ -907,6 +907,12 @@ VMCache::MovePage(vm_page* page, off_t offset)
 	}
 
 	T2(InsertPage(this, page, page->cache_offset << PAGE_SHIFT));
+
+	if (page->busy) {
+		// The page is still busy, but anyone looking for it
+		// in the old cache won't find it there anymore.
+		oldCache->NotifyPageEvents(page, PAGE_EVENT_NOT_BUSY);
+	}
 }
 
 /*!	Moves the given page from its current cache inserts it into this cache.
