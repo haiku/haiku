@@ -327,8 +327,7 @@ StyledEditWindow::MessageReceived(BMessage* message)
 			message->FindString("FindText", &fStringToFind);
 			message->FindString("ReplaceText", &fReplaceString);
 
-			bool allWindows;
-			message->FindBool("allwindows", &allWindows);
+			bool allWindows = message->GetBool("allwindows", false);
 
 			fFindAgainItem->SetEnabled(true);
 			fReplaceSameItem->SetEnabled(true);
@@ -1085,20 +1084,19 @@ StyledEditWindow::SearchAllWindows(BString find, BString replace,
 	int32 numWindows;
 	numWindows = be_app->CountWindows();
 
-	BMessage* message;
-	message= new BMessage(MSG_REPLACE_ALL);
-	message->AddString("FindText", find);
-	message->AddString("ReplaceText", replace);
-	message->AddBool("casesens", caseSensitive);
+	BMessage message(MSG_REPLACE_ALL);
+	message.AddString("FindText", find);
+	message.AddString("ReplaceText", replace);
+	message.AddBool("casesens", caseSensitive);
 
 	while (numWindows >= 0) {
 		StyledEditWindow* window = dynamic_cast<StyledEditWindow *>(
-			be_app->WindowAt(numWindows));
+			be_app->WindowAt(numWindows--));
+		if (window == NULL)
+			continue;
 
 		BMessenger messenger(window);
-		messenger.SendMessage(message);
-
-		numWindows--;
+		messenger.SendMessage(&message);
 	}
 }
 
