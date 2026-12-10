@@ -121,7 +121,7 @@ efi_gpt_scan_partition(int fd, partition_data* partition, void* _cookie)
 			continue;
 
 		if (entry.EndBlock() * partition->block_size
-				> (uint64)partition->size) {
+				>= (uint64)partition->size) {
 			TRACE(("efi_gpt: child partition exceeds existing space (ends at "
 				"block %" B_PRIu64 ")\n", entry.EndBlock()));
 			continue;
