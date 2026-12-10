@@ -232,12 +232,12 @@ virtual	status_t						StartDebugTransfer(Transfer *transfer);
 virtual	status_t						CheckDebugTransfer(Transfer *transfer);
 virtual	void							CancelDebugTransfer(Transfer *transfer);
 
-virtual	status_t						SubmitTransfer(Transfer *transfer);
+virtual	status_t						SubmitTransfer(Transfer *transfer) = 0;
 virtual	status_t						CancelQueuedTransfers(Pipe *pipe,
-											bool force);
+											bool force) = 0;
 
 virtual	status_t						NotifyPipeChange(Pipe *pipe,
-											usb_change change);
+											usb_change change) = 0;
 
 		Object *						RootObject() const
 											{ return fRootObject; }

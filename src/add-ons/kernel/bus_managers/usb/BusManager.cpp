@@ -295,30 +295,6 @@ BusManager::CancelDebugTransfer(Transfer *transfer)
 }
 
 
-status_t
-BusManager::SubmitTransfer(Transfer *transfer)
-{
-	// virtual function to be overridden
-	return B_ERROR;
-}
-
-
-status_t
-BusManager::CancelQueuedTransfers(Pipe *pipe, bool force)
-{
-	// virtual function to be overridden
-	return B_ERROR;
-}
-
-
-status_t
-BusManager::NotifyPipeChange(Pipe *pipe, usb_change change)
-{
-	// virtual function to be overridden
-	return B_ERROR;
-}
-
-
 ControlPipe *
 BusManager::_GetDefaultPipe(usb_speed speed)
 {
@@ -337,4 +313,3 @@ BusManager::_GetDefaultPipe(usb_speed speed)
 	Unlock();
 	return fDefaultPipes[speed];
 }
-
