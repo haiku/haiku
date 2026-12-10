@@ -109,6 +109,9 @@ virtual	status_t					CancelQueuedTransfers(Pipe *pipe, bool force);
 		status_t					SubmitRequest(Transfer *transfer);
 		status_t					SubmitIsochronous(Transfer *transfer);
 
+virtual	status_t					NotifyPipeChange(Pipe *pipe,
+										usb_change change);
+
 		// Port operations
 		status_t					GetPortStatus(uint8 index, usb_port_status *status);
 		status_t					SetPortFeature(uint8 index, uint16 feature);
