@@ -739,7 +739,7 @@ deliver_multicast(net_protocol_module_info* module, net_buffer* buffer,
 				// as multicast filters are installed with an IPv4 protocol
 				// reference, we need to go and find the appropriate instance
 				// related to the 'receiving protocol' with module 'module'.
-				protocol = ipProtocol->socket->first_protocol;
+				protocol = socket->first_protocol;
 
 				while (protocol != NULL && protocol->module != module)
 					protocol = protocol->next;
