@@ -954,8 +954,10 @@ ipv6_delta_membership(ipv6_protocol* protocol, int option,
 	if (interface == NULL)
 		return B_DEVICE_NOT_FOUND;
 
-	return ipv6_delta_membership(protocol, option, interface,
+	status_t status = ipv6_delta_membership(protocol, option, interface,
 		groupAddr, sourceAddr);
+	sDatalinkModule->put_interface(interface);
+	return status;
 }
 
 
