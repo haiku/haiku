@@ -229,7 +229,7 @@ status_t CLONE_ACCELERANT(void *data) {
 	strcpy(path, "/dev/");
 	strcat(path, (const char *)data);
 	/* open the device, the permissions aren't important */
-	fd = open(path, B_READ_WRITE);
+	fd = open(path, B_READ_WRITE | O_CLOEXEC);
 	if (fd < 0)
 	{
 		/* we can't use LOG because we didn't get the shared_info struct.. */

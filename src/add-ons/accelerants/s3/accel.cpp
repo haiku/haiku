@@ -150,7 +150,7 @@ CloneAccelerant(void* data)
 	char path[MAXPATHLEN] = "/dev/";
 	strcat(path, (const char*)data);
 
-	gInfo.deviceFileDesc = open(path, B_READ_WRITE);	// open the device
+	gInfo.deviceFileDesc = open(path, B_READ_WRITE | O_CLOEXEC);	// open the device
 	if (gInfo.deviceFileDesc < 0)
 		return errno;
 

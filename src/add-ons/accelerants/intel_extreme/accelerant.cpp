@@ -580,7 +580,7 @@ intel_clone_accelerant(void* info)
 	strcat(path, (const char*)info);
 #endif
 
-	int fd = open(path, B_READ_WRITE);
+	int fd = open(path, B_READ_WRITE | O_CLOEXEC);
 	if (fd < 0)
 		return errno;
 

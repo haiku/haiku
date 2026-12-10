@@ -167,7 +167,7 @@ char path[MAXPATHLEN];
     strcpy(path, "/dev/");
     strcat(path, (const char *)data);
     /* open the device, the permissions aren't important */
-    fd = open(path, B_READ_WRITE);
+    fd = open(path, B_READ_WRITE | O_CLOEXEC);
     if (fd < 0) {
         result = fd;
         goto error0;

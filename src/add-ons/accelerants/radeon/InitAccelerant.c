@@ -257,7 +257,7 @@ status_t CLONE_ACCELERANT( void *data )
 
 	// open device; according to Be, permissions aren't important
 	// this will probably change once access right are checked properly
-	fd = open(path, B_READ_WRITE);
+	fd = open(path, B_READ_WRITE | O_CLOEXEC);
 	if( fd < 0 )
 		return errno;
 
