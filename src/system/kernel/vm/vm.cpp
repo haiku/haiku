@@ -3963,7 +3963,14 @@ fault_get_page(PageFaultContext& context)
 			status_t status = cache->Read(context.cacheOffset, &vec, 1,
 				B_PHYSICAL_IO_REQUEST, &bytesRead);
 
-			cache->Lock();
+			if (cache->type != CACHE_TYPE_VNODE) {
+				// The page could've been moved to another cache while
+				// we were reading it in. Re-acquire the page's cache.
+				cache->ReleaseRef();
+				cache = vm_cache_acquire_locked_page_cache(page, false);
+			} else {
+				cache->Lock();
+			}
 			DEBUG_PAGE_ACCESS_START(page);
 
 			if (status < B_OK) {
