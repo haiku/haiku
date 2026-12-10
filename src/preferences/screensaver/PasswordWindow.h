@@ -13,6 +13,7 @@
 #include <Window.h>
 
 
+class BButton;
 class BRadioButton;
 class BTextControl;
 
@@ -34,6 +35,7 @@ private:
 			BRadioButton*		fUseSystem;
 			BTextControl*		fConfirmControl;
 			BTextControl*		fPasswordControl;
+			BButton*			fShowPasswordButton;
 
 			ScreenSaverSettings& fSettings;
 };

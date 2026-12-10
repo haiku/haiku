@@ -33,6 +33,7 @@
 
 
 static const int kWindowMinWidth = 310;
+static const char* kEyeSymbol = "\xf0\x9f\x91\x81";
 
 
 PasswordWindow::PasswordWindow()
@@ -55,15 +56,20 @@ PasswordWindow::PasswordWindow()
 			= (const uint8*)resources.LoadResource(B_VECTOR_ICON_TYPE, "locker-closed", &dataSize);
 		if (data != NULL && dataSize > 0)
 			BIconUtils::GetVectorIcon((const uint8*)data, dataSize, &fIcon);
-	} else {
+	} else
 		BIconUtils::GetSystemIcon("dialog-warning", &fIcon);
-	}
 
 	BStripeView* stripeView = new BStripeView(fIcon);
 
 	fPasswordControl = new BTextControl("password", B_TRANSLATE("Enter password:"),
 		"VeryLongPasswordPossible", NULL);
+	fPasswordControl->SetAlignment(B_ALIGN_LEFT, B_ALIGN_LEFT);
 	fPasswordControl->TextView()->HideTyping(true);
+
+	fShowPasswordButton = new BButton(kEyeSymbol, new BMessage(kMsgShowPassword));
+	fShowPasswordButton->SetBehavior(BButton::B_TOGGLE_BEHAVIOR);
+	const float height = fPasswordControl->Bounds().Height();
+	fShowPasswordButton->SetExplicitSize(BSize(height, height));
 
 	BButton* unlockButton = new BButton("unlock", B_TRANSLATE("Unlock"), new BMessage(kMsgUnlock));
 	unlockButton->SetTarget(NULL, be_app);
@@ -83,7 +89,11 @@ PasswordWindow::PasswordWindow()
 		.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
 			.SetInsets(B_USE_HALF_ITEM_INSETS)
 			.Add(titleView)
-			.Add(fPasswordControl)
+			.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
+				.Add(fPasswordControl)
+				.Add(fShowPasswordButton)
+				.End()
+			.AddStrut(B_USE_DEFAULT_SPACING)
 			.AddGroup(B_HORIZONTAL, B_USE_HALF_ITEM_SPACING)
 				.AddGlue()
 				.Add(unlockButton);
@@ -95,9 +105,30 @@ PasswordWindow::PasswordWindow()
 	GetLayout()->SetExplicitMinSize(BSize(kWindowMinWidth * fontFactor, B_SIZE_UNSET));
 
 	ResizeToPreferred();
+	CenterOnScreen();
+}
 
-	BScreen screen(this);
-	CenterIn(screen.Frame());
+
+void
+PasswordWindow::MessageReceived(BMessage* message)
+{
+	switch (message->what) {
+		case kMsgShowPassword:
+		{
+			// HideTyping() will clear the text, so we save and restore it and caret position
+			bool state = message->GetInt32("be:value", 1) == B_CONTROL_OFF;
+			int32 start;
+			int32 end;
+			BString temp = fPasswordControl->Text();
+			fPasswordControl->TextView()->GetSelection(&start, &end);
+			fPasswordControl->TextView()->HideTyping(state);
+			fPasswordControl->SetText(temp);
+			fPasswordControl->TextView()->Select(start, end);
+			break;
+		}
+		default:
+			BWindow::MessageReceived(message);
+	}
 }
 
 
@@ -105,8 +136,10 @@ void
 PasswordWindow::ClearPassword()
 {
 	if (Lock()) {
-		fPasswordControl->SetText("");
+		fPasswordControl->SetText(B_EMPTY_STRING);
 		fPasswordControl->MakeFocus(true);
+		fPasswordControl->TextView()->HideTyping(true);
+		fShowPasswordButton->SetValue(B_CONTROL_OFF);
 		Unlock();
 	}
 }

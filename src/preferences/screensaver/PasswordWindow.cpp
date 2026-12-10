@@ -34,9 +34,11 @@
 
 
 static const uint32 kPasswordTextWidth = 12;
+static const char* kEyeSymbol = "\xf0\x9f\x91\x81";
 
 static const uint32 kMsgDone = 'done';
 static const uint32 kMsgPasswordTypeChanged = 'pwtp';
+static const uint32 kMsgShowPassword = 'pwsh';
 
 
 PasswordWindow::PasswordWindow(ScreenSaverSettings& settings)
@@ -96,6 +98,12 @@ PasswordWindow::_Setup()
 	confirmTextView->SetExplicitMinSize(BSize(spacing * kPasswordTextWidth,
 		B_SIZE_UNSET));
 
+	fShowPasswordButton = new BButton(kEyeSymbol, new BMessage(kMsgShowPassword));
+	fShowPasswordButton->SetToolTip(B_TRANSLATE("Show password"));
+	fShowPasswordButton->SetBehavior(BButton::B_TOGGLE_BEHAVIOR);
+	float width = fShowPasswordButton->PreferredSize().Height();
+	fShowPasswordButton->SetExplicitSize(BSize(width, B_SIZE_UNSET));
+
 	customBox->AddChild(BLayoutBuilder::Group<>(B_VERTICAL)
 		.SetInsets(B_USE_SMALL_SPACING)
 		.AddGrid(B_USE_DEFAULT_SPACING, B_USE_SMALL_SPACING)
@@ -103,6 +111,7 @@ PasswordWindow::_Setup()
 			.Add(passwordTextView, 1, 0)
 			.Add(fConfirmControl->CreateLabelLayoutItem(), 0, 1)
 			.Add(confirmTextView, 1, 1)
+			.Add(fShowPasswordButton, 2, 0, 1, 2)
 			.End()
 		.View());
 
@@ -136,12 +145,15 @@ PasswordWindow::Update()
 {
 	if (fSettings.UseSystemPassword())
 		fUseSystem->SetValue(B_CONTROL_ON);
-	else
+	else {
 		fUseCustom->SetValue(B_CONTROL_ON);
+		fPasswordControl->MakeFocus(true);
+	}
 
 	bool useSysPassword = (fUseCustom->Value() > 0);
 	fConfirmControl->SetEnabled(useSysPassword);
 	fPasswordControl->SetEnabled(useSysPassword);
+	fShowPasswordButton->SetEnabled(useSysPassword);
 }
 
 
@@ -182,7 +194,29 @@ PasswordWindow::MessageReceived(BMessage* message)
 			Update();
 			break;
 
+		case kMsgShowPassword:
+		{
+			// HideTyping() will clear the text, so we save and restore it and caret position
+			bool state = message->GetInt32("be:value", 1) == B_CONTROL_OFF;
+			int32 start;
+			int32 end;
+			BString temp = fPasswordControl->Text();
+			fPasswordControl->TextView()->GetSelection(&start, &end);
+			fPasswordControl->TextView()->HideTyping(state);
+			fPasswordControl->SetText(temp);
+			fPasswordControl->TextView()->Select(start, end);
+
+			temp = fConfirmControl->Text();
+			fConfirmControl->TextView()->GetSelection(&start, &end);
+			fConfirmControl->TextView()->HideTyping(state);
+			fConfirmControl->SetText(temp);
+			fConfirmControl->TextView()->Select(start, end);
+
+			fShowPasswordButton->SetToolTip(
+				state ? B_TRANSLATE("Show password") : B_TRANSLATE("Hide password"));
+			break;
+		}
 		default:
 			BWindow::MessageReceived(message);
- 	}
+	}
 }
