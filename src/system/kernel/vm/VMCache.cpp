@@ -623,7 +623,7 @@ VMCache::VMCache()
 
 VMCache::~VMCache()
 {
-	ASSERT(fRefCount == 0 && page_count == 0);
+	ASSERT(fRefCount == 0 && page_count == 0 && fRemovedBusyPages.IsEmpty());
 
 	object_cache_delete(gCacheRefObjectCache, fCacheRef);
 }
