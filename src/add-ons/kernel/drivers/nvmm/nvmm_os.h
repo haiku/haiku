@@ -378,8 +378,20 @@ bool os_preempt_disabled();
 #define os_copy_from_user	copyin
 #define os_copy_to_user		copyout
 #elif defined(__HAIKU__)
-#define os_copy_from_user	user_memcpy
-#define os_copy_to_user		user_memcpy
+static inline int
+copyin(const void* udaddr, void* kaddr, size_t len)
+{
+	return user_memcpy(kaddr, udaddr, len);
+}
+
+static inline int
+copyout(const void* kaddr, void* udaddr, size_t len)
+{
+	return user_memcpy(udaddr, kaddr, len);
+}
+
+#define os_copy_from_user	copyin
+#define os_copy_to_user		copyout
 #endif
 
 /* Vmspace. */
