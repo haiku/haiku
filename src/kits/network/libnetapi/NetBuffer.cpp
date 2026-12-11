@@ -200,38 +200,24 @@ BNetBuffer::AppendData(const void* data, size_t size)
 }
 
 
-#define STACK_BUFFER_SIZE 2048
-
 status_t
 BNetBuffer::AppendMessage(const BMessage& data)
 {
-	char stackFlattenedData[STACK_BUFFER_SIZE];
-
 	ssize_t dataSize = data.FlattenedSize();
-
 	if (dataSize < 0)
 		return dataSize;
-
 	if (dataSize == 0)
 		return B_ERROR;
 
-	status_t result = B_OK;
+	BStackOrHeapArray<char, 2048> flattenedData(dataSize);
+	if (flattenedData.IsValid())
+		return B_NO_MEMORY;
 
-	if (dataSize > STACK_BUFFER_SIZE) {
-		char* flattenedData = new (std::nothrow) char[dataSize];
-		if (flattenedData == NULL)
-			return B_NO_MEMORY;
+	status_t result = data.Flatten(&*flattenedData, dataSize);
+	if (result != B_OK)
+		return result;
 
-		if (data.Flatten(flattenedData, dataSize) == B_OK)
-			result = AppendData((const void*)&flattenedData, dataSize);
-
-		delete[] flattenedData;
-	} else {
-		if (data.Flatten(stackFlattenedData, dataSize) == B_OK)
-			result = AppendData((const void*)&stackFlattenedData, dataSize);
-	}
-
-	return result;
+	return AppendData(&*flattenedData, dataSize);
 }
 
 
