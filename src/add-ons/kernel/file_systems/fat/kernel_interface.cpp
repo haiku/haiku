@@ -412,6 +412,7 @@ dosfs_identify_partition(int fd, partition_data* partition, void** _cookie)
 		// for FAT32, read_label depends on pm_firstcluster
 		dummyVolume.pm_firstcluster
 			= dummyVolume.pm_fatblk + dummyVolume.pm_FATs * dummyVolume.pm_FATsecs;
+		dummyVolume.pm_cnshift = ffs(dummyVolume.pm_bpcluster) - 1;
 	} else {
 		// for FAT12/16, parse_bpb doesn't initialize pm_rootdirblk
 		dummyVolume.pm_rootdirblk
@@ -2584,12 +2585,11 @@ dosfs_mkdir(fs_volume* volume, fs_vnode* parent, const char* name, int perms)
 	perms |= S_IFDIR;
 
 	// set fatParent::de_fndoffset and de_fndcnt in preparation for createde
-	vnode* existingBsdNode;
-	status = msdosfs_lookup_ino(bsdParent, &existingBsdNode, bsdName.Data(), NULL, NULL);
+	daddr_t existingCluster;
+	u_long existingOffset;
+	status = msdosfs_lookup_ino(bsdParent, NULL, bsdName.Data(), &existingCluster, &existingOffset);
 	if (status == 0) {
 		// a directory with this name already exists
-		rw_lock_write_unlock(&existingBsdNode->v_vnlock->haikuRW);
-		put_vnode(volume, (reinterpret_cast<denode*>(existingBsdNode->v_data))->de_inode);
 		return B_FILE_EXISTS;
 	}
 	if (status != EJUSTRETURN)
