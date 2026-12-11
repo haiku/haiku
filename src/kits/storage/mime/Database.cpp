@@ -160,8 +160,12 @@ Database::Delete(const char *type)
 		// We need to remove all files in this directory
 		BDirectory directory(&entry);
 		if (directory.InitCheck() == B_OK) {
-			size_t length = strlen(type);
 			char subType[B_PATH_NAME_LENGTH];
+
+			size_t length = strlen(type);
+			if (length > B_FILE_NAME_LENGTH)
+				return B_NAME_TOO_LONG;
+
 			memcpy(subType, type, length);
 			subType[length++] = '/';
 
