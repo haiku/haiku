@@ -201,7 +201,6 @@ BNetworkRoster::GetNextPersistentNetwork(uint32* cookie,
 	memset(network.name, 0, sizeof(network.name));
 	strlcpy(network.name, networkName.String(), sizeof(network.name));
 
-	BNetworkAddress address;
 	if (networkMessage.FindFlat("address", &network.address) != B_OK)
 		network.address.Unset();
 
@@ -224,6 +223,7 @@ BNetworkRoster::GetNextPersistentNetwork(uint32* cookie,
 	if (networkMessage.FindUInt32("key_mode", &network.key_mode) != B_OK)
 		network.key_mode = B_KEY_MODE_NONE;
 
+	(*cookie)++;
 	return B_OK;
 }
 
