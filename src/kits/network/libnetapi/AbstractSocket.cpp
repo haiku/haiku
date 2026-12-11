@@ -34,20 +34,6 @@ BAbstractSocket::BAbstractSocket()
 }
 
 
-BAbstractSocket::BAbstractSocket(const BAbstractSocket& other)
-	:
-	fInitStatus(other.fInitStatus),
-	fLocal(other.fLocal),
-	fPeer(other.fPeer),
-	fIsConnected(other.fIsConnected),
-	fIsListening(other.fIsListening)
-{
-	fSocket = dup(other.fSocket);
-	if (fSocket < 0)
-		fInitStatus = errno;
-}
-
-
 BAbstractSocket::~BAbstractSocket()
 {
 	Disconnect();
@@ -271,6 +257,13 @@ BAbstractSocket::AcceptNext(int& _acceptedSocket, BNetworkAddress& _peer)
 
 
 //	#pragma mark - private
+
+
+BAbstractSocket::BAbstractSocket(const BAbstractSocket& other)
+{
+	fInitStatus = B_NO_INIT;
+	debugger(NULL);
+}
 
 
 status_t

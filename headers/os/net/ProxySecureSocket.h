@@ -15,7 +15,6 @@ public:
 								BProxySecureSocket(const BNetworkAddress& proxy,
 									const BNetworkAddress& peer,
 									bigtime_t timeout = B_INFINITE_TIMEOUT);
-								BProxySecureSocket(const BProxySecureSocket& other);
 	virtual						~BProxySecureSocket();
 
 	// BSocket implementation

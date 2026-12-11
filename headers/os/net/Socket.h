@@ -14,7 +14,6 @@ public:
 								BSocket();
 								BSocket(const BNetworkAddress& peer,
 									bigtime_t timeout = B_INFINITE_TIMEOUT);
-								BSocket(const BSocket& other);
 	virtual						~BSocket();
 
 	virtual	status_t			Bind(const BNetworkAddress& peer,

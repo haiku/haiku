@@ -27,14 +27,6 @@ BProxySecureSocket::BProxySecureSocket(const BNetworkAddress& proxy, const BNetw
 }
 
 
-BProxySecureSocket::BProxySecureSocket(const BProxySecureSocket& other)
-	:
-	BSecureSocket(other),
-	fProxyAddress(other.fProxyAddress)
-{
-}
-
-
 BProxySecureSocket::~BProxySecureSocket()
 {
 }

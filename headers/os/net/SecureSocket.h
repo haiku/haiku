@@ -17,7 +17,6 @@ public:
 								BSecureSocket();
 								BSecureSocket(const BNetworkAddress& peer,
 									bigtime_t timeout = B_INFINITE_TIMEOUT);
-								BSecureSocket(const BSecureSocket& other);
 	virtual						~BSecureSocket();
 
 	virtual bool				CertificateVerificationFailed(BCertificate&

@@ -376,22 +376,6 @@ BSecureSocket::BSecureSocket(const BNetworkAddress& peer, bigtime_t timeout)
 }
 
 
-BSecureSocket::BSecureSocket(const BSecureSocket& other)
-	:
-	BSocket(other)
-{
-	fPrivate = new(std::nothrow) BSecureSocket::Private(*other.fPrivate);
-		// TODO: this won't work this way! - write working copy constructor for
-		// Private.
-
-	if (fPrivate != NULL)
-		SSL_set_ex_data(fPrivate->fSSL, Private::sDataIndex, this);
-	else
-		fInitStatus = B_NO_MEMORY;
-
-}
-
-
 BSecureSocket::~BSecureSocket()
 {
 	delete fPrivate;
@@ -652,13 +636,6 @@ BSecureSocket::BSecureSocket()
 BSecureSocket::BSecureSocket(const BNetworkAddress& peer, bigtime_t timeout)
 {
 	fInitStatus = B_UNSUPPORTED;
-}
-
-
-BSecureSocket::BSecureSocket(const BSecureSocket& other)
-	:
-	BSocket(other)
-{
 }
 
 

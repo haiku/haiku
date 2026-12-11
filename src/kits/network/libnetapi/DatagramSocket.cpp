@@ -28,13 +28,6 @@ BDatagramSocket::BDatagramSocket(const BNetworkAddress& peer, bigtime_t timeout)
 }
 
 
-BDatagramSocket::BDatagramSocket(const BDatagramSocket& other)
-	:
-	BAbstractSocket(other)
-{
-}
-
-
 BDatagramSocket::~BDatagramSocket()
 {
 }

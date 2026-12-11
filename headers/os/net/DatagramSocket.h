@@ -14,7 +14,6 @@ public:
 								BDatagramSocket();
 								BDatagramSocket(const BNetworkAddress& peer,
 									bigtime_t timeout = -1);
-								BDatagramSocket(const BDatagramSocket& other);
 	virtual						~BDatagramSocket();
 
 	virtual	status_t			Bind(const BNetworkAddress& peer,

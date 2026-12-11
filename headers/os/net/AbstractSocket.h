@@ -15,7 +15,6 @@
 class BAbstractSocket : public BDataIO {
 public:
 								BAbstractSocket();
-								BAbstractSocket(const BAbstractSocket& other);
 	virtual						~BAbstractSocket();
 
 			status_t			InitCheck() const;
@@ -56,6 +55,8 @@ protected:
 									BNetworkAddress& _peer);
 
 private:
+								BAbstractSocket(const BAbstractSocket& other);
+
 			status_t			_OpenIfNeeded(int family, int type);
 			status_t			_UpdateLocalAddress();
 			status_t			_WaitFor(int flags, bigtime_t timeout) const;
