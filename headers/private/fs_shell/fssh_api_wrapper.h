@@ -1007,6 +1007,7 @@
 
 /* misc */
 #define user_memcpy			fssh_user_memcpy
+#define user_memset			fssh_user_memset
 
 /* primitive kernel debugging facilities */
 #define dprintf				fssh_dprintf

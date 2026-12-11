@@ -21,6 +21,7 @@ extern fssh_thread_id	fssh_spawn_kernel_thread(fssh_thread_func function,
 
 extern fssh_status_t	fssh_user_memcpy(void *dest, const void *source,
 								fssh_size_t length);
+extern fssh_status_t	fssh_user_memset(void* dest, int value, fssh_size_t length);
 
 /* primitive kernel debugging facilities */
 

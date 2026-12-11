@@ -36,6 +36,14 @@ fssh_user_memcpy(void *dest, const void *source, fssh_size_t length)
 }
 
 
+fssh_status_t
+fssh_user_memset(void* dest, int value, fssh_size_t length)
+{
+	memset(dest, value, length);
+	return FSSH_B_OK;
+}
+
+
 void
 fssh_dprintf(const char *format, ...)
 {
