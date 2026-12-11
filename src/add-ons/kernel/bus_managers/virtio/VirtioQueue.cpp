@@ -243,12 +243,10 @@ VirtioQueue::Interrupt()
 {
 	CALLED();
 
-	DisableInterrupt();
-
+	// this stays interrupt context
 	if (fCallback != NULL)
 		fCallback(Device()->DriverCookie(), fCookie);
 
-	EnableInterrupt();
 	return B_OK;
 }
 
