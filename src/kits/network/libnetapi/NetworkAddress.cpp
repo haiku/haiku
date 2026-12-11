@@ -868,17 +868,15 @@ BNetworkAddress::PrefixLength() const
 		{
 			sockaddr_in6& mask = (sockaddr_in6&)fAddress;
 
-			// TODO : see if we can use the optimized addr_bitcount for this
 			ssize_t result = 0;
-			for (uint8 i = 0; i < sizeof(in6_addr); i++) {
-				for (uint8 j = 0; j < 8; j++) {
-					if (!(mask.sin6_addr.s6_addr[i] & (1 << j)))
-						return result;
-					result++;
-				}
+			for (size_t i = 0; i < B_COUNT_OF(mask.sin6_addr.s6_addr32); i++) {
+				uint32 bits = addr_bitcount(mask.sin6_addr.s6_addr32[i]);
+				if (bits == 0)
+					break;
+				result = (i * 32) + bits;
 			}
 
-			return 128;
+			return result;
 		}
 
 		default:
