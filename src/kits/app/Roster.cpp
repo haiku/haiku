@@ -1944,9 +1944,14 @@ BRoster::_LaunchApp(const char* mimeType, const entry_ref* ref,
 		if (error != B_OK)
 			return error;
 
-		// pre-register the app (but ignore scipts)
+		// pre-register the app (but ignore scripts or link to scripts)
 		app_info appInfo;
-		bool isScript = wasDocument && docRef != NULL && *docRef == appRef;
+		bool isScript = false;
+		if (wasDocument && docRef != NULL) {
+			BEntry appEntry(&appRef, true);
+			entry_ref ref;
+			isScript = *docRef == appRef || (appEntry.GetRef(&ref) == B_OK && *docRef == ref);
+		}
 		if (!isScript && !fNoRegistrar) {
 			error = _AddApplication(signature, &appRef, appFlags, -1, -1, -1,
 				false, &appToken, &team);
