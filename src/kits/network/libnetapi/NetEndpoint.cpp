@@ -356,15 +356,17 @@ BNetEndpoint::Bind(const BNetAddress& address)
 		return status;
 
 	if (bind(fSocket, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
-		fStatus = errno;
+		status = errno;
 		Close();
+		fStatus = status;
 		return B_ERROR;
 	}
 
 	socklen_t addrSize = sizeof(addr);
 	if (getsockname(fSocket, (struct sockaddr *)&addr, &addrSize) < 0) {
-		fStatus = errno;
+		status = errno;
 		Close();
+		fStatus = status;
 		return B_ERROR;
 	}
 
