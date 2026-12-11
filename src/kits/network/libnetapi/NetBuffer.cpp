@@ -84,6 +84,9 @@ BNetBuffer::Archive(BMessage* into, bool deep) const
 	if (fInit != B_OK)
 		return B_NO_INIT;
 
+	if (BArchivable::Archive(into, deep) != B_OK)
+		return B_ERROR;
+
 	status_t result = into->AddData("buffer", B_RAW_TYPE, fImpl->Data(),
 		fImpl->BytesRemaining());
 

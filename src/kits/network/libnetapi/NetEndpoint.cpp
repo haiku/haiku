@@ -48,6 +48,7 @@ BNetEndpoint::BNetEndpoint(BMessage* archive)
 	:
 	fStatus(B_NO_INIT),
 	fFamily(AF_INET),
+	fType(0),
 	fProtocol(0),
 	fSocket(-1),
 	fTimeout(B_INFINITE_TIMEOUT)
