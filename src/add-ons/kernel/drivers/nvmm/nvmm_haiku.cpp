@@ -63,10 +63,8 @@ x86_get_cpuid2(uint32_t eax, uint32_t ecx, cpuid_desc_t *descriptors)
 extern "C" int
 haiku_get_xsave_mask()
 {
-	if (x86_check_feature(IA32_FEATURE_EXT_XSAVE, FEATURE_EXT))
-		return IA32_XCR0_X87 | IA32_XCR0_SSE;
-
-	return 0;
+	// NVMM doesn't support any registers beyond SSE (yet).
+	return IA32_XCR0_X87 | IA32_XCR0_SSE;
 }
 
 
