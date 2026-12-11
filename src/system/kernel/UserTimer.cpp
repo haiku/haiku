@@ -121,7 +121,7 @@ UserTimer::UserTimer()
 	:
 	fID(-1),
 	fEvent(NULL),
-	fNextTime(0),
+	fNextTime(B_INFINITE_TIMEOUT),
 	fInterval(0),
 	fOverrunCount(0),
 	fScheduled(false)
@@ -287,16 +287,19 @@ SystemTimeUserTimer::Schedule(bigtime_t nextTime, bigtime_t interval,
 	// get the current time
 	bigtime_t now = system_time();
 
-	// Cancel the old timer, if still scheduled, and get the previous values.
-	if (fScheduled) {
-		fScheduled = false;
-		cancel_timer(&fTimer);
-
+	// Get the previous values.
+	if (fNextTime != B_INFINITE_TIMEOUT) {
 		_oldRemainingTime = fNextTime - now;
 		_oldInterval = fInterval;
 	} else {
 		_oldRemainingTime = B_INFINITE_TIMEOUT;
 		_oldInterval = 0;
+	}
+
+	// Cancel the old timer, if still scheduled
+	if (fScheduled) {
+		fScheduled = false;
+		cancel_timer(&fTimer);
 	}
 
 	// schedule the new timer
@@ -322,7 +325,7 @@ SystemTimeUserTimer::GetInfo(bigtime_t& _remainingTime, bigtime_t& _interval,
 	do {
 		count = acquire_read_seqlock(&fLock);
 
-		if (fScheduled) {
+		if (fNextTime != B_INFINITE_TIMEOUT) {
 			_remainingTime = fNextTime - system_time();
 			_interval = fInterval;
 		} else {
@@ -401,21 +404,24 @@ RealTimeUserTimer::Schedule(bigtime_t nextTime, bigtime_t interval,
 	// get the current time
 	bigtime_t now = system_time();
 
-	// Cancel the old timer, if still scheduled, and get the previous values.
+	// Get the previous values.
+	if (fNextTime != B_INFINITE_TIMEOUT) {
+		_oldRemainingTime = fNextTime - now;
+		_oldInterval = fInterval;
+	} else {
+		_oldRemainingTime = B_INFINITE_TIMEOUT;
+		_oldInterval = 0;
+	}
+
+	// Cancel the old timer, if still scheduled
 	if (fScheduled) {
 		fScheduled = false;
 		cancel_timer(&fTimer);
-
-		_oldRemainingTime = fNextTime - now;
-		_oldInterval = fInterval;
 
 		if (fAbsolute) {
 			SpinLocker globalListLocker(sAbsoluteRealTimeTimersLock);
 			sAbsoluteRealTimeTimers.Remove(this);
 		}
-	} else {
-		_oldRemainingTime = B_INFINITE_TIMEOUT;
-		_oldInterval = 0;
 	}
 
 	// schedule the new timer
@@ -528,17 +534,20 @@ TeamTimeUserTimer::Schedule(bigtime_t nextTime, bigtime_t interval,
 
 	bigtime_t now = fTeam->CPUTime(false);
 
-	// Cancel the old timer, if still scheduled, and get the previous values.
-	if (fScheduled) {
-		fScheduled = false;
-		cancel_timer(&fTimer);
-		fTeam->UserTimerDeactivated(this);
-
+	// Get the previous values.
+	if (fNextTime != B_INFINITE_TIMEOUT) {
 		_oldRemainingTime = fNextTime - now;
 		_oldInterval = fInterval;
 	} else {
 		_oldRemainingTime = B_INFINITE_TIMEOUT;
 		_oldInterval = 0;
+	}
+
+	// Cancel the old timer, if still scheduled
+	if (fScheduled) {
+		fScheduled = false;
+		cancel_timer(&fTimer);
+		fTeam->UserTimerDeactivated(this);
 	}
 
 	// schedule the new timer
@@ -574,14 +583,16 @@ TeamTimeUserTimer::GetInfo(bigtime_t& _remainingTime, bigtime_t& _interval,
 {
 	if (fTeam != NULL) {
 		InterruptsSpinLocker timeLocker(fTeam->time_lock);
-		_remainingTime = fNextTime - fTeam->CPUTime(false);
-		_interval = fInterval;
-		_overrunCount = fOverrunCount;
-	} else {
-		_remainingTime = B_INFINITE_TIMEOUT;
-		_interval = 0;
-		_overrunCount = fOverrunCount;
+		if (fNextTime != B_INFINITE_TIMEOUT) {
+			_remainingTime = fNextTime - fTeam->CPUTime(false);
+			_interval = fInterval;
+			_overrunCount = fOverrunCount;
+			return;
+		}
 	}
+	_remainingTime = B_INFINITE_TIMEOUT;
+	_interval = 0;
+	_overrunCount = fOverrunCount;
 }
 
 
@@ -636,7 +647,7 @@ TeamTimeUserTimer::Update(Thread* unscheduledThread, Thread* lockedThread)
 void
 TeamTimeUserTimer::TimeWarped(bigtime_t changedBy)
 {
-	if (fTeam == NULL || changedBy == 0)
+	if (fTeam == NULL || changedBy == 0 || fNextTime == B_INFINITE_TIMEOUT)
 		return;
 
 	// If this is a relative timer, adjust fNextTime by the value the clock has
@@ -668,6 +679,8 @@ TeamTimeUserTimer::HandleTimer()
 	if (fInterval != 0) {
 		UpdatePeriodicStartTime();
 		_Update(NULL, false);
+	} else {
+		fNextTime = B_INFINITE_TIMEOUT;
 	}
 }
 
@@ -768,17 +781,20 @@ TeamUserTimeUserTimer::Schedule(bigtime_t nextTime, bigtime_t interval,
 
 	bigtime_t now = fTeam->UserCPUTime();
 
-	// Cancel the old timer, if still active, and get the previous values.
-	if (fScheduled) {
-		fScheduled = false;
-		cancel_timer(&fTimer);
-		fTeam->UserTimerDeactivated(this);
-
+	// Get the previous values.
+	if (fNextTime != B_INFINITE_TIMEOUT) {
 		_oldRemainingTime = fNextTime - now;
 		_oldInterval = fInterval;
 	} else {
 		_oldRemainingTime = B_INFINITE_TIMEOUT;
 		_oldInterval = 0;
+	}
+
+	// Cancel the old timer, if still active
+	if (fScheduled) {
+		fScheduled = false;
+		cancel_timer(&fTimer);
+		fTeam->UserTimerDeactivated(this);
 	}
 
 	// schedule the new timer
@@ -812,14 +828,16 @@ TeamUserTimeUserTimer::GetInfo(bigtime_t& _remainingTime, bigtime_t& _interval,
 {
 	if (fTeam != NULL) {
 		InterruptsSpinLocker timeLocker(fTeam->time_lock);
-		_remainingTime = fNextTime - fTeam->UserCPUTime();
-		_interval = fInterval;
-		_overrunCount = fOverrunCount;
-	} else {
-		_remainingTime = B_INFINITE_TIMEOUT;
-		_interval = 0;
-		_overrunCount = fOverrunCount;
+		if (fNextTime != B_INFINITE_TIMEOUT) {
+			_remainingTime = fNextTime - fTeam->UserCPUTime();
+			_interval = fInterval;
+			_overrunCount = fOverrunCount;
+			return;
+		}
 	}
+	_remainingTime = B_INFINITE_TIMEOUT;
+	_interval = 0;
+	_overrunCount = fOverrunCount;
 }
 
 
@@ -861,6 +879,7 @@ TeamUserTimeUserTimer::Check()
 	// the event time.
 	if (fInterval == 0) {
 		fTeam->UserTimerDeactivated(this);
+		fNextTime = B_INFINITE_TIMEOUT;
 		return;
 	}
 
@@ -910,16 +929,18 @@ ThreadTimeUserTimer::Schedule(bigtime_t nextTime, bigtime_t interval,
 	bigtime_t now = fThread->CPUTime(false);
 
 	// Cancel the old timer, if still scheduled, and get the previous values.
-	if (fScheduled) {
-		fScheduled = false;
-		cancel_timer(&fTimer);
-		fThread->UserTimerDeactivated(this);
-
+	if (fNextTime != B_INFINITE_TIMEOUT) {
 		_oldRemainingTime = fNextTime - now;
 		_oldInterval = fInterval;
 	} else {
 		_oldRemainingTime = B_INFINITE_TIMEOUT;
 		_oldInterval = 0;
+	}
+
+	if (fScheduled) {
+		fScheduled = false;
+		cancel_timer(&fTimer);
+		fThread->UserTimerDeactivated(this);
 	}
 
 	// schedule the new timer
@@ -956,14 +977,16 @@ ThreadTimeUserTimer::GetInfo(bigtime_t& _remainingTime, bigtime_t& _interval,
 {
 	if (fThread != NULL) {
 		InterruptsSpinLocker timeLocker(fThread->time_lock);
-		_remainingTime = fNextTime - fThread->CPUTime(false);
-		_interval = fInterval;
-		_overrunCount = fOverrunCount;
-	} else {
-		_remainingTime = B_INFINITE_TIMEOUT;
-		_interval = 0;
-		_overrunCount = fOverrunCount;
+		if (fNextTime != B_INFINITE_TIMEOUT) {
+			_remainingTime = fNextTime - fThread->CPUTime(false);
+			_interval = fInterval;
+			_overrunCount = fOverrunCount;
+			return;
+		}
 	}
+	_remainingTime = B_INFINITE_TIMEOUT;
+	_interval = 0;
+	_overrunCount = fOverrunCount;
 }
 
 
@@ -1062,7 +1085,7 @@ ThreadTimeUserTimer::Stop()
 void
 ThreadTimeUserTimer::TimeWarped(bigtime_t changedBy)
 {
-	if (fThread == NULL || changedBy == 0)
+	if (fThread == NULL || changedBy == 0 || fNextTime == B_INFINITE_TIMEOUT)
 		return;
 
 	// If this is a relative timer, adjust fNextTime by the value the clock has
@@ -1096,6 +1119,8 @@ ThreadTimeUserTimer::HandleTimer()
 	if (fInterval > 0) {
 		UpdatePeriodicStartTime();
 		Start();
+	} else {
+		fNextTime = B_INFINITE_TIMEOUT;
 	}
 }
 
