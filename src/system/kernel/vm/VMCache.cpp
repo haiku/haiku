@@ -850,14 +850,13 @@ void
 VMCache::RemovePage(vm_page* page)
 {
 	TRACE(("VMCache::RemovePage(): cache %p, page %p\n", this, page));
+	T2(RemovePage(this, page));
 	AssertLocked();
 
 	if (page->Cache() != this) {
 		panic("remove page %p from cache %p: page cache is set to %p\n", page,
 			this, page->Cache());
 	}
-
-	T2(RemovePage(this, page));
 
 	if (page->State() == PAGE_STATE_MODIFIED) {
 		// pages can't be in MODIFIED state unless inside a cache
@@ -872,6 +871,12 @@ VMCache::RemovePage(vm_page* page)
 
 	if (page->WiredCount() > 0)
 		DecrementWiredPagesCount();
+
+	if (page->busy) {
+		// The page is still busy, but anyone looking for it
+		// in this cache won't find it here anymore.
+		NotifyPageEvents(page, PAGE_EVENT_NOT_BUSY);
+	}
 }
 
 
@@ -908,11 +913,8 @@ VMCache::MovePage(vm_page* page, off_t offset)
 
 	T2(InsertPage(this, page, page->cache_offset << PAGE_SHIFT));
 
-	if (page->busy) {
-		// The page is still busy, but anyone looking for it
-		// in the old cache won't find it there anymore.
+	if (page->busy)
 		oldCache->NotifyPageEvents(page, PAGE_EVENT_NOT_BUSY);
-	}
 }
 
 /*!	Moves the given page from its current cache inserts it into this cache.
@@ -1166,10 +1168,6 @@ VMCache::_FreePageRange(VMCachePagesTree::Iterator it,
 			// removing the current node is safe.
 
 		if (page->busy) {
-			// As the page has been "removed" from this cache,
-			// we can wake up anyone waiting on it.
-			NotifyPageEvents(page, PAGE_EVENT_NOT_BUSY);
-
 			fRemovedBusyPages.Add(page);
 			DEBUG_PAGE_ACCESS_END(page);
 		} else {
@@ -1576,6 +1574,8 @@ VMCache::Dump(bool showPages) const
 void
 VMCache::_NotifyPageEvents(vm_page* page, uint32 events)
 {
+	AssertLocked();
+
 	PageEventWaiter** it = &fPageEventWaiters;
 	while (PageEventWaiter* waiter = *it) {
 		if (waiter->page == page && (waiter->events & events) != 0) {
