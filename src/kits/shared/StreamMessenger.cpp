@@ -290,7 +290,9 @@ BStreamMessenger::_SendMessage(const BMessage& message)
 	ssize_t flatSize = message.FlattenedSize();
 	ssize_t totalSize = flatSize + sizeof(uint32);
 
-	if (flatSize > UINT32_MAX)
+	if (flatSize <= 0)
+		return B_BAD_VALUE;
+	if ((size_t)flatSize > UINT32_MAX)
 		return EMSGSIZE;
 
 	BStackOrHeapArray<char, 512> buffer(totalSize);
