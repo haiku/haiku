@@ -113,10 +113,8 @@ BSocketMessenger::BSocketMessenger(const BSocket& socket)
 
 	fPrivateData->fReplyReader = spawn_thread(&_MessageReader,
 		"Message Reader", B_NORMAL_PRIORITY, this);
-	if (fPrivateData->fReplyReader < 0)
+	if (fPrivateData->fReplyReader < 0) {
 		fInitStatus = fPrivateData->fReplyReader;
-	if (fInitStatus != B_OK) {
-		exit_thread(fPrivateData->fReplyReader);
 		fPrivateData->fReplyReader = -1;
 		return;
 	}
@@ -284,14 +282,15 @@ BSocketMessenger::_Init()
 status_t
 BSocketMessenger::_WaitForMessage(bigtime_t timeout)
 {
+	bigtime_t absoluteTimeout = B_INFINITE_TIMEOUT;
+	if (timeout >= 0 && timeout != absoluteTimeout)
+		absoluteTimeout = system_time() + timeout;
+
 	for (;;) {
 		status_t error = acquire_sem_etc(fPrivateData->fMessageWaiters, 1,
-			B_RELATIVE_TIMEOUT, timeout);
-		if (error == B_INTERRUPTED) {
-			if (timeout != B_INFINITE_TIMEOUT)
-				timeout -= system_time();
+			B_ABSOLUTE_TIMEOUT, absoluteTimeout);
+		if (error == B_INTERRUPTED)
 			continue;
-		}
 		if (error != B_OK)
 			return error;
 		break;
