@@ -106,11 +106,12 @@ ExpanderSettings::ExpanderSettings()
 		&& read_data(file, ref.device)
 		&& read_data(file, ref.directory)
 		&& read_data(file, nameSize)
+		&& nameSize < B_FILE_NAME_LENGTH
 		&& (nameSize <= 0 || file.Read(name, nameSize) == nameSize)
 		&& read_data(file, openDestinationFolder)
 		&& read_data(file, showContentsListing)
 		&& read_data(file, position)) {	
-		if (nameSize > 0 && nameSize < B_FILE_NAME_LENGTH) {
+		if (nameSize > 0) {
 			name[nameSize] = '\0';
 			ref.set_name(name);
 		}
