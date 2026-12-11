@@ -1147,6 +1147,12 @@ discard_area_range(VMArea* area, addr_t address, addr_t size, bool kernel)
 		return B_NOT_ALLOWED;
 	ASSERT(cache->temporary);
 
+	// If the cache's pages are still wired, we can't proceed, as we hold
+	// the address space's lock, so waiting for the pages to become unwired
+	// could deadlock, e.g. if they're wired elsewhere in our address space.
+	if (cache->WiredPagesCount() != 0)
+		return B_BUSY;
+
 	cacheChainLocker.LockAllSourceCaches();
 
 	// Unmap this area's pages now. If there are other mappings of them,
@@ -6060,8 +6066,8 @@ _user_set_memory_protection(void* _address, size_t size, uint32 protection)
 {
 	// the flags allowed for this call
 	const uint32 userProtectionMask = B_READ_AREA | B_WRITE_AREA | B_EXECUTE_AREA;
-	const uint32 protectionMask
-		= userProtectionMask | B_KERNEL_READ_AREA | B_KERNEL_WRITE_AREA | B_KERNEL_EXECUTE_AREA;
+	const uint32 protectionMask = userProtectionMask
+		| B_KERNEL_READ_AREA | B_KERNEL_WRITE_AREA | B_KERNEL_EXECUTE_AREA;
 
 	// check address range
 	addr_t address = (addr_t)_address;
