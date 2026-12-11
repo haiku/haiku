@@ -1135,7 +1135,8 @@ discard_area_range(VMArea* area, addr_t address, addr_t size, bool kernel)
 	if (!intersect_area(area, address, size, offset))
 		return B_OK;
 
-	if (!kernel && (area->protection_max & B_WRITE_AREA) == 0)
+	if (!kernel && area->protection_max != 0
+			&& (area->protection_max & B_WRITE_AREA) == 0)
 		return B_NOT_ALLOWED;
 
 	VMCache* cache = vm_area_get_locked_cache(area);
@@ -1146,20 +1147,16 @@ discard_area_range(VMArea* area, addr_t address, addr_t size, bool kernel)
 		return B_NOT_ALLOWED;
 	ASSERT(cache->temporary);
 
-	// TODO: If there are other consumers of the cache, we'd need to unmap those
-	// pages too.
-	if (cache->areas.First() != area || VMArea::CacheList::GetNext(area) != NULL
-		|| !cache->consumers.IsEmpty()) {
-		return B_NOT_SUPPORTED;
-	}
-
 	cacheChainLocker.LockAllSourceCaches();
 
+	// Unmap this area's pages now. If there are other mappings of them,
+	// VMCache::Discard() will take care of unmapping those.
 	unmap_pages(area, address, size);
 
 	ssize_t commitmentChange = 0;
-	if (!cache->CanOvercommit() && area->page_protections != NULL) {
-		// See if the commitment can be shrunken after the pages are discarded.
+	if (area->page_protections != NULL && !cache->CanOvercommit()
+			&& is_area_only_cache_user(area)) {
+		// See if the commitment should be shrunken after the pages are discarded.
 		const off_t areaCacheBase = area->Base() - area->cache_offset;
 		const off_t endAddress = address + size;
 		for (off_t pageAddress = address; pageAddress < endAddress; pageAddress += B_PAGE_SIZE) {
