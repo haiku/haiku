@@ -846,9 +846,9 @@ UdpEndpointManager::Deframe(net_buffer* buffer)
 		destination.AsString(true).Data());
 
 	uint16 udpLength = ntohs(header.udp_length);
-	if (udpLength > buffer->size) {
-		TRACE_EPM("  Deframe(): buffer is too short, expected %hu.",
-			udpLength);
+	if (udpLength < sizeof(udp_header) || udpLength > buffer->size) {
+		TRACE_EPM("  Deframe(): buffer is too short, expected %" B_PRIuSIZE,
+			max_c(sizeof(udp_header), udpLength));
 		return B_MISMATCHED_VALUES;
 	}
 
