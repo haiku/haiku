@@ -112,6 +112,8 @@ DesktopSettingsPrivate::_Load()
 {
 	// TODO: add support for old app_server_settings file as well
 
+	fFontSettingsLoadStatus = B_NO_INIT;
+
 	BPath basePath;
 	status_t status = _GetPath(basePath);
 	if (status < B_OK)
@@ -160,6 +162,7 @@ DesktopSettingsPrivate::_Load()
 			const char* family;
 			const char* style;
 			float size;
+			status_t status = B_OK;
 
 			if (settings.FindString("plain family", &family) == B_OK
 				&& settings.FindString("plain style", &style) == B_OK
@@ -167,7 +170,8 @@ DesktopSettingsPrivate::_Load()
 				FontStyle* fontStyle = gFontManager->GetStyle(family, style);
 				fPlainFont.SetStyle(fontStyle);
 				fPlainFont.SetSize(size);
-			}
+			} else
+				status = B_ERROR;
 
 			if (settings.FindString("bold family", &family) == B_OK
 				&& settings.FindString("bold style", &style) == B_OK
@@ -175,7 +179,8 @@ DesktopSettingsPrivate::_Load()
 				FontStyle* fontStyle = gFontManager->GetStyle(family, style);
 				fBoldFont.SetStyle(fontStyle);
 				fBoldFont.SetSize(size);
-			}
+			} else
+				status = B_ERROR;
 
 			if (settings.FindString("fixed family", &family) == B_OK
 				&& settings.FindString("fixed style", &style) == B_OK
@@ -185,13 +190,16 @@ DesktopSettingsPrivate::_Load()
 						|| fontStyle->IsFullAndHalfFixed()))
 					fFixedFont.SetStyle(fontStyle);
 				fFixedFont.SetSize(size);
-			}
+			} else
+				status = B_ERROR;
 
 			int32 hinting;
 			if (settings.FindInt32("hinting", &hinting) == B_OK)
 				gDefaultHintingMode = hinting;
 
 			gFontManager->Unlock();
+
+			fFontSettingsLoadStatus = status;
 		} else
 			fFontSettingsLoadStatus = EWOULDBLOCK;
 	} else
