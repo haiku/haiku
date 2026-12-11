@@ -24,6 +24,7 @@
 extern "C" {
 	#include "avcodec.h"
 	#include "avformat.h"
+	#include "libavutil/display.h"
 }
 
 #include "DemuxerTable.h"
@@ -143,6 +144,10 @@ public:
 
 			double				FrameRate() const;
 			bigtime_t			Duration() const;
+
+	//	Clockwise rotation, in degrees, that has to be applied to the
+	//	decoded frames. 0 if none.
+			int					DisplayRotation() const;
 
 	virtual	status_t			Seek(uint32 flags, int64* frame,
 									bigtime_t* time);
@@ -453,6 +458,36 @@ StreamBase::Duration() const
 		return (bigtime_t)fContext->duration;
 
 	return 0;
+}
+
+
+int
+StreamBase::DisplayRotation() const
+{
+	const int32_t* matrix = NULL;
+#if LIBAVCODEC_VERSION_MAJOR >= 60
+	// ffmpeg documentation:
+	// 3x3 transformation matrix describing an affine transformation
+	// that needs to be applied to the decoded video frames for correct presentation
+	const AVPacketSideData* sideData = av_packet_side_data_get(
+		fStream->codecpar->coded_side_data,
+		fStream->codecpar->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+	if (sideData != NULL && sideData->size >= 9 * sizeof(int32_t))
+		matrix = (const int32_t*)sideData->data;
+#else
+	matrix = (const int32_t*)av_stream_get_side_data(fStream,
+		AV_PKT_DATA_DISPLAYMATRIX, NULL);
+#endif
+	if (matrix == NULL)
+		return 0;
+
+	// returns the counterclockwise angle in [-180, 180], or NaN for 0
+	double angle = av_display_rotation_get(matrix);
+	if (isnan(angle))
+		return 0;
+
+	// documentation says to round to integer
+	return ((int)lrint(-angle) % 360 + 360) % 360;
 }
 
 
@@ -1229,6 +1264,11 @@ AVFormatReader::Stream::GetMetaData(BMessage* data)
 	BAutolock _(&fLock);
 
 	avdictionary_to_message(fStream->metadata, data);
+
+	// Clockwise rotation in degrees to apply when displaying video
+	int rotation = DisplayRotation();
+	if (rotation != 0)
+		data->AddInt32("rotation", rotation);
 
 	return B_OK;
 }
