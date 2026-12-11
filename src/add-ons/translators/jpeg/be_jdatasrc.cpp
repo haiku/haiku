@@ -60,7 +60,7 @@ typedef struct {
 
 typedef be_source_mgr * be_src_ptr;
 
-#define INPUT_BUF_SIZE  4096	/* choose an efficiently fread'able size */
+#define INPUT_BUF_SIZE  (4096 * 16)	/* choose an efficiently fread'able size */
 
 
 /*

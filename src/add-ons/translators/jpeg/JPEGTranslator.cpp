@@ -995,6 +995,14 @@ JPEGTranslator::Compress(BPositionIO* in, BPositionIO* out,
 	// Set smoothing (effect like Blur)
 	cinfo.smoothing_factor = fSettings->SetGetInt32(JPEG_SET_SMOOTHING, NULL);
 
+#ifdef JCS_ALPHA_EXTENSIONS
+	if (converter == convert_from_32_to_24 && cinfo.in_color_space == JCS_RGB) {
+		cinfo.in_color_space = JCS_EXT_BGRA;
+		cinfo.input_components = 4;
+		converter = NULL;
+	}
+#endif
+
 	// Initialize compression
 	jpeg_start_compress(&cinfo, TRUE);
 
@@ -1131,9 +1139,6 @@ JPEGTranslator::Decompress(BPositionIO* in, BPositionIO* out,
 		}
 	}
 
-	// Initialize decompression
-	jpeg_start_decompress(&cinfo);
-
 	// retrieve orientation from settings/EXIF
 	int32 orientation;
 	if (ioExtension == NULL
@@ -1141,6 +1146,17 @@ JPEGTranslator::Decompress(BPositionIO* in, BPositionIO* out,
 		if (exif.FindInt32("Orientation", &orientation) != B_OK)
 			orientation = 1;
 	}
+
+#ifdef JCS_ALPHA_EXTENSIONS
+	if (converter == convert_from_24_to_32 && cinfo.out_color_space == JCS_RGB
+		&& orientation == 1) {
+		cinfo.out_color_space = JCS_EXT_BGRA;
+		converter = NULL;
+	}
+#endif
+
+	// Initialize decompression
+	jpeg_start_decompress(&cinfo);
 
 	if (orientation != 1 && converter == NULL)
 		converter = translate_8;
