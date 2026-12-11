@@ -32,8 +32,7 @@ public:
 			BString				WritableDirectory() const
 									{ return fDirectories.StringAt(0); }
 
-			BString				WritablePathForType(const char* type) const
-									{ return _TypeToFilename(type, 0); }
+			BString				WritablePathForType(const char* type) const;
 
 			// opening type nodes
 
@@ -97,7 +96,8 @@ public:
 			bool				IsInstalled(const char* type);
 
 private:
-			BString				_TypeToFilename(const char* type, int32 index)
+	static	BString				_NormalizeType(const BString& type);
+			BString				_TypeToFilename(const BString* normalizedType, int32 index)
 									const;
 			status_t			_OpenType(const char* type, BNode& _node,
 									int32& _index) const;

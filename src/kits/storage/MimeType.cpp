@@ -751,6 +751,8 @@ BMimeType::IsValid(const char* string)
 				return false;
 			else
 				foundSlash = true;
+		} else if (ch == '.' && (i == 0 || string[i - 1] == '/')) {
+			return false;
 		} else if (!isValidMimeChar(ch)) {
 			return false;
 		}
