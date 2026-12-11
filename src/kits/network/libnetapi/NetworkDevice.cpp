@@ -390,7 +390,7 @@ fill_wireless_network(wireless_network& network,
 		IEEE80211_ADDR_LEN);
 	network.signal_strength = info.isi_rssi;
 	network.noise_level = info.isi_noise;
-	network.flags |= (info.isi_capinfo & IEEE80211_CAPINFO_PRIVACY) != 0
+	network.flags = (info.isi_capinfo & IEEE80211_CAPINFO_PRIVACY) != 0
 		? B_NETWORK_IS_ENCRYPTED : 0;
 
 	network.authentication_mode = 0;
@@ -562,9 +562,9 @@ get_station(const char* device, wireless_network& network, uint32 index,
 		ieee80211req_sta_info* info = (ieee80211req_sta_info*)entry;
 
 		char networkName[32];
-		get_ssid_from_ie(networkName, *info);
 		if (index == count || address != NULL
-			|| (name != NULL && !strcmp(networkName, name))) {
+				|| (name != NULL && get_ssid_from_ie(networkName, *info)
+					&& !strcmp(networkName, name))) {
 			fill_wireless_network(network, *info);
 			return B_OK;
 		}
