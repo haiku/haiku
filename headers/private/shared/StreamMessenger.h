@@ -1,35 +1,30 @@
 /*
- * Copyright 2011-2016, Haiku, Inc. All Rights Reserved.
+ * Copyright 2011-2016, Haiku, Inc. All rights reserved.
  * Distributed under the terms of the MIT License.
  */
-#ifndef SOCKET_MESSENGER_H
-#define SOCKET_MESSENGER_H
+#ifndef STREAM_MESSENGER_H
+#define STREAM_MESSENGER_H
 
-#include <Socket.h>
+#include <OS.h>
+#include <DataIO.h>
+
 
 class BMessage;
 class BMessenger;
 
 
-class BSocketMessenger {
+namespace BPrivate {
+
+class BStreamMessenger {
 public:
-								BSocketMessenger();
-								BSocketMessenger(
-									const BNetworkAddress& address,
-									bigtime_t timeout = B_INFINITE_TIMEOUT);
-								// adopt an existing already connected socket.
-								BSocketMessenger(const BSocket& socket);
-	virtual						~BSocketMessenger();
+								BStreamMessenger();
+								BStreamMessenger(BDataIO* stream);
+	virtual						~BStreamMessenger();
 
 			void				Unset();
-			status_t			SetTo(const BNetworkAddress& address,
-									bigtime_t timeout = B_INFINITE_TIMEOUT);
-			status_t			SetTo(const BSocketMessenger& target,
-									bigtime_t timeout = B_INFINITE_TIMEOUT);
+			status_t			SetTo(BDataIO* stream);
 
 			status_t			InitCheck() const { return fInitStatus; }
-
-			const BNetworkAddress& Address() const { return fSocket.Peer(); }
 
 	virtual	status_t			SendMessage(const BMessage& message);
 	virtual	status_t			SendMessage(const BMessage& message,
@@ -47,9 +42,10 @@ public:
 
 private:
 			struct Private;
+
 private:
-								BSocketMessenger(const BSocketMessenger&);
-			BSocketMessenger&	operator=(const BSocketMessenger&);
+								BStreamMessenger(const BStreamMessenger&);
+			BStreamMessenger&	operator=(const BStreamMessenger&);
 
 			void				_Init();
 			status_t			_WaitForMessage(bigtime_t timeout);
@@ -62,8 +58,13 @@ private:
 
 private:
 			Private*			fPrivateData;
-			BSocket				fSocket;
+			BDataIO*			fStream;
 			status_t			fInitStatus;
 };
 
-#endif	// SOCKET_MESSENGER_H
+} // namespace BPrivate
+
+using BPrivate::BStreamMessenger;
+
+
+#endif	// STREAM_MESSENGER_H
