@@ -310,7 +310,7 @@ BNetworkAddress::SetTo(const sockaddr& address, size_t length)
 {
 	Unset();
 
-	if (address.sa_family == AF_UNSPEC || length == 0)
+	if (address.sa_family == AF_UNSPEC || length == 0 || length > sizeof(fAddress))
 		return;
 
 	memcpy(&fAddress, &address, length);
@@ -557,6 +557,9 @@ BNetworkAddress::SetToLinkLevel(const uint8* address, size_t length)
 {
 	Unset();
 
+	if (length > sizeof(fAddress))
+		return;
+
 	sockaddr_dl& link = (sockaddr_dl&)fAddress;
 	memset(&link, 0, sizeof(sockaddr_dl));
 
@@ -582,7 +585,7 @@ BNetworkAddress::SetToLinkLevel(const char* name)
 
 	size_t length = strlen(name);
 	if (length > sizeof(fAddress) - sizeof(sockaddr_dl) + sizeof(link.sdl_data))
-		length = sizeof(fAddress) - sizeof(sockaddr_dl) + sizeof(link.sdl_data);
+		return;
 
 	link.sdl_family = AF_LINK;
 	link.sdl_nlen = length;
@@ -1171,8 +1174,11 @@ BNetworkAddress::Unflatten(type_code code, const void* buffer, ssize_t size)
 	memcpy(&fAddress, buffer, min_c(size, (ssize_t)sizeof(fAddress)));
 
 	// check if this can contain a valid address
-	if (fAddress.ss_family != AF_UNSPEC && size < (ssize_t)sizeof(sockaddr))
+	if ((fAddress.ss_family != AF_UNSPEC && size < (ssize_t)sizeof(sockaddr))
+			|| fAddress.ss_len > sizeof(fAddress)) {
+		Unset();
 		return fStatus = B_BAD_VALUE;
+	}
 
 	return fStatus = B_OK;
 }
