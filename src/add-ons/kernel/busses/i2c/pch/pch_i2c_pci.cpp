@@ -22,61 +22,6 @@ struct {
 	pch_version version;
 } pch_pci_devices [] = {
 
-	/* Unknown */
-	{0x0aac, PCH_NONE},
-	{0x0aae, PCH_NONE},
-	{0x0ab0, PCH_NONE},
-	{0x0ab2, PCH_NONE},
-	{0x0ab4, PCH_NONE},
-	{0x0ab6, PCH_NONE},
-	{0x0ab8, PCH_NONE},
-	{0x0aba, PCH_NONE},
-
-	{0x1aac, PCH_NONE},
-	{0x1aae, PCH_NONE},
-
-	{0x1ab0, PCH_NONE},
-	{0x1ab2, PCH_NONE},
-	{0x1ab4, PCH_NONE},
-	{0x1ab6, PCH_NONE},
-	{0x1ab8, PCH_NONE},
-	{0x1aba, PCH_NONE},
-
-	{0x4b44, PCH_NONE},
-	{0x4b45, PCH_NONE},
-	{0x4b4b, PCH_NONE},
-	{0x4b4c, PCH_NONE},
-	{0x4b78, PCH_NONE},
-	{0x4b79, PCH_NONE},
-	{0x4b7a, PCH_NONE},
-	{0x4b7b, PCH_NONE},
-
-	{0x4dc5, PCH_NONE},
-	{0x4dc6, PCH_NONE},
-	{0x4de8, PCH_NONE},
-	{0x4de9, PCH_NONE},
-	{0x4dea, PCH_NONE},
-	{0x4deb, PCH_NONE},
-
-	{0x7a4c, PCH_NONE},
-	{0x7a4d, PCH_NONE},
-	{0x7a4e, PCH_NONE},
-	{0x7a4f, PCH_NONE},
-	{0x7a7c, PCH_NONE},
-	{0x7a7d, PCH_NONE},
-	
-	{0x98c5, PCH_NONE},
-	{0x98c6, PCH_NONE},
-	{0x98e8, PCH_NONE},
-	{0x98e9, PCH_NONE},
-	{0x98ea, PCH_NONE},
-	{0x98eb, PCH_NONE},
-
-	{0xa2e0, PCH_NONE},
-	{0xa2e1, PCH_NONE},
-	{0xa2e2, PCH_NONE},
-	{0xa2e3, PCH_NONE},
-
 	/* Baytrail */
 	{0x0f41, PCH_ATOM},
 	{0x0f42, PCH_ATOM},
@@ -99,20 +44,109 @@ struct {
 	{0x22c6, PCH_ATOM},
 	{0x22c7, PCH_ATOM},
 
-	/* Skylake */
-	{0x9d60, PCH_SKYLAKE},
-	{0x9d61, PCH_SKYLAKE},
-	{0x9d62, PCH_SKYLAKE},
-	{0x9d63, PCH_SKYLAKE},
-	{0x9d64, PCH_SKYLAKE},
-	{0x9d65, PCH_SKYLAKE},
+	/* Cometlake-LP */
+	{0x02c5, PCH_CNL},
+	{0x02c6, PCH_CNL},
+	{0x02e8, PCH_CNL},
+	{0x02e9, PCH_CNL},
+	{0x02ea, PCH_CNL},
+	{0x02eb, PCH_CNL},
+	/* Cometlake-H */
+	{0x06e8, PCH_CNL},
+	{0x06e9, PCH_CNL},
+	{0x06ea, PCH_CNL},
+	{0x06eb, PCH_CNL},
+	/* Broxton A-Step */
+	{0x0aac, PCH_BXT},
+	{0x0aae, PCH_BXT},
+	{0x0ab0, PCH_BXT},
+	{0x0ab2, PCH_BXT},
+	{0x0ab4, PCH_BXT},
+	{0x0ab6, PCH_BXT},
+	{0x0ab8, PCH_BXT},
+	{0x0aba, PCH_BXT},
+	/* Broxton B-Step */
+	{0x1aac, PCH_BXT},
+	{0x1aae, PCH_BXT},
+	{0x1ab0, PCH_BXT},
+	{0x1ab2, PCH_BXT},
+	{0x1ab4, PCH_BXT},
+	{0x1ab6, PCH_BXT},
+	{0x1ab8, PCH_BXT},
+	{0x1aba, PCH_BXT},
 
-	/* Kaby Lake */
-	{0xa160, PCH_SKYLAKE},
-	{0xa161, PCH_SKYLAKE},
-	{0xa162, PCH_SKYLAKE}, // ?
+	/* Geminilake */
+	{0x31ac, PCH_GLK},
+	{0x31ae, PCH_GLK},
+	{0x31b0, PCH_GLK},
+	{0x31b2, PCH_GLK},
+	{0x31b4, PCH_GLK},
+	{0x31b6, PCH_GLK},
+	{0x31b8, PCH_GLK},
+	{0x31ba, PCH_GLK},
 
-	/* Apolo Lake */
+	/* Icelake-LP */
+	{0x34c5, PCH_BXT},
+	{0x34c6, PCH_BXT},
+	{0x34e8, PCH_BXT},
+	{0x34e9, PCH_BXT},
+	{0x34ea, PCH_BXT},
+	{0x34eb, PCH_BXT},
+
+	/* Tigerlake-H */
+	{0x43ad, PCH_BXT},
+	{0x43ae, PCH_BXT},
+	{0x43d8, PCH_BXT},
+	{0x43e8, PCH_BXT},
+	{0x43e9, PCH_BXT},
+	{0x43ea, PCH_BXT},
+	{0x43eb, PCH_BXT},
+
+	/* Elkhartlake */
+	{0x4b44, PCH_EHL},
+	{0x4b45, PCH_EHL},
+	{0x4b4b, PCH_EHL},
+	{0x4b4c, PCH_EHL},
+	{0x4b78, PCH_EHL},
+	{0x4b79, PCH_EHL},
+	{0x4b7a, PCH_EHL},
+	{0x4b7b, PCH_EHL},
+
+	/* Wildcatlake */
+	{0x4d50, PCH_EHL},
+	{0x4d51, PCH_EHL},
+	{0x4d78, PCH_EHL},
+	{0x4d79, PCH_EHL},
+	{0x4d7a, PCH_EHL},
+	{0x4d7b, PCH_EHL},
+
+	/* Jasperlake */
+	{0x4dc5, PCH_BXT},
+	{0x4dc6, PCH_BXT},
+	{0x4de8, PCH_BXT},
+	{0x4de9, PCH_BXT},
+	{0x4dea, PCH_BXT},
+	{0x4deb, PCH_BXT},
+
+	/*  Alderlake-P */
+	{0x51c5, PCH_BXT},
+	{0x51c6, PCH_BXT},
+	{0x51d8, PCH_BXT},
+	{0x51d9, PCH_BXT},
+	{0x51e8, PCH_BXT},
+	{0x51e9, PCH_BXT},
+	{0x51ea, PCH_BXT},
+	{0x51eb, PCH_BXT},
+
+	/*  Alderlake-M */
+	{0x54c5, PCH_BXT},
+	{0x54c6, PCH_BXT},
+	{0x54e8, PCH_BXT},
+	{0x54e9, PCH_BXT},
+	{0x54ea, PCH_BXT},
+	{0x54eb, PCH_BXT},
+
+	/* Apollolake */
 	{0x5aac, PCH_APL},
 	{0x5aae, PCH_APL},
 	{0x5ab0, PCH_APL},
@@ -122,98 +156,142 @@ struct {
 	{0x5ab8, PCH_APL},
 	{0x5aba, PCH_APL},
 
-	/* Cannon Lake */
-	{0x9dc5, PCH_CANNONLAKE},
-	{0x9dc6, PCH_CANNONLAKE},
-	{0x9de8, PCH_CANNONLAKE},
-	{0x9de9, PCH_CANNONLAKE},
-	{0x9dea, PCH_CANNONLAKE},
-	{0x9deb, PCH_CANNONLAKE},
-	{0xa368, PCH_CANNONLAKE},
-	{0xa369, PCH_CANNONLAKE},
-	{0xa36a, PCH_CANNONLAKE},
-	{0xa36b, PCH_CANNONLAKE},
+	/* Novalake-S */
+	{0x6e4c, PCH_EHL},
+	{0x6e4d, PCH_EHL},
+	{0x6e4e, PCH_EHL},
+	{0x6e4f, PCH_EHL},
+	{0x6e7a, PCH_EHL},
+	{0x6e7b, PCH_EHL},
 
-	/* Comet Lake */
-	{0x02e8, PCH_CANNONLAKE},
-	{0x02e9, PCH_CANNONLAKE},
-	{0x02ea, PCH_CANNONLAKE},
-	{0x02eb, PCH_CANNONLAKE},
-	{0x02c5, PCH_CANNONLAKE},
-	{0x02c6, PCH_CANNONLAKE},
-	{0x06e8, PCH_CANNONLAKE},
-	{0x06e9, PCH_CANNONLAKE},
-	{0x06ea, PCH_CANNONLAKE},
-	{0x06eb, PCH_CANNONLAKE},
-	{0xa3e0, PCH_CANNONLAKE},
-	{0xa3e1, PCH_CANNONLAKE},
-	{0xa3e2, PCH_CANNONLAKE},
-	{0xa3e3, PCH_CANNONLAKE},
+	/* Arrowlake-H */
+	{0x7750, PCH_BXT},
+	{0x7751, PCH_BXT},
+	{0x7778, PCH_BXT},
+	{0x7779, PCH_BXT},
+	{0x777a, PCH_BXT},
+	{0x777b, PCH_BXT},
 
-	/* Ice Lake */
-	{0x34e8, PCH_TIGERLAKE},
-	{0x34e9, PCH_TIGERLAKE},
-	{0x34ea, PCH_TIGERLAKE},
-	{0x34eb, PCH_TIGERLAKE},
-	{0x34c5, PCH_TIGERLAKE},
-	{0x34c6, PCH_TIGERLAKE},
+	/* Raptorlake-S */
+	{0x7a4c, PCH_BXT},
+	{0x7a4d, PCH_BXT},
+	{0x7a4e, PCH_BXT},
+	{0x7a4f, PCH_BXT},
+	{0x7a7c, PCH_BXT},
+	{0x7a7d, PCH_BXT},
 
-	/* Tiger Lake */
-	{0x43d8, PCH_TIGERLAKE},
-	{0x43e8, PCH_TIGERLAKE},
-	{0x43e9, PCH_TIGERLAKE},
-	{0x43ea, PCH_TIGERLAKE},
-	{0x43eb, PCH_TIGERLAKE},
-	{0x43ad, PCH_TIGERLAKE},
-	{0x43ae, PCH_TIGERLAKE},
-	{0xa0c5, PCH_SKYLAKE},
-	{0xa0c6, PCH_SKYLAKE},
-	{0xa0d8, PCH_SKYLAKE},
-	{0xa0d9, PCH_SKYLAKE},
-	{0xa0e8, PCH_SKYLAKE},
-	{0xa0e9, PCH_SKYLAKE},
-	{0xa0ea, PCH_SKYLAKE},
-	{0xa0eb, PCH_SKYLAKE},
+	/*  Alderlake-S */
+	{0x7acc, PCH_BXT},
+	{0x7acd, PCH_BXT},
+	{0x7ace, PCH_BXT},
+	{0x7acf, PCH_BXT},
+	{0x7afc, PCH_BXT},
+	{0x7afd, PCH_BXT},
 
-	/* Gemini Lake */
-	{0x31ac, PCH_GEMINILAKE},
-	{0x31ae, PCH_GEMINILAKE},
-	{0x31b0, PCH_GEMINILAKE},
-	{0x31b2, PCH_GEMINILAKE},
-	{0x31b4, PCH_GEMINILAKE},
-	{0x31b6, PCH_GEMINILAKE},
-	{0x31b8, PCH_GEMINILAKE},
-	{0x31ba, PCH_GEMINILAKE},
+	/* Meteorlake-P */
+	{0x7e50, PCH_BXT},
+	{0x7e51, PCH_BXT},
+	{0x7e78, PCH_BXT},
+	{0x7e79, PCH_BXT},
+	{0x7e7a, PCH_BXT},
+	{0x7e7b, PCH_BXT},
 
-	/* Alder Lake */
-	{0x51e8, PCH_TIGERLAKE},
-	{0x51e9, PCH_TIGERLAKE},
-	{0x51ea, PCH_TIGERLAKE},
-	{0x51eb, PCH_TIGERLAKE},
-	{0x51c5, PCH_TIGERLAKE},
-	{0x51c6, PCH_TIGERLAKE},
-	{0x51d8, PCH_TIGERLAKE},
-	{0x51d9, PCH_TIGERLAKE},
-	{0x7acc, PCH_TIGERLAKE},
-	{0x7acd, PCH_TIGERLAKE},
-	{0x7ace, PCH_TIGERLAKE},
-	{0x7acf, PCH_TIGERLAKE},
-	{0x7afc, PCH_TIGERLAKE},
-	{0x7afd, PCH_TIGERLAKE},
-	{0x54e8, PCH_TIGERLAKE},
-	{0x54e9, PCH_TIGERLAKE},
-	{0x54ea, PCH_TIGERLAKE},
-	{0x54eb, PCH_TIGERLAKE},
-	{0x54c5, PCH_TIGERLAKE},
-	{0x54c6, PCH_TIGERLAKE},
+	/* Meteorlake-S */
+	{0x7f4c, PCH_BXT},
+	{0x7f4d, PCH_BXT},
+	{0x7f4e, PCH_BXT},
+	{0x7f4f, PCH_BXT},
+	{0x7f7a, PCH_BXT},
+	{0x7f7b, PCH_BXT},
 
-	/* Meteor Lake */
-	{0x7e50, PCH_TIGERLAKE},
-	{0x7e51, PCH_TIGERLAKE},
-	{0x7e78, PCH_TIGERLAKE},
-	{0x7e79, PCH_TIGERLAKE},
-	{0x7e7a, PCH_TIGERLAKE},
-	{0x7e7b, PCH_TIGERLAKE},
+	/* Lakefield */
+	{0x98c5, PCH_BXT},
+	{0x98c6, PCH_BXT},
+	{0x98e8, PCH_BXT},
+	{0x98e9, PCH_BXT},
+	{0x98ea, PCH_BXT},
+	{0x98eb, PCH_BXT},
+
+	/* Sunrisepoint-LP */
+	{0x9d60, PCH_SPT},
+	{0x9d61, PCH_SPT},
+	{0x9d62, PCH_SPT},
+	{0x9d63, PCH_SPT},
+	{0x9d64, PCH_SPT},
+	{0x9d65, PCH_SPT},
+
+	/* Cannonlake-LP */
+	{0x9dc5, PCH_CNL},
+	{0x9dc6, PCH_CNL},
+	{0x9de8, PCH_CNL},
+	{0x9de9, PCH_CNL},
+	{0x9dea, PCH_CNL},
+	{0x9deb, PCH_CNL},
+
+	/* Tigerlake-LP */
+	{0xa0c5, PCH_SPT},
+	{0xa0c6, PCH_SPT},
+	{0xa0d8, PCH_SPT},
+	{0xa0d9, PCH_SPT},
+	{0xa0e8, PCH_SPT},
+	{0xa0e9, PCH_SPT},
+	{0xa0ea, PCH_SPT},
+	{0xa0eb, PCH_SPT},
+
+	/* Sunrisepoint-H */
+	{0xa160, PCH_SPT},
+	{0xa161, PCH_SPT},
+	{0xa162, PCH_SPT},
+
+	/* Kabylake-H */
+	{0xa2e0, PCH_SPT},
+	{0xa2e1, PCH_SPT},
+	{0xa2e2, PCH_SPT},
+	{0xa2e3, PCH_SPT},
+
+	/* Cannonlake-H */
+	{0xa368, PCH_CNL},
+	{0xa369, PCH_CNL},
+	{0xa36a, PCH_CNL},
+	{0xa36b, PCH_CNL},
+
+	/* Cometlake-V */
+	{0xa3e0, PCH_SPT},
+	{0xa3e1, PCH_SPT},
+	{0xa3e2, PCH_SPT},
+	{0xa3e3, PCH_SPT},
+
+	/* Lunarlake-M */
+	{0xa850, PCH_EHL},
+	{0xa851, PCH_EHL},
+	{0xa878, PCH_EHL},
+	{0xa879, PCH_EHL},
+	{0xa87a, PCH_EHL},
+	{0xa87b, PCH_EHL},
+
+	/* Novalake-H */
+	{0xd350, PCH_EHL},
+	{0xd351, PCH_EHL},
+	{0xd378, PCH_EHL},
+	{0xd379, PCH_EHL},
+	{0xd37a, PCH_EHL},
+	{0xd37b, PCH_EHL},
+
+	/* Pantherlake-H */
+	{0xe350, PCH_EHL},
+	{0xe351, PCH_EHL},
+	{0xe378, PCH_EHL},
+	{0xe379, PCH_EHL},
+	{0xe37a, PCH_EHL},
+	{0xe37b, PCH_EHL},
+
+	/* Pantherlake-P */
+	{0xe450, PCH_EHL},
+	{0xe451, PCH_EHL},
+	{0xe478, PCH_EHL},
+	{0xe479, PCH_EHL},
+	{0xe47a, PCH_EHL},
+	{0xe47b, PCH_EHL},
 
 	{0, PCH_NONE}
 };
@@ -334,6 +412,31 @@ init_device(device_node* node, void** device_cookie)
 			break;
 		}
 		dev++;
+	}
+
+	if (bus->info.sda_hold_time == 0) {
+		switch (bus->info.version) {
+			case PCH_SPT:
+				bus->info.sda_hold_time = 28;
+				break;
+			case PCH_CNL:
+				bus->info.sda_hold_time = 50;
+				break;
+			case PCH_APL:
+				bus->info.sda_hold_time = 28;
+				break;
+			case PCH_BXT:
+				bus->info.sda_hold_time = 6;
+				break;
+			case PCH_GLK:
+				bus->info.sda_hold_time = 30;
+				break;
+			case PCH_EHL:
+				bus->info.sda_hold_time = 4;
+				break;
+			default:
+				break;
+		}
 	}
 
 	bus->info.base_addr = pciInfo->u.h0.base_registers[0];

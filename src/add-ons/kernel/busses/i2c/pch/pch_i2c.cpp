@@ -406,11 +406,7 @@ init_bus(device_node* node, void** bus_cookie)
 		(void **)&bus->registers);
 
 	// Initialize the bus
-	// TODO this register doesn't seem to exist in Intel 500 series documentation?
-	uint32 version = read32(bus->registers + PCH_IC_COMP_VERSION);
-	TRACE_ALWAYS("version 0x%" B_PRIx32 "\n", version);
-
-	if (bus->version >= PCH_SKYLAKE) {
+	if (bus->version >= PCH_SPT) {
 		// According to Intel we should tell the device about its own physical address
 		write32(bus->registers + PCH_SUP_REMAP_ADDR_LO, bus->base_addr);
 		write32(bus->registers + PCH_SUP_REMAP_ADDR_HI, bus->base_addr >> 32);
@@ -429,6 +425,8 @@ init_bus(device_node* node, void** bus_cookie)
 		write32(bus->registers + PCH_SUP_RESETS, 0);
 		write32(bus->registers + PCH_SUP_RESETS, PCH_SUP_RESETS_FUNC | PCH_SUP_RESETS_IDMA);
 	}
+	// TODO this register doesn't seem to exist in Intel 500 series documentation?
+	TRACE_ALWAYS("version 0x%" B_PRIx32 "\n", read32(bus->registers + PCH_IC_COMP_VERSION));
 
 	if (bus->ss_hcnt == 0)
 		bus->ss_hcnt = read32(bus->registers + PCH_IC_SS_SCL_HCNT);
