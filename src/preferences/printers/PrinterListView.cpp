@@ -518,6 +518,7 @@ PrinterItem::UpdatePendingJobs()
 		"=1{1 pending job}"
 		"other{# pending jobs}}"));
 
+	fPendingJobs.Truncate(0);
 	format.Format(fPendingJobs, pendingJobs);
 }
 
