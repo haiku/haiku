@@ -34,19 +34,20 @@ bool gSetupComplete = false;
 mutex gControllerLock;
 
 static int32 sIgnoreInterrupts = 0;
+static ps2_resources sResources;
 
 
 uint8
 ps2_read_ctrl(void)
 {
-	return gIsa->read_io_8(PS2_PORT_CTRL);
+	return gIsa->read_io_8(sResources.ctrl_port);
 }
 
 
 uint8
 ps2_read_data(void)
 {
-	return gIsa->read_io_8(PS2_PORT_DATA);
+	return gIsa->read_io_8(sResources.data_port);
 }
 
 
@@ -55,7 +56,7 @@ ps2_write_ctrl(uint8 ctrl)
 {
 	TRACE("ps2: ps2_write_ctrl 0x%02x\n", ctrl);
 
-	gIsa->write_io_8(PS2_PORT_CTRL, ctrl);
+	gIsa->write_io_8(sResources.ctrl_port, ctrl);
 }
 
 
@@ -64,7 +65,7 @@ ps2_write_data(uint8 data)
 {
 	TRACE("ps2: ps2_write_data 0x%02x\n", data);
 
-	gIsa->write_io_8(PS2_PORT_DATA, data);
+	gIsa->write_io_8(sResources.data_port, data);
 }
 
 
@@ -394,11 +395,13 @@ ps2_interrupt(void* cookie)
 
 
 status_t
-ps2_init(void)
+ps2_init(const ps2_resources* resources)
 {
 	status_t status;
 
 	TRACE("ps2: init\n");
+
+	sResources = *resources;
 
 	status = get_module(B_ISA_MODULE_NAME, (module_info **)&gIsa);
 	if (status < B_OK)
@@ -416,13 +419,11 @@ ps2_init(void)
 	if (status < B_OK)
 		goto err2;
 
-	status = install_io_interrupt_handler(INT_PS2_KEYBOARD, &ps2_interrupt,
-		NULL, 0);
+	status = install_io_interrupt_handler(sResources.keyboard_irq, &ps2_interrupt, NULL, 0);
 	if (status != B_OK)
 		goto err3;
 
-	status = install_io_interrupt_handler(INT_PS2_MOUSE, &ps2_interrupt, NULL,
-		0);
+	status = install_io_interrupt_handler(sResources.mouse_irq, &ps2_interrupt, NULL, 0);
 	if (status != B_OK)
 		goto err4;
 
@@ -480,9 +481,9 @@ ps2_init(void)
 	return B_OK;
 
 err5:
-	remove_io_interrupt_handler(INT_PS2_MOUSE, &ps2_interrupt, NULL);
+	remove_io_interrupt_handler(sResources.mouse_irq, &ps2_interrupt, NULL);
 err4:
-	remove_io_interrupt_handler(INT_PS2_KEYBOARD, &ps2_interrupt, NULL);
+	remove_io_interrupt_handler(sResources.keyboard_irq, &ps2_interrupt, NULL);
 err3:
 	ps2_service_exit();
 err2:
@@ -499,8 +500,8 @@ void
 ps2_uninit(void)
 {
 	TRACE("ps2: uninit\n");
-	remove_io_interrupt_handler(INT_PS2_MOUSE,    &ps2_interrupt, NULL);
-	remove_io_interrupt_handler(INT_PS2_KEYBOARD, &ps2_interrupt, NULL);
+	remove_io_interrupt_handler(sResources.mouse_irq, &ps2_interrupt, NULL);
+	remove_io_interrupt_handler(sResources.keyboard_irq, &ps2_interrupt, NULL);
 	ps2_service_exit();
 	ps2_dev_exit();
 	mutex_destroy(&gControllerLock);

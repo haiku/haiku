@@ -164,6 +164,7 @@ AddNewDriversToPackage input :
 	hyperv_keyboard@x86,x86_64
 	i2c_elan
 	i2c_hid
+	ps2_hid@x86,x86_64
 	virtio_input
 	;
 AddNewDriversToPackage display :
@@ -204,7 +205,6 @@ AddDriversToPackage dvb :
 AddDriversToPackage graphics
 	: $(SYSTEM_ADD_ONS_DRIVERS_GRAPHICS) ;
 AddDriversToPackage input :
-	ps2_hid
 	usb_hid
 	wacom
 	;

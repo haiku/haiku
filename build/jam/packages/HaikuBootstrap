@@ -96,6 +96,7 @@ AddNewDriversToPackage graphics :
 	virtio_gpu
 	;
 AddNewDriversToPackage input :
+	ps2_hid@x86,x86_64
 	virtio_input
 	;
 AddNewDriversToPackage power :
@@ -133,7 +134,6 @@ AddDriversToPackage disk virtual :
 AddDriversToPackage graphics
 	: $(SYSTEM_ADD_ONS_DRIVERS_GRAPHICS) ;
 AddDriversToPackage input :
-	ps2_hid
 	usb_hid
 	wacom
 	;

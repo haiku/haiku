@@ -1,9 +1,13 @@
 SubDir HAIKU_TOP src add-ons kernel drivers input ps2_hid ;
 
-UsePrivateHeaders input kernel ;
+UsePrivateKernelHeaders ;
 
 UseHeaders [ FDirName $(HAIKU_TOP) src add-ons kernel bus_managers ps2 ] ;
 
+SubDirHdrs [ FDirName $(HAIKU_TOP) src add-ons kernel bus_managers acpi acpica include ] ;
+SubDirHdrs [ FDirName $(HAIKU_TOP) src add-ons kernel bus_managers acpi acpica include
+	platform ] ;
+
 KernelAddon ps2_hid :
-	ps2_hid.c
+	ps2_hid.cpp
 ;

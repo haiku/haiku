@@ -18,11 +18,17 @@ extern "C" {
 
 
 typedef struct {
+	uint16	data_port;
+	uint16	ctrl_port;
+	int32	keyboard_irq;
+	int32	mouse_irq;
+} ps2_resources;
+
+typedef struct {
 	bus_manager_info	binfo;
 
-	int32 (*function1)();
-	int32 (*function2)();
-
+	status_t	(*init)(const ps2_resources* resources);
+	void		(*uninit)(void);
 } ps2_module_info;
 
 #define	B_PS2_MODULE_NAME		"bus_managers/ps2/v1"

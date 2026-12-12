@@ -19,6 +19,7 @@
 #include <KernelExport.h>
 #include <lock.h>
 
+#include "PS2.h"
 #include "ps2_defs.h"
 #include "ps2_dev.h"
 
@@ -60,7 +61,7 @@ extern "C" {
 #endif
 
 // prototypes from common.c
-status_t		ps2_init(void);
+status_t		ps2_init(const ps2_resources* resources);
 void			ps2_uninit(void);
 
 uint8			ps2_read_ctrl(void);

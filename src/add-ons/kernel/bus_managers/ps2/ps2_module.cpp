@@ -13,34 +13,16 @@
 #include "ps2_common.h"
 
 
-static int32
-function1()
-{
-	return 0;
-}
-
-
-static int32
-function2()
-{
-	return 0;
-}
-
-
 static status_t
 std_ops(int32 op, ...)
 {
-	switch(op) {
+	switch (op) {
 		case B_MODULE_INIT:
-			return ps2_init();
-
 		case B_MODULE_UNINIT:
-			ps2_uninit();
-			break;
+			return B_OK;
 		default:
 			return B_ERROR;
 	}
-	return B_OK;
 }
 
 
@@ -53,8 +35,8 @@ static ps2_module_info ps2_module = {
 		},
 		NULL
 	},
-	&function1,
-	&function2,
+	&ps2_init,
+	&ps2_uninit,
 };
 
 
