@@ -1820,7 +1820,7 @@ arch_cpu_shutdown(bool rebootSystem)
 	out8(0xfe, 0x64);
 
 	// Give some time to the controller to do its job (0.5s)
-	snooze(500000);
+	spin(500000);
 
 	// if that didn't help, try it this way
 	x86_reboot();
