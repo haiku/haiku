@@ -1,4 +1,4 @@
-1	english	x-vnd.Be-TSKB	104349693
+1	english	x-vnd.Be-TSKB	2381744795
 Auto-hide	PreferencesWindow		自动隐藏
 Show all	WindowMenu		显示所有
 Edit in Tracker…	PreferencesWindow		在 Tracker 中编辑…
@@ -10,6 +10,7 @@ Large	PreferencesWindow		大
 <Deskbar folder is empty>	DeskbarMenu		<桌面栏目录为空>
 Recent documents	DeskbarMenu		最近文档
 Applications	B_USER_DESKBAR_DIRECTORY/Applications		应用程序
+%appname% preferences	PreferencesWindow		%appname% 首选项
 Always on top	PreferencesWindow		总在最上
 Restart system	DeskbarMenu		重启系统
 Recent documents:	PreferencesWindow		最近文档：
@@ -29,12 +30,14 @@ Close all	WindowMenu		关闭所有
 About this system	DeskbarMenu		关于此系统
 Quit application	WindowMenu		退出程序
 Hide application names	PreferencesWindow		隐藏应用名称
+Deskbar	System name		桌面栏
 Applications	PreferencesWindow		应用程序
 Show application expander	PreferencesWindow		显示程序扩展
 Suspend	DeskbarMenu		挂起
 Shutdown…	DeskbarMenu		关机...
 Demos	B_USER_DESKBAR_DIRECTORY/Demos		演示程序
 Expand new applications	PreferencesWindow		展开新程序
+%appname% preferences…	DeskbarMenu		%appname% 首选项…
 Recent applications:	PreferencesWindow		最近程序：
 Recent folders:	PreferencesWindow		最近文件夹：
 Recent folders	DeskbarMenu		最近文件夹：

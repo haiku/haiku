@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-Devices	2833447761
+1	english	x-vnd.Haiku-Devices	1928422885
 ACPI bus	DevicesView		ACPI 总线
 USB bus	DevicesView		USB 总线
 Class info	DevicePCI		类别信息
@@ -11,9 +11,11 @@ Manufacturer	Device		制造商
 Memory controller	Device		内存控制器
 Unknown device	DevicesView		未知设备
 Name	PropertyList		名称
+Graphics peripheral	DeviceSCSI		图形外设
 Manufacturer	DeviceSCSI		制造商
 unknown	DeviceACPI		未知
 Satellite communications controller	Device		卫星通讯控制器
+OK	DevicesView		确定
 PCI bus	DevicesView		PCI 总线
 Device	Device		设备
 Changer	DeviceSCSI		交换设备
@@ -24,48 +26,74 @@ Unknown device	Device		未知设备
 Value	PropertyList		数值
 Generic system peripheral	Device		外围通用系统
 Devices	DevicesView		设备管理器
+Optical drive	DeviceSCSI		光驱
 Display controller	Device		显示控制器
+Bus	DevicesView		总线
 Device name	DevicePCI		设备名称
 Other	DeviceSCSI		其他
 Order by:	DevicesView		排序方式：
 Intelligent controller	Device		智能控制器
+ACPI processor namespace '%2'	DeviceACPI		ACPI 处理器命名空间 '%2'
+The driver path is not in a package volume: 	DevicesView		驱动程序路径不在包镜像中:
 Multimedia controller	Device		多媒体控制器
+Blocked entry:\n	DevicesView		已阻止的条目：\n
 Quit	DevicesView		退出
+Filter:	DevicesView		过滤器：
 Processor	DeviceSCSI		处理器
+Disabling non-packaged drivers is not supported.	DevicesView		不支持禁用非打包驱动程序。
 Card reader	DeviceSCSI		读卡器
 Bridge	Device		网桥
+ACPI button '%1'	DeviceACPI		ACPI 按键 '%1'
+Attributes	PropertyList		属性
 The driver has been disabled. A reboot is required for the change to take effect.\n\nAfter rebooting, this device may no longer appear in the device list as the system will not be able to identify it without its driver.\n\nTo re-enable the driver, find the device in the %devices% application and click \"Enable driver\". If the device is no longer visible, remove the corresponding blocked entry from the packages settings file:\n	DevicesView		驱动程序已被禁用。需要重新启动以使更改生效。\n\n重启后，由于缺少驱动程序，系统将无法识别此设备，因此它可能不再显示在设备列表中。\n\n若要重新启用驱动程序，请在 %devices% 应用程序中找到该设备，然后点击 \"启用驱动程序\"。如果该设备不再可见，请从软件包设置文件中移除相应的阻止项：\n
 Worm	DeviceSCSI		散热风扇
 CD-ROM	DeviceSCSI		CD光盘
+ACPI system bus	DeviceACPI		ACPI 系统总线
 Signal processing controller	Device		信号处理控制
 Docking station	Device		扩展接口
 Unclassified device	Device		未分类设备
+Error	DevicesView		错误
 ACPI controller	Device		ACPI控制器
 ACPI bus	Device		ACPI 总线
 Encryption controller	Device		加密控制器
 Devices	System name		硬件设备
 Generate system information	DevicesView		常规系统信息
 Processor	Device		处理器
+Disable driver	DevicesView		禁用驱动
+Reboot needed	DevicesView		需要重启系统
 Computer	DevicesView		计算机
+ACPI thermal zone	DeviceACPI		ACPI 热区
 Connection	DevicesView		连接
+Failed to write to the settings file.	DevicesView		写入配置文件失败。
 Scanner	DeviceSCSI		扫描器
 ACPI node '%1'	DeviceACPI		ACPI 节点 '%1'
+Clear	DevicesView		清理
 Device name	Device		设备名称
 Device class	DeviceSCSI		设备类型
 Input device controller	Device		输入设备控制器
+Restart computer	DevicesView		重启计算机
 Serial bus controller	Device		串行总线控制器
 RBC	DeviceSCSI		RBC
 Wireless controller	Device		无线控制器
 Device name	DeviceACPI		设备名称
+Shutdown failed with error: 	DevicesView		关闭失败错误：
+unknown	DevicePCI		未知
 ACPI <unknown>	DeviceACPI		ACPI <unknown>
 Report compatibility	DevicesView		兼容性报告
 Computer	Device		计算机
+Tape drive	DeviceSCSI		磁带驱动
 Enclosure	DeviceSCSI		外围设备
 PCI bus	Device		PCI 总线
+none	Device		无
+Disabling critical system drivers is not allowed.	DevicesView		不允许禁用关键系统驱动程序。
+Driver disabled	DevicesView		驱动已禁用
 ISA bus	Device		ISA 总线
+Basic information	PropertyList		基本信息
 ISA bus	DevicesView		ISA 总线
+Disk drive	DeviceSCSI		磁盘驱动
 Manufacturer	DevicePCI		制造商
 Bridge	DeviceSCSI		网桥
+ACPI system indicator	DeviceACPI		ACPI 系统指示器
 Device name	DeviceSCSI		设备名称
 Array	DeviceSCSI		磁盘阵列
 Manufacturer	DeviceACPI		制造商

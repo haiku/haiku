@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-BootManager	3831721565
+1	english	x-vnd.Haiku-BootManager	3553759389
 Old Master Boot Record backup failure	BootManagerController	Title	旧的主引导记录保存失败
 At least one partition must be selected!	BootManagerController		至少选中一个分区！
 No space available!	DrivesPage	Cannot install	无可用空间！
@@ -48,6 +48,7 @@ Previous	WizardView	Button	上一步
 Uninstallation of boot menu failed	BootManagerController	Title	卸载引导菜单失败
 Incompatible format!	DrivesPage	Cannot install	不兼容格式!
 Old Master Boot Record saved	BootManagerController	Title	旧的主引导记录已保存
+The partition table of the first hard disk is not compatible.\n%appname% only works with IBM PC MBR partitions.	BootManagerController		第一块硬盘的分区表不兼容。\n%appname% 只能工作于 IBM PC MBR 分区。
 Please specify a default partition and a timeout.\nThe boot menu will load the default partition after the timeout unless you select another partition. You can also have the boot menu wait indefinitely for you to select a partition.\nKeep the 'ALT' key pressed to disable the timeout at boot time.	DefaultPartitionPage		请指定默认分区及超时限制。\n如果未选定分区，超时之后，引导菜单将会载入默认分区。您也可以使引导菜单等待您选定分区。\n按下 'Alt' 键以禁用引导期间的超时限制。
 Partitions	PartitionsPage	Title	分区
 Uninstallation of boot menu completed	BootManagerController	Title	卸载引导菜单完成
@@ -60,6 +61,7 @@ Please locate the Master Boot Record (MBR) save file to restore from. This is th
 Please locate the Master Boot Record (MBR) save file to restore from. This is the file that was created when the boot manager was first installed.	BootManagerController		请选择执行恢复的主引导记录（MBR）文件。该文件创建于首次安装引导管理器时。
 About to restore the Master Boot Record (MBR) of %disk from %file. Do you wish to continue?	BootManagerController	Don't translate the place holders: %disk and %file	即将使用 %file 恢复 %disk 的主引导记录（MBR）。您确定要继续吗？
 Install	DrivesPage	Button	安装
+The first partition on the disk starts too early and does not leave enough space free for a boot menu.\n%appname% needs 2 KiB available space before the first partition.	BootManagerController		磁盘上的第一个分区启动太早，没有为引导菜单留出足够的可用空间。\n%appname% 需要在第一个分区之前有 2 KiB 的可用空间。
 File:	FileSelectionPage	Text control label	文件：
 Error reading partition table	BootManagerController	Title	分区表读取出错
 Back	BootManagerController	Button	退后

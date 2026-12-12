@@ -1,8 +1,9 @@
-1	portuguese	x-vnd.haiku-icon_o_matic	492875463
+1	portuguese	x-vnd.haiku-icon_o_matic	4114241141
 None	Icon-O-Matic-Properties		Nenhum
 16 × 16	Icon-O-Matic-Menu-Settings	The '×' is the Unicode multiplication sign U+00D7	16 × 16
 Add empty	Icon-O-Matic-ShapesList		Adicionar vazia
 Opening the icon failed!	Icon-O-Matic-Main		Falhou a abertura do ícone!
+Bleep!	Icon-O-Matic-Exporter	Exporter - Continue in error dialog	Blip!
 Add with path	Icon-O-Matic-ShapesList		Adicionar com caminho
 Copy	Icon-O-Matic-Properties		Copiar
 Color	Icon-O-Matic-PropertyNames		Cor
@@ -19,22 +20,29 @@ Paste	Icon-O-Matic-Properties		Colar
 Close	Icon-O-Matic-Menu-File		Fechar
 Add rect	Icon-O-Matic-PathsList		Adicionar rect
 Rotation	Icon-O-Matic-PropertyNames		Rotação
+BEOS:ICON attribute	Icon-O-Matic-SavePanel		Atributo BEOS:ICON
 Transform	Icon-O-Matic-PathManipulator		Transformar
 Add shape with style	Icon-O-Matic-Menu-Shape		Adicionar forma com estilo
 Change color	Icon-O-Matic-SetColorCmd		Alterar cor
+Remove {0, plural, one{vertex} other{vertices}}	Icon-O-Matic-RemovePointsCmd		Remove {0, plural, one{vertex} other{vertices}}
 Remove	Icon-O-Matic-StylesList		Remover
 Cancel	Icon-O-Matic-Menu-Settings		Cancelar
+PNG set	Icon-O-Matic-SavePanel		Conjunto PNG
 Transformation	Icon-O-Matic-TransformationBoxStates		Transformação
+Move {0, plural, one{path} other{paths}}	Icon-O-Matic-MovePathsCmd		Move {0, plural, one{caminho} other{caminhos}}
 Closed	Icon-O-Matic-PropertyNames		Fechado
 <nothing to redo>	Icon-O-Matic-Menu-Edit		<nada para refazer>
 Height	Icon-O-Matic-PropertyNames		Altura
 warning	Icon-O-Matic-SVGExport		aviso
 File	Icon-O-Matic-Menus		Ficheiro
+any of the other lists to	Icon-O-Matic-PropertiesList	Empty property list - 2nd line	qualquer das outras listas para
 Properties	Icon-O-Matic-Menus		Propriedades
 Path	Icon-O-Matic-PropertyNames		Caminho
 Path	Icon-O-Matic-Menus		Caminho
 Stroke	Transformation		Traço
 Flip	Icon-O-Matic-PathManipulator		Espelhar
+edit its properties here.	Icon-O-Matic-PropertiesList	Empty property list - 3rd line	edite as suas propriedades aqui.
+Move pivot	Icon-O-Matic-TransformationBoxStates		Mover pivot
 Opacity	Icon-O-Matic-PropertyNames		Opacidade
 OK	Icon-O-Matic-ColorPicker		OK
 Error: 	Icon-O-Matic-Main		Erro: 
@@ -42,6 +50,7 @@ Assign style	Icon-O-Matic-AssignStyleCmd		Atribuir estilo
 Saving your document failed!	Icon-O-Matic-Exporter		Ocorreu uma falha ao guardar o documento!
 Snap to grid	Icon-O-Matic-Menu-Settings		Ajustar à grelha
 Opening the document failed!	Icon-O-Matic-Main		Falhou a abertura do documento!
+One or more of the paths have too many vertices. The HVIF format supports a maximum of 255 vertices per path.	Icon-O-Matic-FlatIconExporter		Um ou mais caminhos têm demasiados vértices. O formato HVIF suporta um máximo de 255 vértices por caminho.
 Add with path & style	Icon-O-Matic-ShapesList		Adicionar com caminho & estilo
 Shape	Icon-O-Matic-Menus		Forma
 <unavailable>	Icon-O-Matic-StyleTypes		<não disponível>
@@ -54,6 +63,7 @@ Scale X	Icon-O-Matic-PropertyNames		Escala em X
 Add	Icon-O-Matic-PathsList		Adicionar
 Remove	Icon-O-Matic-PathManipulator		Remover
 Duplicate	Icon-O-Matic-ShapesList		Duplicar
+Alpha	Icon-O-Matic-PropertyNames		Alfa
 Contour	Transformation		Contorno
 Insert vertex	Icon-O-Matic-InsertPointCmd		Inserir vértice
 Rounding	Icon-O-Matic-PropertyNames		Arredondamento
@@ -61,17 +71,22 @@ Joins	Icon-O-Matic-PropertyNames		Junções
 Cancel	Icon-O-Matic-ColorPicker		Cancelar
 Duplicate	Icon-O-Matic-PathsList		Duplicar
 Save	Icon-O-Matic-Menu-Settings		Guardar
+Click on an object in	Icon-O-Matic-PropertiesList	Empty property list - 1st line	Clique num objecto em
 Export as…	Icon-O-Matic-Menu-File		Exportar como…
 Undo: %action%	Icon-O-Matic-Main		Desfazer: %action%
 Diamond	Icon-O-Matic-StyleTypes		Diamante
 Don't save	Icon-O-Matic-Menu-Settings		Não guardar
 Add shape with path	Icon-O-Matic-Menu-Shape		Adicionar forma com caminho
+Bummer	Icon-O-Matic-Main	Cancel button - error alert	Bolas!
 Translation X	Icon-O-Matic-PropertyNames		Translação X
+Remove	Icon-O-Matic-TransformersList		Remover
 Rotate indices backwards	Icon-O-Matic-PathsList		Rodar índices no sentido inverso
 Overwrite	Icon-O-Matic-SVGExport		Sobrescrever
 Cancel	Icon-O-Matic-SVGExport		Cancelar
 Open…	Icon-O-Matic-Menu-File		Abrir…
+Click on a shape above	Icon-O-Matic-TransformersList	Empty transformers list - 1st line	Clique numa forma acima
 Remove	Icon-O-Matic-ShapesList		Remover
+Multi-paste	Icon-O-Matic-Properties		Colar múltiplo
 Bad news	Title of error alert		Más notícias
 Drop shapes	Icon-O-Matic-ShapesList		Largar formas
 Save icon	Icon-O-Matic-SavePanel	Dialog title	Guardar ícone
@@ -80,16 +95,21 @@ Add vertex	Icon-O-Matic-AddPointCmd		Adicionar vértice
 Clean up	Icon-O-Matic-PathsList		Limpar
 Split	Icon-O-Matic-PathManipulator		Dividir
 Move	Icon-O-Matic-TransformationBoxStates		Mover
+There are too many paths. The HVIF format supports a maximum of 255.	Icon-O-Matic-FlatIconExporter		Há demasiados caminhos. O formato HVIF admite um máximo de 255.
 Conic	Icon-O-Matic-StyleTypes		Cónico
 Name	Icon-O-Matic-PropertyNames		Nome
 Reset transformation	Icon-O-Matic-StylesList		Repor transformação
 Reverse	Icon-O-Matic-PathsList		Inverter
 Remove	Icon-O-Matic-PathsList		Remover
 64 × 64	Icon-O-Matic-Menu-Settings	The '×' is the Unicode multiplication sign U+00D7	64 × 64
+Load error	Icon-O-Matic-SVGImport		Erro ao carregar
 Style type	Icon-O-Matic-StyleTypes		Tipo de estilo
 Quit	Icon-O-Matic-Menu-File		Sair
+One or more of the shapes have too many transformers. The HVIF format supports a maximum of 255 transformers per shape.	Icon-O-Matic-FlatIconExporter		Uma ou mais formas têm demasiados transformadores. O format HVIF suporta um máximo de 255 transformadores por forma.
 Gradient	Icon-O-Matic-StyleTypes		Gradiente
 Color (#%02x%02x%02x)	Icon-O-Matic-Main	Style name after dropping a color	Cor (#%02x%02x%02x)
+Detect orient.	Icon-O-Matic-PropertyNames		Detetar orientação
+One or more of the shapes has too many paths. The HVIF format supports a maximum of 255 paths per shape.	Icon-O-Matic-FlatIconExporter		Uma ou mais formas têm demasiados caminhos. O formato HVIF suporta um máximo de 255 caminhos por forma.
 Add shape with path & style	Icon-O-Matic-Menu-Shape		Adicionar forma com caminho & estilo
 Radial	Icon-O-Matic-StyleTypes		Radial
 Text too long	Icon-O-Matic-StyledTextImport		Texto demasiado longo
@@ -99,11 +119,13 @@ Import text	Icon-O-Matic-StyledTextImport		Importar texto
 Append…	Icon-O-Matic-Menu-File		Acrescentar…
 Scale Y	Icon-O-Matic-PropertyNames		Escala em Y
 Export icon	Icon-O-Matic-SavePanel	Dialog title	Exportar ícone
+Rotate path indices	Icon-O-Matic-RotatePathIndiciesCmd		Rodar índices de caminho
 Rotate indices forwards	Icon-O-Matic-PathsList		Rodar índices
 Save	Icon-O-Matic-Menu-File		Guardar
 Cancel	Icon-O-Matic-StyledTextImport		Cancelar
 Add circle	Icon-O-Matic-PathsList		Adicionar círculo
 Freeze transformation	Icon-O-Matic-ShapesList		Congelar transformação
+META:ICON attribute	Icon-O-Matic-SavePanel		Atributo META:ICON
 Untitled	Icon-O-Matic-Main		Sem título
 Max LOD	Icon-O-Matic-PropertyNames		LOD máximo
 Save changes to current icon before closing?	Icon-O-Matic-Menu-Settings		Guardar alterações no ícone atual antes de fechar?
@@ -111,8 +133,10 @@ Failed to open the file '%s' as an SVG document.\n\n	Icon-O-Matic-SVGImport		Nã
 Save as…	Icon-O-Matic-Menu-File		Guardar como…
 Swatches	Icon-O-Matic-Menus		Amostras
 <modify path>	Icon-O-Matic-PathCmd		<modificar caminho>
+Set %property%	Icon-O-Matic-Properties	Don't translate %property%	Definir %property%
 Icon-O-Matic	System name		Icon-O-Matic
 <nothing to undo>	Icon-O-Matic-Menu-Edit		<nada para desfazer>
+Remove {0, plural, one{path} other{paths}}	Icon-O-Matic-RemovePathsCmd		Remover {0, plural, one{caminho} other{caminhos}}
 Add	Icon-O-Matic-StylesList		Adicionar
 Translation Y	Icon-O-Matic-PropertyNames		Translação Y
 Modify vertex	Icon-O-Matic-ChangePointCmd		Modificar vértice
@@ -120,6 +144,7 @@ Scale	Icon-O-Matic-TransformationBoxStates		Redimensionar
 All	Icon-O-Matic-Properties		Tudo
 Transformer	Icon-O-Matic-Menus		Transformador
 Invert selection	Icon-O-Matic-Properties		Inverter seleção
+to attach transformers.	Icon-O-Matic-TransformersList	Empty transformers list - 2nd line	para anexar os transformadores.
 Pick a color	Icon-O-Matic-ColorPicker		Escolha uma cor
 Settings…	Icon-O-Matic-SavePanel		Definições…
 Select all	Icon-O-Matic-PathManipulator		Selecionar tudo

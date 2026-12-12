@@ -1,7 +1,9 @@
-1	english	x-vnd.Haiku-DriveSetup	2756866399
+1	english	x-vnd.Haiku-DriveSetup	2483690365
 Could not unmount partition %s.	MainWindow		无法卸载分区 %s。
+Register disk image…	MainWindow		注册磁盘镜像…
 Mount all	MainWindow		挂载所有磁盘
 Disk	MainWindow		磁盘
+Disk image has been added.	MainWindow		磁盘镜像已完成添加。
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		您确定将所做修改写入磁盘吗？\n\n如果执行此操作，选中分区上的所有数据将丢失，无法恢复！
 Device	PartitionList		设备
 Could not change the parameters of the selected partition.	MainWindow		无法修改所选分区参数。
@@ -9,6 +11,7 @@ Initialize	MainWindow		初始化
 Are you sure you want to write the changes back to disk now?\n\nAll data on the partition \"%s\" will be irretrievably lost if you do so!	MainWindow		您确定现在要将更改写回磁盘吗？\n\n如果这样做，分区 \"%s\" 上的所有数据都将不可挽回地丢失！
 PGP encrypted	Encryption utils		PGP 加密
 Delete partition	MainWindow		删除分区
+Write	MainWindow		写入
 Removable	PartitionList		可移动
 Block size	PartitionList		块大小
 The panel experienced a problem!	MainWindow		面板遇到问题！

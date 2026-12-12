@@ -1,4 +1,4 @@
-1	portuguese	x-vnd.Haiku-Magnify	3730034159
+1	portuguese	x-vnd.Haiku-Magnify	1278916508
   size must be > 4 and a multiple of 4	Console		  tamanho deve ser > 4 e um múltiplo de 4
 Decrease pixel size	Magnify-Main		Diminuir tamanho do pixel
 no clip msg	In console, when clipboard is empty after clicking Copy image		no clip msg
@@ -15,6 +15,8 @@ Increase window size	Magnify-Main		Aumentar tamanho da janela
 Save image	Magnify-Main		Guardar imagem
 Show grid	Magnify-Main		Mostrar grelha
 Magnify	System name		Ampliar
+height	Magnify-Main		altura
+width	Magnify-Main		largura
 Info	Magnify-Main		Informação
 Show info	Magnify-Main		Mostrar informações
 Make square	Magnify-Main		Criar quadrado

@@ -1,18 +1,25 @@
-1	portuguese	x-vnd.Haiku-Installer	3052779865
+1	portuguese	x-vnd.Haiku-Installer	2175886514
 Performing installation.	InstallProgress		A executar a instalação.
 Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Feche a janela do Gestor de Discos antes de fechar a janela do Instalador.
 No optional packages available.	PackagesView		Não há pacotes opcionais disponíveis.
+This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Este sistema operativo deve ser instalado numa partição que use o Be File System, mas atualmente não há nenhuma partição desse tipo no seu sistema.
 The mount point could not be retrieved.	InstallProgress		O ponto de montagem não pôde ser recuperado.
 <none>	InstallerWindow	No partition available	<nenhuma>
+Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Instalação concluída. O setor de arraque foi escrito em '%s'. Clique em 'Reiniciar' para reiniciar o computador ou escolha um novo volume de destino para iniciar outra instalação.
+Haiku has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		O Haiku tem que ser instalado numa partição que use o Be File System, mas de momento não há nenhuma partição desse tipo disponível no seu sistema.
 Please choose target	InstallerWindow		Por favor selecione o destino
+BootManager, the application to configure the Haiku boot menu, could not be launched.	InstallerWindow		O BootManager, a aplicação que configura o menu de arranque do Haiku, não pôde ser iniciado.
 Cancel	InstallProgress		Cancelar
 Are you sure you want to to stop the installation?	InstallerWindow		Tem a certeza de que pretende interromper a instalação?
 Installer	System name		Instalador
+Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Clique no botão 'Iniciar' para instalar a partir de '%1s' para '%2s'.
 Are you sure you want to stop the installation?	InstallerWindow		Tem a certeza de que pretende interromper a instalação?
 README	InstallerApp		LEIA-ME
 Quit	InstallerWindow		Terminar
+Please close the BootManager window before closing the Installer window.	InstallerWindow		Por favor feche a janela do BootManager antes de fechar a janela do Instalador.
 Write boot sector to '%s'	InstallerWindow		Escrever sector de arranque em '%s'
 Boot sector not written because of an internal error.	InstallProgress		O sector de arranque não foi escrito por causa de um erro interno.
+Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Escolha os discos de origem e destino nos menus pop-up. Depois clique em 'Iniciar'.
 Welcome to the Haiku Installer!\n\n	InstallerApp		Bem-vindo ao Instalador do Haiku!\n\n
 ?? of ??	InstallerWindow	Unknown progress	?? de ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Não foi possível iniciar o Gestor de Discos, a aplicação para configuração de partições de disco.
@@ -46,6 +53,7 @@ Restart	InstallerWindow		Reiniciar
 The disk can't be mounted. Please choose a different disk.	InstallProgress		O disco não pôde ser montado. Escolha um disco diferente.
 Begin	InstallerWindow		Iniciar
 Collecting copy information.	InstallProgress		A obter informações da cópia.
+Set up boot menu…	InstallerWindow		Definir menu de arranque…
 Show optional packages	InstallerWindow		Mostrar pacotes opcionais
 No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Não foram encontradas partições adequadas à instalação. Por favor, configure partições e formate pelo menos uma partição com o sistema de ficheiros Be File System.
 The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		O disco de destino poderá não ter espaço suficiente. Tente escolher um disco diferente ou não escolha tantos pacotes opcionais para instalar.
@@ -56,12 +64,17 @@ Continue	InstallerWindow	In alert after pressing Stop	Continuar
 Scanning for disks…	InstallerWindow		A procurar discos…
 Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		A executar o Gestor de Discos…\n\nSaia do Gestor de Discos para prosseguir com a instalação.
 The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		A instalação ainda não está completa!\nTem a certeza de que a pretende interromper?
+Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		O BootManager está em execução…\n\nFeche o BootManager para continuar com a instalação.
 The partition can't be mounted. Please choose a different partition.	InstallProgress		Não é possível montar a partição. Escolha uma partição diferente.
 Set up partitions…	InstallerWindow		Configurar partições…
 Install progress:  	InstallerWindow		Progresso da instalação:  
 You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Não é possível instalar os conteúdos de um disco nele próprio. Escolha um disco diferente.
+Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Por favor feche as janelas do BootManager e do DriveSetup antes de fechar a janela do Instalador.
+Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Escolha o disco de origem a partir do menu pop-up. Depois clique em 'Iniciar'.
 OK	InstallProgress		OK
+Quit BootManager	InstallerWindow		Terminar o BootManager
 Onto:	InstallerWindow		Para:
 Tools	InstallerWindow		Ferramentas
 scanning…	InstallerWindow		a analisar…
+Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Escolha o disco de destino onde quer instalar a partir do menu pop-up. Depois clique em 'Iniciar'.
 Continue	InstallerApp		Continuar

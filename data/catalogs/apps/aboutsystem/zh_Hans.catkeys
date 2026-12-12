@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-About	2444152913
+1	english	x-vnd.Haiku-About	2310341941
 The Haikuware team and their bounty program\n	AboutView		Haikuware 团队及其悬赏计划\n
 Copyright © 1999-2007 Michael C. Ring. All rights reserved.	AboutView		版权所有 © 1999-2007 Michael C. Ring，保留所有权利。
 \n\nSpecial thanks to:\n	AboutView		\n\n特别感谢：\n
@@ -70,6 +70,7 @@ The University of Auckland and Christof Lutteroth\n\n	AboutView		奥克兰大学
 Copyright © 2012-2016 Google Internationalization team.	AboutView		版权所有 © 2012-2016 Google 国际化团队。
 Copyright © 2001-%ld The Haiku project. 	AboutView		版权所有 © 2001-%ld The Haiku project. 
 Copyright © 1994-2008 Xiph.Org. All rights reserved.	AboutView		版权所有 © 1994-2008 Xiph.Org，保留所有权利。
+Contains software from the FreeBSD Project, released under the BSD license:\nftpd, ping, telnet, telnetd, traceroute, and various network drivers\nCopyright © 1994-2024 The FreeBSD Project. All rights reserved.	AboutView		包含来自 FreeBSD 项目的软件，这些软件依据 BSD 许可证发布：\nftpd、ping、telnet、telnetd、traceroute 以及各类网络驱动\n版权所有 © 1994-2024 FreeBSD 项目。保留所有权利。
 Copyright © 1995-2004 Jean-loup Gailly and Mark Adler.	AboutView		版权所有 © 1995-2004 Jean-loup Gailly 与 Mark Adler。
 Copyright © 2001-2003 Expat maintainers.	AboutView		版权所有 © 2001-2003 Expat 维护人员。
 Copyright © 2002-2006 Maxim Shemanarev (McSeem).	AboutView		版权所有 © 2002-2006 Maxim Shemanarev（McSeem）。

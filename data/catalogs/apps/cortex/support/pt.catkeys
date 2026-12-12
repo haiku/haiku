@@ -1,4 +1,4 @@
-1	portuguese	application/x-vnd.Cortex.support	1323845845
+1	portuguese	application/x-vnd.Cortex.support	2719259742
 Header has flags	MediaString		O cabecalho tem sinalizadores
 32 bit HLS	MediaString		HLS de 32 bits
 Recording	MediaString		Gravação
@@ -49,12 +49,14 @@ User-defined media type	MediaString		Tipo de mídia definido pelo utilizador
 Rear-left	MediaString		Traseira esquerda
 QuickTime format family	MediaString		Família de formatos QuickTime
 Any format family	MediaString		Qualquer família de formatos
+Timecode	MediaString		Marca de tempo
 32 bit float	MediaString		Float de 32 bits
 Controllable	MediaString		Controlável
 32 bit integer	MediaString		Inteiro de 32 bit
 Front-right-center	MediaString		Frontal direita central
 Side-right	MediaString		Lado direito
  kHz	MediaString		 kHz
+Little endian	MediaString		Little endian
 (unknown matrix mask)	MediaString		(máscara de matriz desconhecida)
 32 bit LAB	MediaString		LAB de 32 bits
 Side-left	MediaString		Lado esquerdo
@@ -79,6 +81,7 @@ ID	MediaString		ID
 AIFF format family	MediaString		Família de formatos AIFF
 16 bit RGB	MediaString		RGB de 16 bits
 YCbCr422	MediaString		YCbCr422
+Raw audio	MediaString		Áudio sem processamento
 32 bit LABA	MediaString		LABA de 32 bits
 24 bit HLS	MediaString		HLS de 24 bits
 MIDI	MediaString		MIDI

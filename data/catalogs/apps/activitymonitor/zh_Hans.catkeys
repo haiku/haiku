@@ -1,5 +1,6 @@
-1	english	x-vnd.Haiku-ActivityMonitor	2137057658
+1	english	x-vnd.Haiku-ActivityMonitor	775588635
 Teams	DataSource		团队
+Temp	DataSource		临时
 Block cache memory	DataSource		高速缓存
 Media nodes	DataSource		媒介节点
 Network send	DataSource		网络发送
@@ -9,6 +10,7 @@ ActivityMonitor	System name		系统监视器
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		更新频率：
 Settings…	ActivityWindow		设置...
+Unknown thermal sensor	SystemInfoHandler		未知温度传感器
 Block cache	DataSource		高速缓存
 Memory	DataSource		内存
 No thermal sensor	SystemInfoHandler		未找到温度传感器

@@ -1,4 +1,4 @@
-1	portuguese	x-vnd.Be-MAIL	4084116739
+1	portuguese	x-vnd.Be-MAIL	885284407
 Your main text contains %ld unencodable characters. Perhaps a different character set would work better? Hit Send to send it anyway (a substitute character will be used in place of the unencodable ones), or choose Cancel to go back and try fixing it up.	Mail		O seu texto contém %ld caracteres não codificáveis. Talvez funcionasse melhor um conjunto de caracteres diferente? Clique em Enviar para enviar de qualquer modo (será utilizado um caracter de substituição no lugar dos caracteres não codificáveis) ou escolha Cancelar para voltar atrás e tentar corrigir.
 Text wrapping:	Mail		Translineação:
 Show icons & labels	Mail		Mostrar ícones e legendas
@@ -37,6 +37,7 @@ Previous message	Mail		Mensagem anterior
 (Address unavailable)	Mail		(Endereço indisponível)
 Mail	System name		Correio
 Copy link location	Mail		Copiar localização da hiperligação
+Add attachment…	Mail		Adicionar anexo…
 Next	Mail		Próximo
 Show icons only	Mail		Mostrar apenas ícones
 Subject:	Mail		Assunto:

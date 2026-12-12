@@ -1,4 +1,4 @@
-1	english	application/x-vnd.Cortex.support	3450110595
+1	english	application/x-vnd.Cortex.support	2219614685
 Header has flags	MediaString		文件头有标志
 32 bit HLS	MediaString		32位HLS
 Recording	MediaString		录制中
@@ -46,6 +46,7 @@ Right	MediaString		右
 System mixer	MediaString		系统混音器
 Physical output	MediaString		物理输出
 Top-Back-center	MediaString		上-后中心
+(unknown video orientation)	MediaString		（未知的视频方向）
 YUV420	MediaString		YUV420
 Top to bottom, left to right	MediaString		上到下，左到右
 (unknown run mode)	MediaString		(未知运行模式)
