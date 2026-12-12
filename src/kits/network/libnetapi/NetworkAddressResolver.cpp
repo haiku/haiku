@@ -317,7 +317,7 @@ BNetworkAddressResolver::Resolve(int family, const char* address,
 				break;
 			}
 			// This entry is now the MRU, move to end of list.
-			sCacheMap.MoveItem(i, sCacheMap.CountItems());
+			sCacheMap.MoveItem(i, sCacheMap.CountItems() - 1);
 			return entry->fResolver;
 		}
 	}
