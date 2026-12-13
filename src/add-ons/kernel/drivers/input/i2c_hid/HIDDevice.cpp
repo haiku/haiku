@@ -262,6 +262,9 @@ HIDDevice::MaybeScheduleTransfer(HIDReport *report)
 	if (!fPolling)
 		return B_OK;
 
+	// polling: we might get the same report again.
+	snooze(10000);
+
 	status_t status = _FetchBuffer((uint8*)&fDescriptor.wInputRegister,
 		sizeof(fDescriptor.wInputRegister), fTransferBuffer, fDescriptor.wMaxInputLength);
 	if (status != B_OK) {
@@ -271,6 +274,7 @@ HIDDevice::MaybeScheduleTransfer(HIDReport *report)
 	}
 
 	uint16 actualLength = fTransferBuffer[0] | (fTransferBuffer[1] << 8);
+	TRACE("HIDDevice::MaybeScheduleTransfer() %u\n", actualLength);
 
 	if (actualLength <= 2 || actualLength == 0xffff)
 		actualLength = 0;
@@ -464,6 +468,7 @@ HIDDevice::_FetchReport(uint8 type, uint8 id, size_t reportSize)
 	status_t status = _FetchBuffer(cmd, cmdLength, fTransferBuffer,
 		bufferLength);
 	if (status != B_OK) {
+		ERROR("_FetchReport failed\n");
 		atomic_set(&fTransferScheduled, 0);
 		return status;
 	}
