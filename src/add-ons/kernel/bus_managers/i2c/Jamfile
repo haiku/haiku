@@ -1,6 +1,6 @@
 SubDir HAIKU_TOP src add-ons kernel bus_managers i2c ;
 
-UsePrivateHeaders i2c ;
+UsePrivateHeaders drivers i2c ;
 UsePrivateKernelHeaders ;
 
 SubDirHdrs [ FDirName $(SUBDIR) $(DOTDOT) $(DOTDOT) bus_managers acpi acpica include ] ;

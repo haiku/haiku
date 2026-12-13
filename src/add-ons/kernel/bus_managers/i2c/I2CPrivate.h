@@ -79,6 +79,8 @@ private:
 			i2c_addr 			fSlaveAddress;
 			i2c_crs				fCrs;
 			uint32				fInterrupt;
+			acpi_handle			fGpioHandle;
+			uint16				fGpioPin;
 
 			sem_id				fEventSem;
 			thread_id			fEventThread;

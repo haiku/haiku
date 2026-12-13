@@ -9,6 +9,7 @@
 extern "C" {
 #	include "acpi.h"
 }
+#include <gpio.h>
 
 
 I2CDevice::I2CDevice(device_node *node, I2CBus* bus, i2c_addr slaveAddress, acpi_handle handle)
@@ -17,6 +18,8 @@ I2CDevice::I2CDevice(device_node *node, I2CBus* bus, i2c_addr slaveAddress, acpi
 	fBus(bus),
 	fSlaveAddress(slaveAddress),
 	fInterrupt(0),
+	fGpioHandle(NULL),
+	fGpioPin(0),
 	fEventSem(-1),
 	fEventThread(-1),
 	fHandler(NULL),
@@ -59,7 +62,6 @@ status_t
 I2CDevice::ExecCommand(i2c_op op, const void *cmdBuffer,
 	size_t cmdLength, void* dataBuffer, size_t dataLength)
 {
-	CALLED();
 	return fBus->ExecCommand(op, fSlaveAddress, cmdBuffer, cmdLength,
 		dataBuffer, dataLength);
 }
@@ -68,7 +70,6 @@ I2CDevice::ExecCommand(i2c_op op, const void *cmdBuffer,
 status_t
 I2CDevice::AcquireBus()
 {
-	CALLED();
 	return fBus->AcquireBus();
 }
 
@@ -76,7 +77,6 @@ I2CDevice::AcquireBus()
 void
 I2CDevice::ReleaseBus()
 {
-	CALLED();
 	fBus->ReleaseBus();
 }
 
@@ -84,10 +84,11 @@ I2CDevice::ReleaseBus()
 status_t
 I2CDevice::IntrEstablish(interrupt_handler handler, void* data)
 {
+	CALLED();
 	status_t status = B_ERROR;
+	fHandler = handler;
+	fData = data;
 	if (fInterrupt == 0 && fCrs.irq > 0) {
-		fHandler = handler;
-		fData = data;
 		interrupt_trigger_mode mode =
 			fCrs.irq_triggering != ACPI_EDGE_SENSITIVE ? B_LEVEL_TRIGGERED : B_EDGE_TRIGGERED;
 		interrupt_trigger_polarity polarity =
@@ -97,6 +98,54 @@ I2CDevice::IntrEstablish(interrupt_handler handler, void* data)
 		status = install_io_interrupt_handler(fCrs.irq, _InterruptHandler, (void*)this, 0);
 		if (status == B_OK)
 			fInterrupt = fCrs.irq;
+	} else if (fCrs.gpio_handle != 0) {
+		char gpioPath[128];
+		if (gACPI->get_name(fCrs.gpio_handle, 0, gpioPath, sizeof(gpioPath)) == B_OK) {
+			TRACE_ALWAYS("I2CDevice::IntrEstablish() found path %s\n", gpioPath);
+			device_node* deviceRoot = gDeviceManager->get_root_node();
+			device_attr acpiAttrs[] = {
+				{ B_DEVICE_BUS, B_STRING_TYPE, { .string = "acpi" }},
+				{ ACPI_DEVICE_PATH_ITEM, B_STRING_TYPE, { .string = gpioPath }},
+				{ NULL }
+			};
+			device_node *acpiNode = NULL;
+			if (gDeviceManager->find_child_node(deviceRoot, acpiAttrs, &acpiNode) != B_OK) {
+				ERROR("I2CDevice::IntrEstablish() failed to find node for path\n");
+				return ENODEV;
+			}
+			dprintf("I2CDevice::IntrEstablish() found acpi gpio node\n");
+			device_attr childAttrs[] = {
+				{ NULL }
+			};
+			device_node *gpioDriverNode = NULL;
+			if (gDeviceManager->find_child_node(acpiNode, childAttrs, &gpioDriverNode) != B_OK) {
+				ERROR("I2CDevice::IntrEstablish() failed to find gpio driver node\n");
+				return ENODEV;
+			}
+			dprintf("I2CDevice::IntrEstablish() found gpio driver node\n");
+			device_node *gpioDeviceNode = NULL;
+			if (gDeviceManager->find_child_node(gpioDriverNode, childAttrs, &gpioDeviceNode) != B_OK) {
+				ERROR("I2CDevice::IntrEstablish() failed to find gpio device node\n");
+				return ENODEV;
+			}
+			TRACE_ALWAYS("I2CDevice::IntrEstablish() found gpio device node\n");
+			gpio_device_interface* gpio = NULL;
+			void* gpioCookie;
+
+			status = gDeviceManager->get_driver(gpioDeviceNode, (driver_module_info **)&gpio, (void **)&gpioCookie);
+			if (status == B_OK) {
+				interrupt_trigger_mode mode =
+					fCrs.irq_triggering != ACPI_EDGE_SENSITIVE ? B_LEVEL_TRIGGERED : B_EDGE_TRIGGERED;
+				interrupt_trigger_polarity polarity =
+					fCrs.irq_polarity != ACPI_ACTIVE_LOW ? B_HIGH_ACTIVE_POLARITY : B_LOW_ACTIVE_POLARITY;
+				TRACE("found mode %s polarity %s\n", (mode == B_LEVEL_TRIGGERED ? "level" : "edge"),
+					(polarity == B_LOW_ACTIVE_POLARITY ? "active-low" : "active-high"));
+				uint32 flags = (mode == B_LEVEL_TRIGGERED ? LR_GPIO_LEVEL : LR_GPIO_EDGE)
+					| (polarity == B_LOW_ACTIVE_POLARITY ? LR_GPIO_ACTLO : LR_GPIO_ACTHI);
+				gpio->intr_establish(gpioCookie, fCrs.gpio_pin, flags, 0, _InterruptHandler, (void*)this);
+				TRACE_ALWAYS("I2CDevice::IntrEstablish() gpio intr_establish done\n");
+			}
+		}
 	}
 
 	if (status == B_OK) {
@@ -105,6 +154,9 @@ I2CDevice::IntrEstablish(interrupt_handler handler, void* data)
 			(void*)this);
 		if (fEventThread >= 0)
 			resume_thread(fEventThread);
+	} else {
+			fHandler = NULL;
+			fData = NULL;
 	}
 	return status;
 }
@@ -149,7 +201,7 @@ I2CDevice::_ScanParseCallback(ACPI_RESOURCE *res, void *context)
 {
 	struct i2c_crs* crs = (struct i2c_crs*)context;
 
-	TRACE("_ScanParseCallback: res type %x\n", res->Type);
+	TRACE("_ScanParseCallback: res type %d\n", res->Type);
 
 	if (res->Type == ACPI_RESOURCE_TYPE_GPIO) {
 		if (res->Data.Gpio.ConnectionType == ACPI_RESOURCE_GPIO_TYPE_INT) {
@@ -158,6 +210,8 @@ I2CDevice::_ScanParseCallback(ACPI_RESOURCE *res, void *context)
 				crs->gpio_handle = NULL;
 			} else {
 				crs->gpio_pin = res->Data.Gpio.PinTable[0];
+				crs->irq_triggering = res->Data.Gpio.Triggering;
+				crs->irq_polarity = res->Data.Gpio.Polarity;
 			}
 		}
 	} else if (res->Type == ACPI_RESOURCE_TYPE_IRQ) {
