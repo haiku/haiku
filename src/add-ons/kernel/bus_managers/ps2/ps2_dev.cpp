@@ -478,7 +478,7 @@ standard_command_timeout(ps2_dev* dev, uint8 cmd, const uint8* out,
 #ifdef TRACE_PS2_DEV
 			TRACE("ps2: ps2_dev_command wait for input res 0x%08" B_PRIx32 ", "
 				"wait-time %" B_PRId64 "\n", res, system_time() - start);
-			for (i = 0; i < in_count; i++)
+			for (int i = 0; i < in_count; i++)
 				TRACE("ps2: ps2_dev_command rx: 0x%02x\n", in[i]);
 #endif
 		}
