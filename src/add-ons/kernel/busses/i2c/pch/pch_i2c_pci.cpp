@@ -329,9 +329,11 @@ pci_scan_bus(i2c_bus_cookie cookie)
 		};
 		if (addr != 0 && gDeviceManager->find_child_node(deviceRoot, acpiAttrs,
 				&acpiNode) != B_OK) {
+			gDeviceManager->put_node(deviceRoot);
 			ERROR("init_bus() acpi device not found\n");
 			return B_DEV_CONFIGURATION_ERROR;
 		}
+		gDeviceManager->put_node(deviceRoot);
 	}
 
 	TRACE("init_bus() find_child_node() found %x %x %p\n",
@@ -347,6 +349,58 @@ pci_scan_bus(i2c_bus_cookie cookie)
 	}
 
 	return B_OK;
+}
+
+
+static void
+pci_acpi_get_params(pch_i2c_pci_sim_info* bus, const char* method, uint16* hcnt, uint16* lcnt,
+	uint32* sdaHoldTime)
+{
+	CALLED();
+	device_node* acpiNode = NULL;
+
+	pci_info* pciInfo = &bus->pciinfo;
+
+	// search ACPI I2C nodes for this device
+	{
+		device_node* deviceRoot = gDeviceManager->get_root_node();
+		uint32 addr = (pciInfo->device << 16) | pciInfo->function;
+		device_attr acpiAttrs[] = {
+			{ B_DEVICE_BUS, B_STRING_TYPE, { .string = "acpi" }},
+			{ ACPI_DEVICE_ADDR_ITEM, B_UINT32_TYPE, {.ui32 = addr}},
+			{ NULL }
+		};
+		if (addr != 0 && gDeviceManager->find_child_node(deviceRoot, acpiAttrs,
+				&acpiNode) != B_OK) {
+			gDeviceManager->put_node(deviceRoot);
+			ERROR("init_bus() acpi device not found\n");
+			return;
+		}
+		gDeviceManager->put_node(deviceRoot);
+	}
+
+	TRACE("init_bus() find_child_node() found %x %x %p\n",
+		pciInfo->device, pciInfo->function, acpiNode);
+	acpi_device_module_info* acpi;
+	acpi_device	acpiDevice;
+	if (gDeviceManager->get_driver(acpiNode, (driver_module_info**)&acpi,
+		(void**)&acpiDevice) == B_OK) {
+		acpi_data buffer;
+		buffer.pointer = NULL;
+		buffer.length = ACPI_ALLOCATE_BUFFER;
+		if (acpi->evaluate_method(acpiDevice, method, NULL, &buffer) != B_OK)
+			return;
+		acpi_object_type* object = (acpi_object_type*)buffer.pointer;
+		if (object == NULL || object->object_type != ACPI_TYPE_PACKAGE || object->package.count <= 2) {
+			free(buffer.pointer);
+			return;
+		}
+		*hcnt = (uint16)object->package.objects[0].integer.integer;
+		*lcnt = (uint16)object->package.objects[1].integer.integer;
+		if (sdaHoldTime != NULL)
+			*sdaHoldTime = (uint32)object->package.objects[2].integer.integer;
+		free(buffer.pointer);
+	}
 }
 
 
@@ -413,6 +467,12 @@ init_device(device_node* node, void** device_cookie)
 		}
 		dev++;
 	}
+
+	pci_acpi_get_params(bus, "SSCN", &bus->info.ss_hcnt, &bus->info.ss_lcnt, NULL);
+	pci_acpi_get_params(bus, "FMCN", &bus->info.fs_hcnt, &bus->info.fs_lcnt,
+		&bus->info.sda_hold_time);
+	TRACE("pci_acpi_get_params %u %u %u %u %u\n", bus->info.ss_hcnt, bus->info.ss_lcnt,
+		bus->info.fs_hcnt, bus->info.fs_lcnt, bus->info.sda_hold_time);
 
 	if (bus->info.sda_hold_time == 0) {
 		switch (bus->info.version) {
