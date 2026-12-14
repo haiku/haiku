@@ -178,7 +178,7 @@ struct ipv4_protocol : net_protocol {
 	uint8				multicast_time_to_live;
 	bool				multicast_loopback;
 	uint32				flags;
-	struct sockaddr*	multicast_address; // for IP_MULTICAST_IF
+	struct in_addr		multicast_address; // for IP_MULTICAST_IF
 
 	IPv4MulticastFilter	multicast_filter;
 };
@@ -1106,7 +1106,7 @@ ipv4_init_protocol(net_socket* socket)
 	protocol->multicast_time_to_live = kDefaultMulticastTTL;
 	protocol->multicast_loopback = kDefaultMulticastLoopback;
 	protocol->flags = 0;
-	protocol->multicast_address = NULL;
+	protocol->multicast_address.s_addr = htonl(INADDR_ANY);
 	return protocol;
 }
 
@@ -1125,7 +1125,6 @@ ipv4_uninit_protocol(net_protocol* _protocol)
 ipv4_protocol::~ipv4_protocol()
 {
 	delete raw;
-	delete multicast_address;
 
 	MutexLocker _(sMulticastGroupsLock);
 	multicast_filter.ClearStates();
@@ -1262,13 +1261,10 @@ ipv4_getsockopt(net_protocol* _protocol, int level, int option, void* value,
 				return B_BAD_VALUE;
 			if (!isDgramOrRaw)
 				return B_NOT_SUPPORTED;
-			struct sockaddr_in defaultAddress;
-			defaultAddress.sin_addr.s_addr = htonl(INADDR_ANY);
-			struct sockaddr_in* address =
-				(struct sockaddr_in*)protocol->multicast_address;
-			if (address == NULL)
-				address = &defaultAddress;
-			if (user_memcpy(value, &address->sin_addr, sizeof(struct in_addr))
+
+			MutexLocker _(sMulticastGroupsLock);
+
+			if (user_memcpy(value, &protocol->multicast_address, sizeof(struct in_addr))
 					!= B_OK) {
 				return B_BAD_ADDRESS;
 			}
@@ -1377,38 +1373,28 @@ ipv4_setsockopt(net_protocol* _protocol, int level, int option,
 			if (!isDgramOrRaw)
 				return B_NOT_SUPPORTED;
 
-			struct sockaddr_in* address = new (std::nothrow) sockaddr_in;
-			if (address == NULL)
-				return B_NO_MEMORY;
-
+			struct sockaddr_in address;
 			struct in_addr sin_addr;
-			if (user_memcpy(&sin_addr, value, sizeof(struct in_addr))
-					!= B_OK) {
-				delete address;
+			if (user_memcpy(&sin_addr, value, sizeof(struct in_addr)) != B_OK)
 				return B_BAD_ADDRESS;
-			}
-			fill_sockaddr_in(address, sin_addr.s_addr);
+
+			fill_sockaddr_in(&address, sin_addr.s_addr);
 
 			MutexLocker _(sMulticastGroupsLock);
 
 			// Using INADDR_ANY to remove the previous setting.
-			if (address->sin_addr.s_addr == htonl(INADDR_ANY)) {
-				delete address;
-				delete protocol->multicast_address;
-				protocol->multicast_address = NULL;
+			if (address.sin_addr.s_addr == htonl(INADDR_ANY)) {
+				protocol->multicast_address = address.sin_addr;
 				return B_OK;
 			}
 
 			struct net_interface* interface
 				= sDatalinkModule->get_interface_with_address(
-					(sockaddr*)address);
-			if (interface == NULL) {
-				delete address;
+					(sockaddr*)&address);
+			if (interface == NULL)
 				return EADDRNOTAVAIL;
-			}
 
-			delete protocol->multicast_address;
-			protocol->multicast_address = (struct sockaddr*)address;
+			protocol->multicast_address = address.sin_addr;
 
 			sDatalinkModule->put_interface(interface);
 			return B_OK;
@@ -1710,9 +1696,12 @@ ipv4_send_data(net_protocol* _protocol, net_buffer* buffer)
 	// handle IP_MULTICAST_IF
 	if (IN_MULTICAST(ntohl(
 			((sockaddr_in*)buffer->destination)->sin_addr.s_addr))
-		&& protocol != NULL && protocol->multicast_address != NULL) {
+		&& protocol != NULL && protocol->multicast_address.s_addr != 0) {
+		sockaddr_in multicastAddress;
+		fill_sockaddr_in(&multicastAddress, protocol->multicast_address.s_addr);
+
 		net_interface_address* address = sDatalinkModule->get_interface_address(
-			protocol->multicast_address);
+			(sockaddr*)&multicastAddress);
 		if (address == NULL || (address->interface->flags & IFF_UP) == 0) {
 			sDatalinkModule->put_interface_address(address);
 			return EADDRNOTAVAIL;
