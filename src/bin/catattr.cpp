@@ -211,7 +211,6 @@ catAttr(const char *attribute, const char *fileName, bool keepRaw,
 				break;
 			}
 		}
-		free(buffer);
 		if (written > 0)
 			written = B_OK;
 		close(fd);
