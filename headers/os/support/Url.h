@@ -125,7 +125,8 @@ private:
 	static	bool				_IsUsernameChar(char c);
 	static	bool				_IsPasswordChar(char c);
 	static	bool				_IsHostChar(char c);
-	static	bool				_IsPortChar(char c);
+	static	bool				_IsAlpha(char c);
+	static	bool				_IsDigit(char c);
 
 	static	void				_RemoveLastPathComponent(BString& path);
 
