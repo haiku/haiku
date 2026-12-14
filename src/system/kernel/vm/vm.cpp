@@ -4224,10 +4224,14 @@ vm_soft_fault(VMAddressSpace* addressSpace, addr_t originalAddress,
 			// Yep there's already a page. If it's ours, we can simply adjust
 			// its protection. Otherwise we have to unmap it.
 			if (mappedPage == context.page) {
-				context.map->ProtectPage(area, address, newProtection);
-					// Note: We assume that ProtectPage() is atomic (i.e.
-					// the page isn't temporarily unmapped), otherwise we'd have
+				// If the page already has the protections we want (because
+				// another thread took care of it already), don't re-protect.
+				if ((flags & newProtection) != newProtection) {
+					// Note: We assume that ProtectPage() is atomic (i.e. the
+					// page isn't temporarily unmapped), otherwise we'd have
 					// to make sure it isn't wired.
+					context.map->ProtectPage(area, address, newProtection);
+				}
 				mapPage = false;
 			} else
 				unmapPage = true;
