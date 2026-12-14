@@ -139,6 +139,10 @@ AddNewDriversToPackage disk virtual :
 	ram_disk
 	virtio_block@arm,arm64,riscv64
 	;
+AddNewDriversToPackage gpio :
+	amd_gpio@x86,x86_64
+	pch_gpio@x86,x86_64
+	;
 AddNewDriversToPackage graphics :
 	virtio_gpu
 	;
@@ -154,6 +158,7 @@ AddNewDriversToPackage input :
 	hyperv_hid@x86,x86_64
 	hyperv_keyboard@x86,x86_64
 	i2c_elan
+	i2c_hid
 	virtio_input
 	;
 AddNewDriversToPackage display :
