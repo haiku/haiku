@@ -144,6 +144,7 @@ const char* pchgpio_hids[] = {
 	"INT34BB",
 	"INT34C5",
 	"INT34C6",
+	"INT34C8",
 	"INTC1055",
 	"INTC1056",
 	"INTC1057",
@@ -477,6 +478,40 @@ const struct pchgpio_device mtl_s_device =
 	.npins = 192,
 };
 
+/* Jasper Lake */
+
+const struct pchgpio_group jsl_groups[] =
+{
+	/* Community 0 */
+	{ 0, 0, 0, 19, 320 },		/* GPP_F */
+	{ 0, 2, 29, 54, 32 },		/* GPP_B */
+	{ 0, 3, 55, 75, 64 },		/* GPP_A */
+	{ 0, 4, 76, 83, 96 },		/* GPP_S */
+	{ 0, 5, 84, 91, 128 },		/* GPP_R */
+
+	/* Community 1 */
+	{ 1, 0, 92, 115, 160 },		/* GPP_H */
+	{ 1, 1, 116, 141, 192 },	/* GPP_D */
+	{ 1, 3, 171, 194, 256 },	/* GPP_C */
+
+	/* Community 4 */
+	{ 2, 1, 201, 224, 288 },	/* GPP_E */
+
+	/* Community 5 */
+	{ 3, 3, 225, 232, 0 },		/* GPP_G */
+
+};
+
+const struct pchgpio_device jsl_device =
+{
+	.pad_size = 8,
+	.gpi_is = 0x100,
+	.gpi_ie = 0x120,
+	.groups = jsl_groups,
+	.ngroups = nitems(jsl_groups),
+	.npins = 233,
+};
+
 
 struct pchgpio_match pchgpio_devices[] = {
 	{ "INT344B", &spt_lp_device },
@@ -493,6 +528,7 @@ struct pchgpio_match pchgpio_devices[] = {
 	{ "INTC1082", &mtl_s_device },
 	{ "INTC1083", &mtl_p_device },
 	{ "INTC105E", &mtl_p_device },
+	{ "INT34C8", &jsl_device },
 };
 
 
