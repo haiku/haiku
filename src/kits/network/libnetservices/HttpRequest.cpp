@@ -378,8 +378,8 @@ BHttpRequest::_ResetOptions()
 {
 	delete fOptPostFields;
 	delete fOptHeaders;
+	delete fOptInputData;
 
-	fOptFollowLocation = true;
 	fOptMaxRedirs = 8;
 	fOptReferer = "";
 	fOptUserAgent = "Services Kit (Haiku)";
@@ -389,10 +389,16 @@ BHttpRequest::_ResetOptions()
 		| B_HTTP_AUTHENTICATION_IE_DIGEST;
 	fOptHeaders = NULL;
 	fOptPostFields = NULL;
+	fOptInputData = NULL;
+	fOptInputDataSize = 0;
+	fOptRangeStart = 0;
+	fOptRangeEnd = 0;
 	fOptSetCookies = true;
+	fOptFollowLocation = true;
 	fOptDiscardData = false;
 	fOptDisableListener = false;
 	fOptAutoReferer = true;
+	fOptStopOnError = false;
 }
 
 
