@@ -47,7 +47,7 @@ PulseWindow::PulseWindow(BRect rect)
 	if (fMode == MINI_WINDOW_MODE) {
 		SetLook(B_MODAL_WINDOW_LOOK);
 		SetFeel(B_NORMAL_WINDOW_FEEL);
-		SetFlags(B_NOT_ZOOMABLE);
+		SetFlags(Flags() & ~B_NOT_RESIZABLE);
 		fNormalPulseView->Hide();
 		SetSizeLimits(GetMinimumViewWidth() - 1, 4096, 2, 4096);
 		ResizeTo(rect.Width(), rect.Height());
@@ -130,7 +130,7 @@ PulseWindow::SetMode(int newmode)
 			fNormalPulseView->Show();
 			fMode = NORMAL_WINDOW_MODE;
 			SetType(B_TITLED_WINDOW);
-			SetFlags(B_NOT_RESIZABLE | B_NOT_ZOOMABLE);
+			SetFlags(Flags() | B_NOT_RESIZABLE);
 			BRect r = fNormalPulseView->Bounds();
 			ResizeTo(r.Width(), r.Height());
 			MoveTo(pulseapp->fPrefs->normal_window_rect.left,
@@ -150,7 +150,7 @@ PulseWindow::SetMode(int newmode)
 			fMode = MINI_WINDOW_MODE;
 			SetLook(B_MODAL_WINDOW_LOOK);
 			SetFeel(B_NORMAL_WINDOW_FEEL);
-			SetFlags(B_NOT_ZOOMABLE);
+			SetFlags(Flags() & ~B_NOT_RESIZABLE);
 			SetSizeLimits(GetMinimumViewWidth() - 1, 4096, 2, 4096);
 			ResizeTo(pulseapp->fPrefs->mini_window_rect.IntegerWidth(),
 				pulseapp->fPrefs->mini_window_rect.IntegerHeight());
