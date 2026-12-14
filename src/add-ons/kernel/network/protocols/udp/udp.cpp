@@ -803,7 +803,7 @@ UdpEndpointManager::ReceiveError(status_t error, net_buffer* buffer)
 		return B_BAD_VALUE;
 	}
 
-	net_domain* domain = buffer->interface_address->domain;
+	net_domain* domain = domainSupport->Domain();
 	net_address_module_info* addressModule = domain->address_module;
 
 	SocketAddress source(addressModule, buffer->source);
