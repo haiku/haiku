@@ -35,10 +35,10 @@ Transfer::Transfer(Pipe *pipe)
 Transfer::~Transfer()
 {
 	// we take ownership of the request data
-	if (fRequestData)
-		delete fRequestData;
+	delete fRequestData;
+	delete fIsochronousData;
 
-	if (fVector && fVector != &fData)
+	if (fVector != NULL && fVector != &fData)
 		delete[] fVector;
 
 	if (fClonedArea >= B_OK)
