@@ -936,7 +936,7 @@ _user_estimate_max_scheduling_latency(thread_id id)
 	ThreadData* threadData = thread->scheduler_data;
 	CoreEntry* core = threadData->Core();
 	if (core == NULL)
-		core = &gCoreEntries[get_random<int32>() % gCoreCount];
+		core = &gCoreEntries[get_random<uint32>() % gCoreCount];
 
 	int32 threadCount = core->ThreadCount();
 	if (core->CPUCount() > 0)
