@@ -1174,18 +1174,24 @@ ipv4_close(net_protocol* _protocol)
 
 	TRACE_SK(protocol, "Close()");
 
+	raw->Socket()->error = ESHUTDOWN;
+
 	MutexLocker locker(sRawSocketsLock);
 	sRawSockets.Remove(raw);
-	delete raw;
-	protocol->raw = NULL;
 
+	raw->WakeAll();
 	return B_OK;
 }
 
 
 void
-ipv4_free(net_protocol* protocol)
+ipv4_free(net_protocol* _protocol)
 {
+	ipv4_protocol* protocol = (ipv4_protocol*)_protocol;
+	RawSocket* raw = protocol->raw;
+
+	protocol->raw = NULL;
+	delete raw;
 }
 
 
