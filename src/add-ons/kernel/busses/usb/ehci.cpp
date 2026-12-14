@@ -2028,6 +2028,8 @@ EHCI::FinishTransfers()
 					transfer->transfer->AdvanceByFragment(actualLength);
 					if (transfer->transfer->FragmentLength() > 0) {
 						FreeDescriptorChain(transfer->data_descriptor);
+						transfer->data_descriptor = NULL;
+
 						status_t result = FillQueueWithData(
 							transfer->transfer,
 							transfer->queue_head,
