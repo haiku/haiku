@@ -9556,15 +9556,18 @@ status_t
 _user_read_link(int fd, const char* userPath, char* userBuffer,
 	size_t* userBufferSize)
 {
-	KPath pathBuffer, linkBuffer;
-	if (pathBuffer.InitCheck() != B_OK || linkBuffer.InitCheck() != B_OK)
-		return B_NO_MEMORY;
-
 	size_t bufferSize;
 
 	if (!IS_USER_ADDRESS(userBuffer) || !IS_USER_ADDRESS(userBufferSize)
 		|| user_memcpy(&bufferSize, userBufferSize, sizeof(size_t)) != B_OK)
 		return B_BAD_ADDRESS;
+
+	if (bufferSize > B_PATH_NAME_LENGTH)
+		bufferSize = B_PATH_NAME_LENGTH;
+
+	KPath pathBuffer, linkBuffer;
+	if (pathBuffer.InitCheck() != B_OK || linkBuffer.InitCheck() != B_OK)
+		return B_NO_MEMORY;
 
 	char* path = pathBuffer.LockBuffer();
 	char* buffer = linkBuffer.LockBuffer();
@@ -9575,9 +9578,6 @@ _user_read_link(int fd, const char* userPath, char* userBuffer,
 		status_t status = user_copy_name(path, userPath, B_PATH_NAME_LENGTH);
 		if (status != B_OK)
 			return status;
-
-		if (bufferSize > B_PATH_NAME_LENGTH)
-			bufferSize = B_PATH_NAME_LENGTH;
 	}
 
 	size_t newBufferSize = bufferSize;
