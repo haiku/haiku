@@ -398,17 +398,18 @@ AddOnManager::_UnregisterAddOn(BEntry& entry)
 			}
 		}
 	} else if (_IsMethod(path.Path())) {
-		BInputServerMethod* method = NULL;
+		int32 cookie = -1;
 
 		for (int32 i = fMethodList.CountItems(); i-- > 0;) {
 			method_info* info = fMethodList.ItemAt(i);
 			if (!strcmp(info->ref.name, ref.name)) {
 				BAutolock locker(InputServer::gInputMethodListLocker);
 				InputServer::gInputMethodList.RemoveItem(info->add_on);
-				method = info->add_on;
-					// this will only be used as a cookie, and not referenced
-					// anymore
-				delete fMethodList.RemoveItemAt(i);
+				cookie = info->add_on->fOwner->Cookie();
+				fMethodList.RemoveItemAt(i);
+				locker.Unlock();
+
+				delete info;
 				break;
 			}
 		}
@@ -417,9 +418,9 @@ AddOnManager::_UnregisterAddOn(BEntry& entry)
 			// we remove the method replicant
 			BDeskbar().RemoveItem(REPLICANT_CTL_NAME);
 			gInputServer->SetMethodReplicant(NULL);
-		} else if (method != NULL) {
+		} else if (cookie >= 0) {
 			BMessage msg(IS_REMOVE_METHOD);
-			msg.AddInt32("cookie", method->fOwner->Cookie());
+			msg.AddInt32("cookie", cookie);
 			if (gInputServer->MethodReplicant())
 				gInputServer->MethodReplicant()->SendMessage(&msg);
 		}
