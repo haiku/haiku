@@ -1063,9 +1063,17 @@ static status_t
 dec_vnode_ref_count(struct vnode* vnode, bool alwaysFree, bool reenter)
 {
 	ReadLocker locker(sVnodeLock);
+
+	// Try to decrement the vnode's reference count without locking.
+	int32 oldRefCount = atomic_get(&vnode->ref_count);
+	if (oldRefCount > 1 && atomic_test_and_set(&vnode->ref_count,
+			oldRefCount - 1, oldRefCount) == oldRefCount) {
+		return B_OK;
+	}
+
 	AutoLocker<Vnode> nodeLocker(vnode);
 
-	const int32 oldRefCount = atomic_add(&vnode->ref_count, -1);
+	oldRefCount = atomic_add(&vnode->ref_count, -1);
 	ASSERT_PRINT(oldRefCount > 0, "vnode %p\n", vnode);
 
 	TRACE(("dec_vnode_ref_count: vnode %p, ref now %" B_PRId32 "\n", vnode,
