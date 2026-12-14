@@ -988,9 +988,10 @@ _user_read_dir(int fd, struct dirent* userBuffer, size_t bufferSize,
 
 	if (maxCount == 0)
 		return 0;
-
 	if (userBuffer == NULL || !IS_USER_ADDRESS(userBuffer))
 		return B_BAD_ADDRESS;
+	if (bufferSize < sizeof(struct dirent))
+		return B_BAD_VALUE;
 
 	// get I/O context and FD
 	io_context* ioContext = get_current_io_context(false);
