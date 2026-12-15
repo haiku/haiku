@@ -237,6 +237,9 @@ wlan_control(void* cookie, uint32 op, void* arg, size_t length)
 			struct ieee80211req request;
 			if (user_memcpy(&request, arg, sizeof(struct ieee80211req)) != B_OK)
 				return B_BAD_ADDRESS;
+			if (IS_USER_ADDRESS(arg) && request.i_data != NULL
+					&& !IS_USER_ADDRESS(request.i_data))
+				return B_BAD_ADDRESS;
 
 			if (request.i_type == IEEE80211_IOC_HAIKU_COMPAT_WLAN_UP
 					|| request.i_type == IEEE80211_IOC_HAIKU_COMPAT_WLAN_DOWN) {

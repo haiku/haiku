@@ -35,6 +35,7 @@ extern "C" {
 #include "../../freebsd_wlan/net80211/ieee80211_ioctl.h"
 }
 
+#include <kernel.h>
 #include <shared.h>
 
 #include <ether_driver.h>
@@ -178,6 +179,9 @@ wlan_control(void* cookie, uint32 op, void* arg, size_t length)
 
 	struct ieee80211req ireq;
 	if (user_memcpy(&ireq, arg, sizeof(struct ieee80211req)) != B_OK)
+		return B_BAD_ADDRESS;
+	if (IS_USER_ADDRESS(arg) && ireq.i_data != NULL
+			&& !IS_USER_ADDRESS(ireq.i_data))
 		return B_BAD_ADDRESS;
 
 	switch (ireq.i_type) {
