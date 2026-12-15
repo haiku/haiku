@@ -51,71 +51,6 @@ actions SymLink1
 	$(RM) "$(1)" && $(LN) -s "$(LINKCONTENTS)" "$(1)"
 }
 
-rule RelSymLink
-{
-	# RelSymLink <link> : <link target> : <makeDefaultDependencies> ;
-	# Creates a relative symbolic link from <link> to <link target>.
-	# <link> and <link target> can be usual targets. They may have a grist
-	# and don't need to have any dirname. Their LOCATE variables are used to
-	# find their locations.
-	# <makeDefaultDependencies> If true (which is the default), <link> will be
-	# made a dependency of the `files' pseudo target, i.e. it will be made by
-	# default, and removed on `jam clean'.
-
-	local target = $(1) ;
-	local source = $(2) ;
-	local makeDefaultDependencies = $(3) ;
-	local targetDir = [ on $(target) FDirName $(LOCATE[1]) $(target:D) ] ;
-	local sourceDir = [ on $(source) FDirName $(LOCATE[1]) $(source:D) ] ;
-	local sourcePath = $(source:G=) ;
-	sourcePath = $(sourcePath:D=$(sourceDir)) ;
-	local targetDirComponents = [ FSplitPath $(targetDir) ] ;
-	local sourceComponents = [ FSplitPath $(sourcePath) ] ;
-
-	SymLink $(target)
-		: [ FRelPath $(targetDirComponents) : $(sourceComponents) ]
-		: $(makeDefaultDependencies) ;
-	NOUPDATE $(target) ;
-	Depends $(target) : $(source) ;
-}
-
-rule AbsSymLink
-{
-	# AbsSymLink <link> : <link target> : <link dir>
-	#			: <makeDefaultDependencies> ;
-	# Creates an absolute symbolic link from <link> to <link target>.
-	# <link> and <link target> must be usual targets. If <link dir> is
-	# given, then it is set as LOCATE directory on <link>.
-	# <makeDefaultDependencies> If true (which is the default), <link> will be
-	# made a dependency of the `files' pseudo target, i.e. it will be made by
-	# default, and removed on `jam clean'.
-
-	local makeDefaultDependencies = $(4) ;
-	if ! $(makeDefaultDependencies) {
-		makeDefaultDependencies = true ;
-	}
-
-	Depends $(1) : $(2) ;
-	if $(3) {
-		MakeLocate $(1) : $(3) ;
-	}
-	SEARCH on $(2) += $(SEARCH_SOURCE) ;
-	if $(makeDefaultDependencies) = true {
-		LocalDepends files : $(1) ;
-		LocalClean clean : $(1) ;
-	}
-}
-
-actions AbsSymLink
-{
-	target="$(2)"
-	case "$target" in
-		/*) ;;
-		*) target=`pwd`/"$target";;
-	esac
-	$(RM) "$(1)" && $(LN) -s "$target" "$(1)"
-}
-
 rule HaikuInstall installAndUninstall : dir : sources : installgrist
 	: installRule : targets
 {
@@ -163,40 +98,6 @@ rule HaikuInstall installAndUninstall : dir : sources : installgrist
 			GROUP on $(target) = $(GROUP) ;
 		}
 	}
-}
-
-rule InstallAbsSymLinkAdapter
-{
-	# InstallAbsSymLinkAdapter <link> : <link target>
-	if ! [ on $(2) return $(TARGET) ] {
-		TARGET on $(2) = [ on $(2) return $(SEARCH) ] ;
-	}
-	AbsSymLink $(1) : $(2) : : false ;
-}
-
-rule HaikuInstallAbsSymLink
-{
-	# Usage: HaikuInstallAbsSymLink <[ install [ and uninstall ] pseudotarget ]>
-	#							   : <directory> : <sources to install>
-	#							   : [ <installgrist> ] ;
-	HaikuInstall $(1) : $(2) : $(3) : $(4) : InstallAbsSymLinkAdapter ;
-}
-
-rule InstallRelSymLinkAdapter
-{
-	# InstallRelSymLinkAdapter <link> : <link target>
-	if ! [ on $(2) return $(TARGET) ] {
-		TARGET on $(2) = [ on $(2) return $(SEARCH) ] ;
-	}
-	RelSymLink $(1) : $(2) : false ;
-}
-
-rule HaikuInstallRelSymLink
-{
-	# Usage: HaikuInstallRelSymLink <[ install [ and uninstall ] pseudotarget ]>
-	#							   : <directory> : <sources to install>
-	#							   : [ <installgrist> ] ;
-	HaikuInstall $(1) : $(2) : $(3) : $(4) : InstallRelSymLinkAdapter ;
 }
 
 
