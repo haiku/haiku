@@ -185,7 +185,7 @@ init_cstates()
 					", C%" B_PRId32, i);
 		}
 
-		sCStates[sCStateCount].fCode = sCStateCount * 0x10;
+		sCStates[sCStateCount].fCode = (i - 1) * 0x10;
 		sCStates[sCStateCount].fSubStatesCount = subStates;
 		sCStateCount++;
 	}
