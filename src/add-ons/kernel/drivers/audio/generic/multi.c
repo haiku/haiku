@@ -16,11 +16,11 @@ multi_audio_control_generic(cookie_type* cookie, uint32 op, void* arg, size_t le
 		case B_MULTI_GET_DESCRIPTION:
 		{
 			multi_description description;
-			multi_channel_info channels[16];
+			multi_channel_info channels[16] = {};
 			multi_channel_info* originalChannels;
 
 			if (user_memcpy(&description, arg, sizeof(multi_description))
-					!= B_OK)
+					!= B_OK || !IS_USER_ADDRESS(description.channels))
 				return B_BAD_ADDRESS;
 
 			originalChannels = description.channels;
