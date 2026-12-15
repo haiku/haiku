@@ -224,6 +224,9 @@ compat_control(void *cookie, uint32 op, void *arg, size_t length)
 
 		case ETHER_NONBLOCK:
 		{
+			if (IS_USER_ADDRESS(arg) && geteuid() != 0)
+				return B_NOT_ALLOWED;
+
 			int32 value;
 			if (length < 4)
 				return B_BAD_VALUE;
@@ -238,6 +241,9 @@ compat_control(void *cookie, uint32 op, void *arg, size_t length)
 
 		case ETHER_SETPROMISC:
 		{
+			if (IS_USER_ADDRESS(arg) && geteuid() != 0)
+				return B_NOT_ALLOWED;
+
 			int32 value;
 			if (length < 4)
 				return B_BAD_VALUE;
@@ -284,6 +290,9 @@ compat_control(void *cookie, uint32 op, void *arg, size_t length)
 		case ETHER_ADDMULTI:
 		case ETHER_REMMULTI:
 		{
+			if (IS_USER_ADDRESS(arg) && geteuid() != 0)
+				return B_NOT_ALLOWED;
+
 			struct sockaddr_dl address;
 
 			if ((ifp->if_flags & IFF_MULTICAST) == 0)
@@ -330,6 +339,9 @@ compat_control(void *cookie, uint32 op, void *arg, size_t length)
 		}
 
 		case ETHER_SET_LINK_STATE_SEM:
+			if (IS_USER_ADDRESS(arg) && geteuid() != 0)
+				return B_NOT_ALLOWED;
+
 			if (user_memcpy(&ifp->link_state_sem, arg, sizeof(sem_id)) < B_OK) {
 				ifp->link_state_sem = -1;
 				return B_BAD_ADDRESS;

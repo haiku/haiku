@@ -1,8 +1,7 @@
 SubDir HAIKU_TOP src add-ons kernel drivers network ether wb840 ;
 
-# set some additional flags
-# For ether_driver.h
 UsePrivateHeaders net ;
+UsePrivateKernelHeaders ;
 
 KernelAddon wb840 :
 	driver.c
@@ -10,28 +9,3 @@ KernelAddon wb840 :
 	interface.c
 	wb840.c
 	;
-
-
-rule Installwb840
-{
-	Depends $(<) : $(>) ;
-}
-
-actions ignore Installwb840
-{
-	cp $(>) /boot/home/config/add-ons/kernel/drivers/bin/
-}
-
-#Installwb840 install : wb840 ;
-
-# Installation
-
-HaikuInstall install-networking : /boot/home/config/add-ons/kernel/drivers/bin :
- 	wb840
-;
-
-HaikuInstallRelSymLink install-networking : /boot/home/config/add-ons/kernel/drivers/dev/net :
-	<installed>wb840 :
-	installed-symlink
-;
-

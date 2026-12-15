@@ -14,6 +14,8 @@
 #include "DavicomDevice.h"
 
 #include <stdio.h>
+#include <kernel.h>
+
 #include <net/if_media.h>
 
 #include "Driver.h"
@@ -395,36 +397,56 @@ DavicomDevice::Control(uint32 op, void *buffer, size_t length)
 			return B_OK;
 
 		case ETHER_GETADDR:
-			memcpy(buffer, &fMACAddress, sizeof(fMACAddress));
-			return B_OK;
+			return user_memcpy(buffer, &fMACAddress, sizeof(fMACAddress));
 
 		case ETHER_GETFRAMESIZE:
-			*(uint32 *)buffer = kFrameSize;
-			return B_OK;
+			return user_memcpy(buffer, &kFrameSize, sizeof(kFrameSize));
 
 		case ETHER_NONBLOCK:
+			if (IS_USER_ADDRESS(buffer))
+				return B_NOT_ALLOWED;
+
 			TRACE("ETHER_NONBLOCK\n");
 			fNonBlocking = *((uint8*)buffer);
 			return B_OK;
 
 		case ETHER_SETPROMISC:
+			if (IS_USER_ADDRESS(buffer))
+				return B_NOT_ALLOWED;
+
 			TRACE("ETHER_SETPROMISC\n");
 			return _SetPromiscuousMode(*((uint8*)buffer));
 
 		case ETHER_ADDMULTI:
+			if (IS_USER_ADDRESS(buffer))
+				return B_NOT_ALLOWED;
+
 			TRACE("ETHER_ADDMULTI\n");
 			return _ModifyMulticastTable(true, (ether_address_t*)buffer);
 
 		case ETHER_REMMULTI:
+			if (IS_USER_ADDRESS(buffer))
+				return B_NOT_ALLOWED;
+
 			TRACE("ETHER_REMMULTI\n");
 			return _ModifyMulticastTable(false, (ether_address_t*)buffer);
 
 		case ETHER_SET_LINK_STATE_SEM:
+			if (IS_USER_ADDRESS(buffer))
+				return B_NOT_ALLOWED;
+
 			fLinkStateChangeSem = *(sem_id *)buffer;
 			return B_OK;
 
 		case ETHER_GET_LINK_STATE:
-			return _GetLinkState((ether_link_state *)buffer);
+		{
+			ether_link_state state;
+			status_t status = _GetLinkState(&state);
+			if (status != B_OK)
+				return status;
+
+			return user_memcpy(buffer, &state, sizeof(ether_link_state));
+		}
 
 		default:
 			TRACE_ALWAYS("Unhandled IOCTL catched: %#010x\n", op);

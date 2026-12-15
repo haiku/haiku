@@ -2,11 +2,13 @@
  * Stefano Ceccherini <stefano.ceccherini@gmail.com>. All rights reserved.
  * This file is released under the MIT license
  */
+
 #include <KernelExport.h>
 #include <Errors.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <kernel.h>
 
 #include <net/if_media.h>
 
@@ -283,19 +285,24 @@ wb840_control (void* cookie, uint32 op, void* arg, size_t len)
 		
 		case ETHER_GETADDR:
 			LOG(("%s: ETHER_GETADDR\n", data->deviceName));
-			memcpy(arg, &data->MAC_Address, sizeof(data->MAC_Address));
+			user_memcpy(arg, &data->MAC_Address, sizeof(data->MAC_Address));
 			print_address(arg);
 			return B_OK;
 			
 		case ETHER_NONBLOCK:
+			if (IS_USER_ADDRESS(arg))
+				return B_NOT_ALLOWED;
+
 			LOG(("ETHER_NON_BLOCK\n"));
 			data->blockFlag = *(int32*)arg ? B_TIMEOUT : 0;
 			return B_OK;
 		
 		case ETHER_GETFRAMESIZE:
+		{
+			uint32 maxFrameLen = WB_MAX_FRAMELEN;
 			LOG(("ETHER_GETFRAMESIZE\n"));
-			*(uint32 *)arg = WB_MAX_FRAMELEN;
-			return B_OK;
+			return user_memcpy(arg, &maxFrameLen, sizeof(maxFrameLen));
+		}
 			
 		case ETHER_GET_LINK_STATE:
 		{

@@ -12,6 +12,7 @@
 #include <KernelExport.h>
 #include <Drivers.h>
 #include <PCI.h>
+#include <kernel.h>
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -1707,6 +1708,9 @@ control_hook(void *_data, uint32 msg, void *buf, size_t len)
 			return B_OK;
 
 		case ETHER_NONBLOCK:
+			if (IS_USER_ADDRESS(buf))
+				return B_NOT_ALLOWED;
+
 			if (data == NULL)
 				return B_ERROR;
 
@@ -1715,6 +1719,9 @@ control_hook(void *_data, uint32 msg, void *buf, size_t len)
 			return B_OK;
 
 		case ETHER_ADDMULTI:
+			if (IS_USER_ADDRESS(buf))
+				return B_NOT_ALLOWED;
+
 			ETHER_DEBUG(FUNCTION, data->debug, kDevName ": control: DO_MULTI\n");
 			return domulti(data, (char *)buf);
 	}
