@@ -1489,11 +1489,10 @@ bfs_free_cookie(fs_volume* _volume, fs_vnode* _node, void* _cookie)
 	Inode* inode = (Inode*)_node->private_node;
 
 	Transaction transaction;
-	bool needsTrimming = false;
 
 	if (!volume->IsReadOnly() && !volume->IsCheckingThread()) {
 		InodeReadLocker locker(inode);
-		needsTrimming = inode->NeedsTrimming();
+		bool needsTrimming = inode->NeedsTrimming();
 
 		if ((cookie->open_mode & O_RWMASK) != 0
 			&& !inode->IsDeleted()
@@ -1509,16 +1508,21 @@ bfs_free_cookie(fs_volume* _volume, fs_vnode* _node, void* _cookie)
 	}
 
 	status_t status = transaction.IsStarted() ? B_OK : B_ERROR;
-
 	if (status == B_OK) {
 		inode->WriteLockInTransaction(transaction);
 
+		// the situation could've changed before we acquired the lock
+		if (inode->IsDeleted())
+			status = B_ERROR;
+	}
+
+	if (status == B_OK) {
 		// trim the preallocated blocks and update the size,
 		// and last_modified indices if needed
 		bool changedSize = false, changedTime = false;
 		Index index(volume);
 
-		if (needsTrimming) {
+		if (inode->NeedsTrimming()) {
 			status = inode->TrimPreallocation(transaction);
 			if (status < B_OK) {
 				FATAL(("Could not trim preallocated blocks: inode %" B_PRIdINO
