@@ -200,14 +200,14 @@ load_modules(stage2_args* args, BootVolume& volume)
 			snprintf(path, sizeof(path), "%s/%s", sAddonPaths[0], paths[i]);
 			load_modules_from(volume, path);
 		}
-	}
 
-	// and now load all partitioning and file system modules
-	char path[B_FILE_NAME_LENGTH];
-	snprintf(path, sizeof(path), "%s/%s", sAddonPaths[0], "file_systems");
-	load_modules_from(volume, path);
-	snprintf(path, sizeof(path), "%s/%s", sAddonPaths[0], "partitioning_systems");
-	load_modules_from(volume, path);
+		// and now load all partitioning and file system modules
+		char path[B_FILE_NAME_LENGTH];
+		snprintf(path, sizeof(path), "%s/%s", sAddonPaths[0], "file_systems");
+		load_modules_from(volume, path);
+		snprintf(path, sizeof(path), "%s/%s", sAddonPaths[0], "partitioning_systems");
+		load_modules_from(volume, path);
+	}
 
 	return B_OK;
 }
