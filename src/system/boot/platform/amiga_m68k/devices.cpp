@@ -169,7 +169,7 @@ platform_add_boot_device(struct stage2_args *args, NodeList *devicesList)
 
 status_t
 platform_get_boot_partitions(struct stage2_args *args, Node *bootDevice,
-	NodeList *list, NodeList *partitions)
+	NodeList *partitions, NodeList *bootPartitions)
 {
 
 //TODO

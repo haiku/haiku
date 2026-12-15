@@ -1190,14 +1190,14 @@ platform_add_boot_device(struct stage2_args *args, NodeList *devicesList)
 
 status_t
 platform_get_boot_partitions(struct stage2_args *args, Node *bootDevice,
-	NodeList *list, NodeList *partitionList)
+	NodeList *partitions, NodeList *bootPartitions)
 {
 	BlockHandle *drive = static_cast<BlockHandle *>(bootDevice);
 	off_t offset = (off_t)gBootPartitionOffset * drive->BlockSize();
 
 	dprintf("boot partition offset: %lld\n", offset);
 
-	NodeIterator iterator = list->GetIterator();
+	NodeIterator iterator = partitions->GetIterator();
 	boot::Partition *partition = NULL;
 	while ((partition = (boot::Partition *)iterator.Next()) != NULL) {
 		TRACE(("partition offset = %lld, size = %lld\n", partition->offset, partition->size));
@@ -1205,7 +1205,8 @@ platform_get_boot_partitions(struct stage2_args *args, Node *bootDevice,
 		// offset as reported by the BFS boot block
 		if (offset >= partition->offset
 			&& offset < partition->offset + partition->size) {
-			partitionList->Insert(partition);
+			partitions->Remove(partition);
+			bootPartitions->Insert(partition);
 			return B_OK;
 		}
 	}

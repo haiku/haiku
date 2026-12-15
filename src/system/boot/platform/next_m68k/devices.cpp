@@ -38,7 +38,7 @@ platform_add_boot_device(struct stage2_args *args, NodeList *devicesList)
 
 status_t
 platform_get_boot_partitions(struct stage2_args *args, Node *device,
-	NodeList *list, NodeList *partitionList)
+	NodeList *partitions, NodeList *bootPartitions)
 {
 	return B_ENTRY_NOT_FOUND;
 }

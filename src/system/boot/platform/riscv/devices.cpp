@@ -148,13 +148,14 @@ platform_add_block_devices(struct stage2_args* args, NodeList* devicesList)
 
 status_t
 platform_get_boot_partitions(struct stage2_args* args, Node* bootDevice,
-	NodeList *list, NodeList *partitionList)
+	NodeList *partitions, NodeList *bootPartitions)
 {
-	NodeIterator iterator = list->GetIterator();
+	NodeIterator iterator = partitions->GetIterator();
 	boot::Partition *partition = NULL;
 	while ((partition = (boot::Partition *)iterator.Next()) != NULL) {
 		// ToDo: just take the first partition for now
-		partitionList->Insert(partition);
+		partitions->Remove(partition);
+		bootPartitions->Insert(partition);
 		return B_OK;
 	}
 	return B_ENTRY_NOT_FOUND;
