@@ -636,14 +636,14 @@ static status_t
 list_mix_controls(hda_audio_group* audioGroup, multi_mix_control_info* mmci)
 {
 	multi_mix_control *mmc = mmci->controls;
-	if (mmci->control_count < 24)
-		return B_ERROR;
 
 	if (hda_create_controls_list(audioGroup->multi) < B_OK)
 		return B_ERROR;
-	for (uint32 i = 0; i < audioGroup->multi->control_count; i++) {
+	if (mmci->control_count < (int32)audioGroup->multi->control_count)
+		return B_RESULT_NOT_REPRESENTABLE;
+
+	for (uint32 i = 0; i < audioGroup->multi->control_count; i++)
 		mmc[i] = audioGroup->multi->controls[i].mix_control;
-	}
 
 	mmci->control_count = audioGroup->multi->control_count;
 	return B_OK;

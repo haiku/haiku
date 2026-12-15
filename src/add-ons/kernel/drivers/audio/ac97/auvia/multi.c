@@ -509,14 +509,14 @@ auvia_list_mix_controls(auvia_dev *card, multi_mix_control_info * mmci)
 	uint32 i;
 
 	mmc = mmci->controls;
-	if (mmci->control_count < 24)
-		return B_ERROR;
 
 	if (auvia_create_controls_list(&card->multi) < B_OK)
 		return B_ERROR;
-	for (i = 0; i < card->multi.control_count; i++) {
+	if (mmci->control_count < (int32)card->multi.control_count)
+		return B_RESULT_NOT_REPRESENTABLE;
+
+	for (i = 0; i < card->multi.control_count; i++)
 		mmc[i] = card->multi.controls[i].mix_control;
-	}
 
 	mmci->control_count = card->multi.control_count;
 	return B_OK;

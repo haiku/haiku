@@ -643,9 +643,8 @@ emuxki_list_mix_controls(emuxki_dev *card, multi_mix_control_info * mmci)
 
 	if (emuxki_create_controls_list(&card->multi) < B_OK)
 		return B_ERROR;
-	for (i = 0; i < card->multi.control_count; i++) {
+	for (i = 0; i < card->multi.control_count; i++)
 		mmc[i] = card->multi.controls[i].mix_control;
-	}
 
 	mmci->control_count = card->multi.control_count;
 	return B_OK;

@@ -166,6 +166,9 @@ list_mix_controls(device_t* device, multi_mix_control_info * data)
 {
 	dprintf("null_audio: %s\n", __func__ );
 
+	if (data->control_count < 2)
+		return B_BAD_VALUE;
+
 	create_group_control(data->controls + 0, 0, 0, 0, "Record");
 	create_group_control(data->controls + 1, 1, 0, 0, "Playback");
 	data->control_count = 2;

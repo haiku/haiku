@@ -123,6 +123,9 @@ list_mix_controls(sb16_dev_t* dev, multi_mix_control_info * data)
 {
 	int32 parent;
 
+	if (data->control_count < 3)
+		return B_BAD_VALUE;
+
 	parent = create_group_control(data->controls +0, 0, 0, 0, "Record");
         parent = create_group_control(data->controls +1, 1, 0, 0, "AC97 Mixer");
         parent = create_group_control(data->controls +2, 2, 0, S_SETUP, NULL);
