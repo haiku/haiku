@@ -49,14 +49,12 @@
 #define BLOCKABLE_SIGNALS	\
 	(~(KILL_SIGNALS | SIGNAL_TO_MASK(SIGSTOP)	\
 	| SIGNAL_TO_MASK(SIGNAL_DEBUG_THREAD)	\
-	| SIGNAL_TO_MASK(SIGNAL_CONTINUE_THREAD)	\
 	| SIGNAL_TO_MASK(SIGNAL_CANCEL_THREAD)))
 #define STOP_SIGNALS \
 	(SIGNAL_TO_MASK(SIGSTOP) | SIGNAL_TO_MASK(SIGTSTP) \
 	| SIGNAL_TO_MASK(SIGTTIN) | SIGNAL_TO_MASK(SIGTTOU))
 #define CONTINUE_SIGNALS \
-	(SIGNAL_TO_MASK(SIGCONT) | SIGNAL_TO_MASK(SIGNAL_CONTINUE_THREAD) \
-	| SIGNAL_TO_MASK(SIGNAL_DEBUG_THREAD))
+	(SIGNAL_TO_MASK(SIGCONT) | SIGNAL_TO_MASK(SIGNAL_DEBUG_THREAD))
 #define DEFAULT_IGNORE_SIGNALS \
 	(SIGNAL_TO_MASK(SIGCHLD) | SIGNAL_TO_MASK(SIGWINCH) \
 	| SIGNAL_TO_MASK(SIGCONT) \
@@ -137,7 +135,7 @@ static const struct {
 	{"invalid 61",		0},
 	{"invalid 62",		0},
 	{"CANCEL_THREAD",	0},
-	{"CONTINUE_THREAD",	0}	// priority must be <= that of SIGSTOP
+	{"invalid 64",		0}
 };
 
 
@@ -1091,12 +1089,6 @@ handle_signals(Thread* thread)
 						// we always want to interrupt
 					break;
 
-				case SIGNAL_CONTINUE_THREAD:
-					// prevent syscall restart, but otherwise ignore
-					restart = false;
-					atomic_and(&thread->flags, ~THREAD_FLAGS_RESTART_SYSCALL);
-					continue;
-
 				case SIGCONT:
 					// notify the debugger
 					if (debugSignal
@@ -1493,18 +1485,6 @@ send_signal_to_thread_locked(Thread* thread, uint32 signalNumber,
 			else
 				signal_interrupt_thread(thread, false, true);
 
-			break;
-		}
-		case SIGNAL_CONTINUE_THREAD:
-		{
-			// wake up thread, and interrupt its current syscall
-			thread->going_to_suspend = false;
-
-			SpinLocker locker(thread->scheduler_lock);
-			if (thread->state == B_THREAD_SUSPENDED)
-				scheduler_enqueue_in_run_queue(thread);
-
-			atomic_or(&thread->flags, THREAD_FLAGS_DONT_RESTART_SYSCALL);
 			break;
 		}
 		case SIGCONT:

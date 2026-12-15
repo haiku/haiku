@@ -3609,10 +3609,31 @@ suspend_thread(thread_id id)
 static status_t
 thread_resume_thread(thread_id id, bool kernel)
 {
-	// Using the kernel internal SIGNAL_CONTINUE_THREAD signal retains
-	// compatibility to BeOS which documents the combination of suspend_thread()
-	// and resume_thread() to interrupt threads waiting on semaphores.
-	return thread_send_signal(id, SIGNAL_CONTINUE_THREAD, SI_USER, B_OK, kernel);
+	Thread* thread = Thread::Get(id);
+	if (thread == NULL)
+		return B_BAD_THREAD_ID;
+	BReference<Thread> threadReference(thread, true);
+
+	if (!thread_check_permissions(thread_get_current_thread(), thread, kernel))
+		return B_NOT_ALLOWED;
+
+	InterruptsSpinLocker locker(thread->scheduler_lock);
+	if (thread->state != B_THREAD_SUSPENDED)
+		return B_BAD_THREAD_STATE;
+
+	if (thread->last_time == 0) {
+		// The thread has never been run before. Resume it directly.
+		scheduler_enqueue_in_run_queue(thread);
+		return B_OK;
+	}
+
+	// Set SIGNALS_PENDING at the same time as DONT_RESTART_SYSCALL, in case
+	// the thread gets resumed before the SIGCONT is delivered.
+	atomic_or(&thread->flags, THREAD_FLAGS_SIGNALS_PENDING
+		| THREAD_FLAGS_DONT_RESTART_SYSCALL);
+
+	locker.Unlock();
+	return thread_send_signal(id, SIGCONT, SI_USER, B_OK, kernel);
 }
 
 
