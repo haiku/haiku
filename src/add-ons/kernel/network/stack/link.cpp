@@ -411,10 +411,11 @@ link_control(net_protocol* _protocol, int level, int option, void* value,
 			if (IS_USER_ADDRESS(value) && !IS_USER_ADDRESS(config.ifc_buf))
 				return B_BAD_ADDRESS;
 
-			status_t result = list_device_interfaces(config.ifc_buf,
-				(size_t*)&config.ifc_len);
+			size_t length = config.ifc_len;
+			status_t result = list_device_interfaces(config.ifc_buf, &length);
 			if (result != B_OK)
 				return result;
+			config.ifc_len = length;
 
 			return user_memcpy(value, &config, sizeof(struct ifconf));
 		}
