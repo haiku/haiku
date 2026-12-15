@@ -626,11 +626,11 @@ Inode::ReadDataFromBuffer(void* data, size_t* _length, bool nonBlocking,
 	while (dataSize > 0) {
 		// wait until data are available
 		while (fBuffer.Readable() == 0) {
+			if (fWriterCount == 0)
+				return B_OK;
+
 			if (nonBlocking)
 				return B_WOULD_BLOCK;
-
-			if (fActive && fWriterCount == 0)
-				return B_OK;
 
 			TRACE("Inode %p::%s(): wait for data, request %p\n", this, __FUNCTION__,
 				&request);
@@ -1144,13 +1144,11 @@ fifo_read(fs_volume* _volume, fs_vnode* _node, void* _cookie,
 
 	ReadLocker _(inode->ChangeLock());
 
-	if (inode->IsActive() && inode->WriterCount() == 0) {
+	if (inode->WriterCount() == 0 && inode->BytesAvailable() == 0) {
 		// as long there is no writer, and the pipe is empty,
 		// we always just return 0 to indicate end of file
-		if (inode->BytesAvailable() == 0) {
-			*_length = 0;
-			return B_OK;
-		}
+		*_length = 0;
+		return B_OK;
 	}
 
 	// issue read request
