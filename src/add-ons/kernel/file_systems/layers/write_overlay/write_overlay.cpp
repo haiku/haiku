@@ -137,6 +137,7 @@ public:
 
 		void				SetModified();
 		void				SetDataModified();
+		void				CreateCache();
 
 		void				SetParentDir(OverlayInode *parentDir);
 		OverlayInode *		ParentDir() { return fParentDir; }
@@ -365,6 +366,17 @@ OverlayInode::SetDataModified()
 	fIsDataModified = true;
 	if (!fIsModified)
 		SetModified();
+}
+
+
+void
+OverlayInode::CreateCache()
+{
+	if (S_ISREG(fStat.st_mode)) {
+		fFileCache = file_cache_create(fStat.st_dev, fStat.st_ino, 0);
+		if (fFileCache != NULL)
+			file_cache_disable(fFileCache);
+	}
 }
 
 
@@ -1500,11 +1512,8 @@ OverlayInode::_CreateCommon(const char *name, int type, int perms,
 
 	node->Lock();
 	node->SetDataModified();
-	if (!attribute && S_ISREG(fStat.st_mode)) {
-		fFileCache = file_cache_create(fStat.st_dev, fStat.st_ino, 0);
-		if (fFileCache != NULL)
-			file_cache_disable(fFileCache);
-	}
+	if (!attribute)
+		node->CreateCache();
 	node->Unlock();
 
 	if (newInodeNumber != NULL)
