@@ -399,12 +399,12 @@ rule KernelArchitectureSetup architecture
 		case arm :
 			HAIKU_KERNEL_ADDON_LINKFLAGS += -z max-page-size=0x1000 ;
 			HAIKU_KERNEL_PIC_CCFLAGS = -fpic ;
-			HAIKU_KERNEL_PIC_LINKFLAGS = -shared ;
+			HAIKU_KERNEL_PIC_LINKFLAGS += -shared ;
 
 		case arm64 :
 			HAIKU_KERNEL_ADDON_LINKFLAGS += -z max-page-size=0x1000 ;
 			HAIKU_KERNEL_PIC_CCFLAGS = -fpic ;
-			HAIKU_KERNEL_PIC_LINKFLAGS = -shared ;
+			HAIKU_KERNEL_PIC_LINKFLAGS += -shared ;
 
 		case m68k :
 			# We don't want to have to handle emulating missing FPU opcodes for
@@ -417,14 +417,14 @@ rule KernelArchitectureSetup architecture
 			# relocate the kernel, since the virtual address space layout at
 			# boot time is not fixed.
 			HAIKU_KERNEL_PIC_CCFLAGS = -fPIE ;
-			HAIKU_KERNEL_PIC_LINKFLAGS = -shared -fPIE ;
+			HAIKU_KERNEL_PIC_LINKFLAGS += -shared -fPIE ;
 
 		case riscv64 :
 			# Kernel lives within any single 2 GiB address space.
 			# Default is medlow (-2GiB / +2GiB)
 			HAIKU_KERNEL_CCFLAGS += -mcmodel=medany -fpic ;
 			HAIKU_KERNEL_C++FLAGS += -mcmodel=medany -fpic ;
-			HAIKU_KERNEL_PIC_LINKFLAGS = -shared ;
+			HAIKU_KERNEL_PIC_LINKFLAGS += -shared ;
 
 		case sparc :
 			# The medlow code model is enough (64-bit addresses, programs must
@@ -437,7 +437,7 @@ rule KernelArchitectureSetup architecture
 			# position-independant, on sparc, that requires relocation support
 			# in the ELF loader to fill in the plt section.
 			HAIKU_KERNEL_PIC_CCFLAGS = -fPIE ;
-			HAIKU_KERNEL_PIC_LINKFLAGS = -shared -fPIE ;
+			HAIKU_KERNEL_PIC_LINKFLAGS += -shared -fPIE ;
 
 		case x86 :
 			HAIKU_KERNEL_PIC_CCFLAGS = -fno-pic ;
