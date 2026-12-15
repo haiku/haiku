@@ -753,7 +753,7 @@ status_t
 synaptics_ioctl(void *_cookie, uint32 op, void *buffer, size_t length)
 {
 	synaptics_cookie *cookie = (synaptics_cookie*)_cookie;
-	touchpad_read read;
+	touchpad_read read = {};
 	status_t status;
 
 	switch (op) {

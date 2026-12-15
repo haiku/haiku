@@ -184,7 +184,7 @@ ELANDevice::Control(uint32 op, void *buffer,
 
 		case MS_READ_TOUCHPAD:
 		{
-			touchpad_read read;
+			touchpad_read read = {};
 			int zero_report_count = 0;
 			if (length < sizeof(touchpad_read))
 				return B_BUFFER_OVERFLOW;

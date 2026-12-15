@@ -132,7 +132,7 @@ static status_t
 get_alps_movment(alps_cookie *cookie, touchpad_read *_read)
 {
 	status_t status;
-	touchpad_movement event;
+	touchpad_movement event = {};
 	uint8 event_buffer[PS2_PACKET_ALPS];
 
 	status = acquire_sem_etc(cookie->sem, 1, B_CAN_INTERRUPT | B_RELATIVE_TIMEOUT,
@@ -178,7 +178,7 @@ get_alps_movment(alps_cookie *cookie, touchpad_read *_read)
 
 	// check for trackpoint even (z pressure 127)
 	if (sFoundModel->flags & ALPS_DUALPOINT && event.zPressure == 127) {
-		mouse_movement movement;
+		mouse_movement movement = {};
 		movement.xdelta = event.xPosition > 383 ? event.xPosition - 768
 			: event.xPosition;
 		movement.ydelta = event.yPosition > 255
@@ -444,7 +444,7 @@ status_t
 alps_ioctl(void *_cookie, uint32 op, void *buffer, size_t length)
 {
 	alps_cookie *cookie = (alps_cookie*)_cookie;
-	touchpad_read read;
+	touchpad_read read = {};
 	status_t status;
 
 	switch (op) {

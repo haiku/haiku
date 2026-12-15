@@ -1470,7 +1470,7 @@ status_t
 elantech_ioctl(void *_cookie, uint32 op, void *buffer, size_t length)
 {
 	elantech_cookie *cookie = (elantech_cookie*)_cookie;
-	touchpad_read read;
+	touchpad_read read = {};
 	status_t status;
 
 	switch (op) {
