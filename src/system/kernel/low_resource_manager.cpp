@@ -151,7 +151,7 @@ call_handlers(uint32 lowResources)
 static void
 compute_state(void)
 {
-	sLastMeasurement = system_time();
+	ASSERT_LOCKED_RECURSIVE(&sLowResourceLock);
 
 	sLowResources = B_ALL_KERNEL_RESOURCES;
 
@@ -236,6 +236,8 @@ compute_state(void)
 		dprintf("low resource address space: %s -> %s\n",
 			state_to_string(oldState), state_to_string(sLowSpaceState));
 	}
+
+	atomic_set64(&sLastMeasurement, system_time());
 }
 
 
@@ -397,16 +399,13 @@ low_resource(uint32 resource, uint64 requirements, uint32 flags, uint32 timeout)
 int32
 low_resource_state(uint32 resources)
 {
-	recursive_lock_lock(&sLowResourceLock);
+	if ((system_time() - atomic_get64(&sLastMeasurement)) > kWarnResourceInterval) {
+		RecursiveLocker _(sLowResourceLock);
+		if ((system_time() - sLastMeasurement) > kWarnResourceInterval)
+			compute_state();
+	}
 
-	if (system_time() - sLastMeasurement > 500000)
-		compute_state();
-
-	int32 state = low_resource_state_no_update(resources);
-
-	recursive_lock_unlock(&sLowResourceLock);
-
-	return state;
+	return low_resource_state_no_update(resources);
 }
 
 
