@@ -410,15 +410,15 @@ standard_mouse_close(void* _cookie)
 
 	TRACE("ps2: standard_mouse_close %s enter\n", cookie->dev->name);
 
+	atomic_and(&cookie->dev->flags, ~PS2_FLAG_OPEN);
+	atomic_and(&cookie->dev->flags, ~PS2_FLAG_ENABLED);
+
 	ps2_dev_command_timeout(cookie->dev, PS2_CMD_DISABLE, NULL, 0, NULL, 0,
 		150000);
 
 	delete_packet_buffer(cookie->standard_mouse_buffer);
 	cookie->standard_mouse_buffer = NULL;
 	delete_sem(cookie->standard_mouse_sem);
-
-	atomic_and(&cookie->dev->flags, ~PS2_FLAG_OPEN);
-	atomic_and(&cookie->dev->flags, ~PS2_FLAG_ENABLED);
 
 	TRACE("ps2: standard_mouse_close %s done\n", cookie->dev->name);
 	return B_OK;
