@@ -1837,7 +1837,7 @@ TermView::MessageReceived(BMessage *message)
 			bool mouseOff = fTextBuffer->IsMouseMode(MOUSE_MODE_OFF);
 			locker.Unlock();
 
-			if (alternateScroll && alternateScreenActive
+			if (mouseOff && alternateScroll && alternateScreenActive
 				&& message->FindFloat("be:wheel_delta_y", &deltaY) == B_OK && deltaY != 0) {
 				// We are in alternative screen mode and have a vertical delta
 				// we can work with -- emulate scrolling via terminal escape
@@ -1866,7 +1866,7 @@ TermView::MessageReceived(BMessage *message)
 					toWrite << stepString;
 
 				_WritePTY(toWrite.String(), toWrite.Length());
-			} else if (!alternateScroll && !mouseOff
+			} else if (!mouseOff
 				&& message->FindFloat("be:wheel_delta_y", &deltaY) == B_OK && deltaY != 0) {
 				// The application has requested mouse events, encode wheel up/down and pass along.
 				BPoint where;

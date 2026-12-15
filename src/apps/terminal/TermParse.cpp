@@ -1184,10 +1184,6 @@ TermParse::EscParse()
 								case 0x07:
 									isParsed = true;
 									break;
-								// 8-bit ST
-								case 0x9c:
-									isParsed = true;
-									break;
 								// 7-bit ST is "ESC \"
 								case '\\':
 								// hm... Was \x1b replaced by 0 during parsing?
@@ -1208,10 +1204,26 @@ TermParse::EscParse()
 
 						if (isParsed)
 							_ProcessOperatingSystemControls(params);
+						else
+							_EmptyParseBuffer(true);
 
 						parsestate = groundtable;
 						break;
 					}
+
+				case CASE_DCS:
+					// Device Control String: ESC P
+					_EmptyParseBuffer(false);
+					parsestate = groundtable;
+					break;
+
+				case CASE_SOSPMAPC:
+					// Start Of String: ESC X
+					// Privacy Message: ESC ^
+					// Application Program Command: ESC _
+					_EmptyParseBuffer(false);
+					parsestate = groundtable;
+					break;
 
 				case CASE_RIS:		// ESC c ... Reset terminal.
 					_DecSoftTerminalReset();
@@ -1393,6 +1405,50 @@ TermParse::EscParse()
 
 
 void
+TermParse::_EmptyParseBuffer(bool osc)
+{
+	uchar ch = _NextParseChar();
+	bool stEsc = false;
+
+	// This loop will end when a valid termination sequence is encountered, or an exception is
+	// thrown by _NextParseChar() due to end of input.
+
+	// Unterminated DCS/OSC/etc. strings can appear to leave the terminal in an unusable state.
+	// Since fBuffer is unlocked in _ReadParserBuffer() while waiting on input from the pty, the
+	// terminal is still working even if not visibly updating.  The user can thus send bytes to the
+	// remote side and get the terminal "unstuck". For example, on a command line shell the user
+	// can type "echo -ne '\033\\'".
+	for (;;) {
+		switch (ch) {
+			case 0x18:	// CAN
+			case 0x1a:	// SUB
+				return;
+
+			case 0x1b:
+				stEsc = true;
+				break;
+
+			case '\\':
+				if (stEsc) {
+					// 7-bit ST
+					return;
+				}
+				// Fall through...
+			case 0x07:	// BEL
+				if (osc)
+					return;
+				// Fall through...
+			default:
+				stEsc = false;
+				break;
+		}
+
+		ch = _NextParseChar();
+	}
+}
+
+
+void
 TermParse::_DecSoftTerminalReset()
 {
 	// DEC STD 070 04 page 31 describes DECSTR. It behaves differently than RIS.
@@ -1411,6 +1467,8 @@ TermParse::_DecSoftTerminalReset()
 	fBuffer->SetScrollRegion(0, fBuffer->Height() - 1);
 	fBuffer->ResetMode(MODE_CURSOR_HIDDEN);
 	fBuffer->ResetMode(MODE_APPLICATION_CURSOR_KEYS);
+	fBuffer->SetMouseMode(MOUSE_MODE_OFF);
+	fBuffer->SetMouseProtocol(MOUSE_PROTOCOL_X10);
 	fCharacterSets[0] = NULL;
 	fCharacterSets[1] = NULL;
 	fCharacterSets[2] = NULL;

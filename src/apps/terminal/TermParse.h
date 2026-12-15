@@ -78,6 +78,7 @@ private:
 	int* _GuessGroundTable(int encoding);
 	void _ProcessOperatingSystemControls(uchar* params);
 	void _WriteReply(BString &reply);
+	void _EmptyParseBuffer(bool osc);
 
 	int fFd;
 
