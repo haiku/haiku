@@ -69,9 +69,24 @@ HIDParser::ParseReportDescriptor(const uint8 *reportDescriptor,
 		size_t itemSize = sItemSize[item->size];
 		uint32 data = 0;
 
+		if ((pointer + sizeof(item_prefix) + itemSize) > end) {
+			TRACE_ALWAYS("last item in descriptor doesn't fit\n");
+			break;
+		}
+
 		if (item->type == ITEM_TYPE_LONG) {
+			if ((pointer + sizeof(long_item)) > end) {
+				TRACE_ALWAYS("last long item doesn't fit\n");
+				break;
+			}
+
 			long_item *longItem = (long_item *)item;
 			itemSize += longItem->data_size;
+
+			if ((pointer + sizeof(item_prefix) + itemSize) > end) {
+				TRACE_ALWAYS("last long item data doesn't fit\n");
+				break;
+			}
 		} else {
 			short_item *shortItem = (short_item *)item;
 			switch (itemSize) {
