@@ -81,10 +81,13 @@ UnixEndpoint::_Bind(const struct sockaddr_un* address)
 
 		// internal address space (or empty address)
 		int32 internalID;
-		if (UnixAddress::IsEmptyAddress(*address))
+		if (UnixAddress::IsEmptyAddress(*address)) {
 			internalID = gAddressManager.NextUnusedInternalID();
-		else
+		} else {
 			internalID = UnixAddress::InternalID(*address);
+			if (internalID >= 0 && gAddressManager.Lookup(UnixAddress(internalID)) != NULL)
+				internalID = EADDRINUSE;
+		}
 		if (internalID < 0)
 			RETURN_ERROR(internalID);
 
