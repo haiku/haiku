@@ -12,6 +12,7 @@
 
 #include <stdio.h>
 
+#include <Alert.h>
 #include <Application.h>
 #include <Button.h>
 #include <Catalog.h>
@@ -169,8 +170,37 @@ PrintersWindow::MessageReceived(BMessage* msg)
 		case kMsgRemovePrinter:
 		{
 			fSelectedPrinter = fPrinterListView->SelectedItem();
-			if (fSelectedPrinter)
+			if (fSelectedPrinter) {
+				BString text = B_TRANSLATE(
+					"Removing '%printer_name%' cannot be reverted.\n"
+					"Are you sure?"
+				);
+
+				int32 placeHolderStart = text.FindFirst("%printer_name%");
+				text.ReplaceFirst("%printer_name%", fSelectedPrinter->Name());
+
+				BAlert* alert = new BAlert(B_TRANSLATE("Printers"), text, B_TRANSLATE("Remove"),
+					B_TRANSLATE("Cancel"), NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+				alert->SetShortcut(1, B_ESCAPE);
+
+				placeHolderStart = -1;
+				if (placeHolderStart >= 0) {
+					// Display printer name in bold
+					BTextView* view = alert->TextView();
+					BFont font;
+					view->SetStylable(true);
+					view->GetFont(&font);
+					font.SetFace(B_BOLD_FACE);
+
+					view->SetFontAndColor(placeHolderStart,
+						placeHolderStart + strlen(fSelectedPrinter->Name()), &font);
+				}
+
+				if (alert->Go())
+					break;
+
 				fSelectedPrinter->Remove(fPrinterListView);
+			}
 			break;
 		}
 
