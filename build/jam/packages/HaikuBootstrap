@@ -308,20 +308,16 @@ AddBootModuleSymlinksToPackage
 	ahci
 	ata
 	ata_adapter
-	bfs
 	dpc
-	efi_gpt
 	generic_ide_pci
 	highpoint_ide_pci
 	hyperv@x86,x86_64
 	hyperv_scsi@x86,x86_64
 	isa@x86,x86_64
-	intel
 	it8211
 	legacy_sata
 	ide_isa@x86
 	openpic@ppc
-	packagefs
 	pci
 	<pci>designware@riscv64
 	<pci>ecam@riscv64,arm,arm64
@@ -348,6 +344,17 @@ AddBootModuleSymlinksToPackage
 	$(SYSTEM_NETWORK_DEVICES)
 	$(SYSTEM_NETWORK_DATALINK_PROTOCOLS)
 	$(SYSTEM_NETWORK_PROTOCOLS)
+;
+
+# boot filesystems & partitioning systems
+AddBootModuleSymlinksToPackage
+	attribute_overlay
+	bfs
+	efi_gpt
+	intel
+	iso9660
+	packagefs
+	write_overlay
 ;
 
 

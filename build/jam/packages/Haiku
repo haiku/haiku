@@ -321,29 +321,25 @@ AddFilesToPackage data KeyboardLayouts ThinkPad
 local terminalThemes = [ Glob $(HAIKU_TOP)/data/system/data/terminal_themes : "[a-zA-Z0-9 ]*" ] ;
 AddFilesToPackage data Terminal Themes : $(terminalThemes) ;
 
-# boot module links
+# boot drivers
 AddBootModuleSymlinksToPackage
 	acpi@x86,x86_64,arm64
 	ahci
 	ata
 	ata_adapter
-	bfs
 	dpc
-	efi_gpt
 	generic_ide_pci
 	highpoint_ide_pci
 	hyperv@x86,x86_64
 	hyperv_scsi@x86,x86_64
 	ide_isa@x86
 	isa@x86,x86_64
-	intel
 	it8211
 	legacy_sata
 	mmc
 	mmc_disk
 	nvme_disk
 	openpic@ppc
-	packagefs
 	pci
 	<pci>designware@riscv64
 	<pci>ecam@riscv64,arm,arm64
@@ -368,6 +364,17 @@ AddBootModuleSymlinksToPackage
 	virtio_mmio@arm,arm64,riscv64
 	virtio_pci
 	virtio_scsi
+;
+
+# boot filesystems & partitioning systems
+AddBootModuleSymlinksToPackage
+	attribute_overlay
+	bfs
+	efi_gpt
+	intel
+	iso9660
+	packagefs
+	write_overlay
 ;
 
 # add-ons
