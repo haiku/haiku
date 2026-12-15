@@ -248,8 +248,9 @@ ThreadData::CancelPenalty()
 {
 	SCHEDULER_ENTER_FUNCTION();
 
-	int32 oldPenalty = fPriorityPenalty;
+	int32 oldPenalty = fPriorityPenalty + fAdditionalPenalty;
 	fPriorityPenalty = 0;
+	fAdditionalPenalty = 0;
 
 	if (oldPenalty != 0) {
 		TRACE("cancelling thread %ld penalty\n", fThread->id);
