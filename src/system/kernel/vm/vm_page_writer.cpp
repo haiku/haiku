@@ -630,6 +630,12 @@ ModifiedPageQueue::_PageWriter()
 			if (page->busy || page->State() != PAGE_STATE_MODIFIED)
 				continue;
 
+			ModifiedPageQueue* pageQueue = cache->ModifiedQueue();
+			if (pageQueue == NULL)
+				pageQueue = vm_page_default_modified_queue();
+			if (pageQueue != this)
+				continue;
+
 			DEBUG_PAGE_ACCESS_START(page);
 
 			// Don't write back wired (locked) pages.
