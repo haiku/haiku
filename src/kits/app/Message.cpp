@@ -164,7 +164,7 @@ BMessage::BMessage(BMessage* other)
 BMessage::BMessage(uint32 _what)
 {
 	DEBUG_FUNCTION_ENTER;
-	if (_InitCommon(true))
+	if (_InitCommon(true) == B_OK)
 		fHeader->what = _what;
 	what = _what;
 }
