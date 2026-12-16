@@ -651,7 +651,7 @@ do_nvme_io_request(nvme_disk_driver_info* info, nvme_io_request* request)
 }
 
 
-static status_t
+static void
 nvme_disk_bounced_io(nvme_disk_handle* handle, io_request* request)
 {
 	CALLED();
@@ -663,7 +663,7 @@ nvme_disk_bounced_io(nvme_disk_handle* handle, io_request* request)
 	status_t status = acquire_sem(handle->info->dma_buffers_sem);
 	if (status != B_OK) {
 		request->SetStatusAndNotify(status);
-		return status;
+		return;
 	}
 
 	const size_t block_size = handle->info->block_size;
@@ -702,6 +702,7 @@ nvme_disk_bounced_io(nvme_disk_handle* handle, io_request* request)
 		}
 
 		request->OperationFinished(&operation);
+		request->SetUnfinished();
 
 		handle->info->dma_resource.RecycleBuffer(operation.Buffer());
 
@@ -714,22 +715,23 @@ nvme_disk_bounced_io(nvme_disk_handle* handle, io_request* request)
 	release_sem(handle->info->dma_buffers_sem);
 
 	// Notify() also takes care of UnlockMemory().
-	if (status != B_OK && request->Status() == B_OK)
+	if (request->Status() >= B_OK)
 		request->SetStatusAndNotify(status);
 	else
 		request->NotifyFinished();
-	return status;
 }
 
 
-static status_t
+static void
 do_io(nvme_disk_handle* handle, io_request* request)
 {
 	CALLED();
 
 	const off_t ns_end = (handle->info->capacity * handle->info->block_size);
-	if ((request->Offset() + (off_t)request->Length()) > ns_end)
-		return ERANGE;
+	if ((request->Offset() + (off_t)request->Length()) > ns_end) {
+		request->SetStatusAndNotify(ERANGE);
+		return;
+	}
 
 	nvme_io_request nvme_request;
 	memset(&nvme_request, 0, sizeof(nvme_io_request));
@@ -745,7 +747,8 @@ do_io(nvme_disk_handle* handle, io_request* request)
 		status = buffer->LockMemory(request->TeamID(), request->IsWrite());
 		if (status != B_OK) {
 			TRACE_ERROR("failed to lock memory: %s\n", strerror(status));
-			return status;
+			request->SetStatusAndNotify(status);
+			return;
 		}
 		// SetStatusAndNotify() takes care of unlocking memory if necessary.
 
@@ -759,7 +762,7 @@ do_io(nvme_disk_handle* handle, io_request* request)
 		if (vtophys == NULL) {
 			TRACE_ERROR("failed to allocate memory for iovecs\n");
 			request->SetStatusAndNotify(B_NO_MEMORY);
-			return B_NO_MEMORY;
+			return;
 		}
 
 		for (size_t i = 0; i < buffer->VecCount(); i++) {
@@ -781,7 +784,7 @@ do_io(nvme_disk_handle* handle, io_request* request)
 			if (status != B_OK) {
 				TRACE_ERROR("I/O get_memory_map failed: %s\n", strerror(status));
 				request->SetStatusAndNotify(status);
-				return status;
+				return;
 			}
 
 			nvme_request.iovec_count += entries;
@@ -834,7 +837,8 @@ do_io(nvme_disk_handle* handle, io_request* request)
 
 	if (bounceAll) {
 		// Let the bounced I/O routine take care of everything from here.
-		return nvme_disk_bounced_io(handle, request);
+		nvme_disk_bounced_io(handle, request);
+		return;
 	}
 
 	// No bouncing was required.
@@ -846,7 +850,7 @@ do_io(nvme_disk_handle* handle, io_request* request)
 	if (status != B_OK) {
 		TRACE_ERROR("I/O failed early: %s\n", strerror(status));
 		request->SetStatusAndNotify(status);
-		return status;
+		return;
 	}
 
 	const uint32 max_io_blocks = handle->info->max_io_blocks;
@@ -887,7 +891,7 @@ do_io(nvme_disk_handle* handle, io_request* request)
 	request->SetTransferredBytes(status != B_OK,
 		(nvme_request.lba_start * block_size) - rounded_pos);
 	request->SetStatusAndNotify(status);
-	return status;
+	return;
 }
 
 
@@ -919,9 +923,7 @@ nvme_disk_io(void* cookie, io_request* request)
 
 	while (!owner.requests_queue.IsEmpty()) {
 		request = owner.requests_queue.RemoveHead();
-		status_t status = do_io(handle, request);
-		if (status != B_OK && !request->IsFinished())
-			request->SetStatusAndNotify(status);
+		do_io(handle, request);
 	}
 
 	requestOwnersLocker.Lock();
