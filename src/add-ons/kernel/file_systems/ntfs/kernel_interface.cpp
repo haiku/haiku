@@ -649,7 +649,7 @@ fs_write_stat(fs_volume* _volume, fs_vnode* _node, const struct stat* stat, uint
 	const uid_t euid = geteuid();
 
 	const bool isOwnerOrRoot = (euid == 0 || euid == (uid_t)node->uid);
-	const bool hasWriteAccess = fs_access(_volume, _node, W_OK);
+	const bool hasWriteAccess = fs_access(_volume, _node, W_OK) == B_OK;
 
 	if ((mask & B_STAT_SIZE) != 0 && node->size != stat->st_size) {
 		if ((node->mode & S_IFDIR) != 0)
