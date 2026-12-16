@@ -696,16 +696,19 @@ bfs_ioctl(fs_volume* _volume, fs_vnode* _node, void* _cookie, uint32 cmd,
 
 			if (user_memcpy(&checker->Control(), buffer,
 					sizeof(check_control)) != B_OK) {
+				volume->DeleteCheckVisitor();
 				return B_BAD_ADDRESS;
 			}
 
 			status = checker->StartBitmapPass();
-			if (status == B_OK) {
-				file_cookie* cookie = (file_cookie*)_cookie;
-				cookie->open_mode |= BFS_OPEN_MODE_CHECKING;
+			if (status != B_OK) {
+				volume->DeleteCheckVisitor();
+				return status;
 			}
 
-			return status;
+			file_cookie* cookie = (file_cookie*)_cookie;
+			cookie->open_mode |= BFS_OPEN_MODE_CHECKING;
+			return B_OK;
 		}
 		case BFS_IOCTL_STOP_CHECKING:
 		{
