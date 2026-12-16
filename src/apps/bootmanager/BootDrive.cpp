@@ -57,7 +57,7 @@ BootDrive::AddSupportedMenus(const BootMenuList& from, BootMenuList& to)
 {
 	for (int32 i = 0; i < from.CountItems(); i++) {
 		BootMenu* menu = from.ItemAt(i);
-		if (menu->CanBeInstalled(*this))
+		if (menu->CanBeInstalled(*this) == B_OK)
 			to.AddItem(menu);
 	}
 }

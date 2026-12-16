@@ -223,13 +223,13 @@ PoorManPreferencesWindow::CreateLogFile(BMessage* message)
 	BEntry		entry;
 	status_t	err = B_OK;
 
-	err = message->FindRef("directory", &ref) != B_OK;
+	err = message->FindRef("directory", &ref);
 	//if (err = message->FindRef("directory", &ref) != B_OK)
 		//return err;
-	err = message->FindString("name", &name) != B_OK;
+	err = message->FindString("name", &name);
 	//if (err = message->FindString("name", &name) != B_OK)
 	//	;//return err;
-	err = entry.SetTo(&ref) != B_OK;
+	err = entry.SetTo(&ref);
 	//if (err = entry.SetTo(&ref) != B_OK)
 	//	;//return err;
 	entry.GetPath(&path);

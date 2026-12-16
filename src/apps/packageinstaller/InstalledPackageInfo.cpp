@@ -197,7 +197,7 @@ InstalledPackageInfo::AddItem(const char *itemName)
 	if (!itemName)
 		return B_ERROR;
 
-	return fInstalledItems.AddItem(new BString(itemName));
+	return fInstalledItems.AddItem(new BString(itemName)) ? B_OK : B_NO_MEMORY;
 }
 
 

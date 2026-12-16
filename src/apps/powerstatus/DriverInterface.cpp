@@ -32,7 +32,7 @@ Monitor::StartWatching(BHandler* target)
 status_t
 Monitor::StopWatching(BHandler* target)
 {
-	return fWatcherList.RemoveItem(target);
+	return fWatcherList.RemoveItem(target) ? B_OK : B_ENTRY_NOT_FOUND;
 }
 
 

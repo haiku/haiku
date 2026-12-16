@@ -323,7 +323,7 @@ FlatIconExporter::_AnalysePath(VectorPath* path, uint8 pointCount,
 		BPoint pointIn;
 		BPoint pointOut;
 		if (!path->GetPointsAt(p, point, pointIn, pointOut))
-			return B_ERROR;
+			return false;
 		if (point == pointIn && point == pointOut) {
 			if (point.x == lastPoint.x || point.y == lastPoint.y)
 				straightCount++;

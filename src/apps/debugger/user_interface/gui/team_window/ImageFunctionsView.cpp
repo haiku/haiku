@@ -599,7 +599,7 @@ private:
 				function);
 
 		if (functionNode == NULL)
-			return B_NO_MEMORY;
+			return false;
 
 		functionNode->SetFilterMatch(match);
 
