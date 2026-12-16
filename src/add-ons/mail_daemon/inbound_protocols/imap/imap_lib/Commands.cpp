@@ -205,7 +205,7 @@ LoginCommand::HandleTagged(Response& response)
 	// capabilities automatically.
 	ArgumentList& list = response.ListAt(1);
 	if (!list.EqualsAt(0, "CAPABILITY"))
-		return false;
+		return B_OK;
 
 	// merge with previous capabilities extracted from command untagged response, if any
 	while (list.CountItems() > 1) {

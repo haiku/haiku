@@ -147,7 +147,7 @@ AutoConfigView::GetBasicAccountInfo(account_info &info)
 	info.loginName = fLoginNameView->Text();
 	info.password = fPasswordView->Text();
 
-	return status;
+	return status == B_OK;
 }
 
 
