@@ -2941,6 +2941,8 @@ bool
 bplustree_header::IsValid() const
 {
 	return Magic() == BPLUSTREE_MAGIC
+		&& NodeSize() > sizeof(bplustree_node)
+		&& MaximumSize() >= NodeSize()
 		&& (RootNode() % NodeSize()) == 0
 		&& IsValidLink(RootNode())
 		&& IsValidLink(FreeNode());
