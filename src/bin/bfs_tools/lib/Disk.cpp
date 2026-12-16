@@ -356,7 +356,7 @@ Disk::ScanForSuperBlock(off_t start, off_t stop)
 	fRawDiskOffset = info->offset;
 	fBufferedFile->Seek(fRawDiskOffset, SEEK_SET);
 
-	if (ValidateSuperBlock(info->super_block))
+	if (ValidateSuperBlock(info->super_block) == B_OK)
 		fSize = info->super_block.block_size * info->super_block.block_size;
 	else {
 		// just make it open-end
