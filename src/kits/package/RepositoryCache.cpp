@@ -145,7 +145,7 @@ BRepositoryCache::SetTo(const BEntry& entry)
 		return result;
 
 	// read only info from repository cache
-	if ((result = _ReadCache(repositoryCachePath, fInfo, NULL, NULL) != B_OK))
+	if ((result = _ReadCache(repositoryCachePath, fInfo, NULL, NULL)) != B_OK)
 		return result;
 
 	BPath userSettingsPath;
