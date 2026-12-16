@@ -317,7 +317,7 @@ BSecureSocket::Private::_CreateContext()
 	SSL_CTX_set_cipher_list(sContext, "HIGH:!aNULL:!PSK:!SRP:!MD5:!RC4");
 
 	// Setup certificate verification
-	SSL_CTX_set_default_verify_file(sContext);
+	SSL_CTX_set_default_verify_paths(sContext);
 
 	// Setup certificate callback
 	// OpenSSL defaults to SSL_VERIFY_NONE, which will trust any certificate
