@@ -334,10 +334,10 @@ BDragger::MessageReceived(BMessage* msg)
 					fTarget->Archive(&archive);
 				else if (fRelation == TARGET_IS_CHILD)
 					Archive(&archive);
-				else if (fTarget->Archive(&archive)) {
+				else if (fTarget->Archive(&archive) == B_OK) {
 					BMessage archivedSelf(B_ARCHIVED_OBJECT);
 
-					if (Archive(&archivedSelf))
+					if (Archive(&archivedSelf) == B_OK)
 						archive.AddMessage("__widget", &archivedSelf);
 				}
 
