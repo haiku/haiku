@@ -3381,7 +3381,7 @@ DCRaw::_ParseTIFF(off_t baseOffset)
 		fRead.Seek(_Thumb().data_offset, SEEK_SET);
 
 		jhead jh;
-		if (_LosslessJPEGInit(&jh, true)) {
+		if (_LosslessJPEGInit(&jh, true) == B_OK) {
 			_Thumb().bits_per_sample = jh.bits;
 			_Thumb().width = jh.wide;
 			_Thumb().height = jh.high;
