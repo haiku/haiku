@@ -725,7 +725,7 @@ BNetworkCookie::operator!=(const BNetworkCookie& other)
 void
 BNetworkCookie::_Reset()
 {
-	fInitStatus = false;
+	fInitStatus = 0;
 
 	fName.Truncate(0);
 	fValue.Truncate(0);
