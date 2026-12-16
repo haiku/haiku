@@ -216,7 +216,7 @@ GenerateThumbnailJob::Execute()
 		BBitmapStream thumbStream(thumbPointer);
 		BMallocIO stream;
 		status = BTranslatorRoster::Default()->Translate(&thumbStream,
-			NULL, NULL, &stream, B_WEBP_FORMAT) == B_OK;
+			NULL, NULL, &stream, B_WEBP_FORMAT);
 		if (thumbStream.DetachBitmap(&thumbPointer) == B_OK && status == B_OK) {
 			// write WebP image data into an attribute
 			status = fFile->WriteAttr(kAttrThumbnail, B_RAW_TYPE, 0,

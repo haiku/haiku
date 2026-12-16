@@ -339,10 +339,10 @@ FSClipboardRemovePoses(const node_ref* directory, PoseList* list)
 
 			clipNode.node = *pose->TargetModel()->NodeRef();
 			MakeRefName(refName, &clipNode.node);
-			MakeModeName(modeName);
+			MakeModeNameFromRefName(modeName, refName);
 
 			if (clip->RemoveName(refName) == B_OK
-				&& clip->RemoveName(modeName)) {
+					&& clip->RemoveName(modeName) == B_OK) {
 				updateMessage.AddData("tcnode", T_CLIPBOARD_NODE, &clipNode,
 					sizeof(TClipboardNodeRef), true, listCount);
 				refsRemoved++;

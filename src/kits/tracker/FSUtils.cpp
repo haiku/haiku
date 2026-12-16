@@ -3209,9 +3209,10 @@ _RestoreTask(BObjectList<entry_ref, true>* list)
 				}
 			}
 
-			err = loopControl.CheckUserCanceled();
-			if (err != B_OK)
+			if (loopControl.CheckUserCanceled()) {
+				err = B_CANCELED;
 				break;
+			}
 		}
 	}
 
