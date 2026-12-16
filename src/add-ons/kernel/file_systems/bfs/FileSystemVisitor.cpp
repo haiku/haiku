@@ -119,7 +119,6 @@ FileSystemVisitor::Next()
 				}
 
 				// iterating over the B+tree failed
-				//return TreeIterationFailed(status, fParent);
 				status = TreeIterationFailed(status, fParent);
 				if (status == B_OK)
 					continue;

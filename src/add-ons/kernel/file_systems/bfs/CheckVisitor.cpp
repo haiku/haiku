@@ -32,7 +32,8 @@ struct check_index {
 CheckVisitor::CheckVisitor(Volume* volume)
 	:
 	FileSystemVisitor(volume),
-	fCheckBitmap(NULL)
+	fCheckBitmap(NULL),
+	fFailedOpens(0)
 {
 }
 
@@ -91,6 +92,11 @@ CheckVisitor::WriteBackCheckBitmap()
 {
 	if (GetVolume()->IsReadOnly())
 		return B_OK;
+
+	// If we failed to open any inodes, don't allow writing back the bitmap,
+	// as we could free blocks that are really still in use.
+	if (fFailedOpens > 0)
+		return B_PARTIAL_READ;
 
 	// calculate the number of used blocks in the check bitmap
 	size_t size = _BitmapSize();
@@ -359,10 +365,13 @@ CheckVisitor::OpenInodeFailed(status_t reason, ino_t id, Inode* parent,
 			&& (Control().flags & BFS_REMOVE_INVALID) != 0) {
 			Control().status = _RemoveInvalidNode(parent, iterator->Tree(),
 				NULL, treeName);
-		} else
+		} else {
 			Control().status = B_ERROR;
+			fFailedOpens++;
+		}
 	} else {
 		Control().status = B_OK;
+		fFailedOpens++;
 	}
 
 	return B_OK;
@@ -374,6 +383,7 @@ CheckVisitor::OpenBPlusTreeFailed(Inode* inode)
 {
 	FATAL(("Could not open b+tree from inode at %" B_PRIdOFF "\n",
 		inode->ID()));
+	fFailedOpens++;
 	return B_OK;
 }
 

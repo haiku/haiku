@@ -70,6 +70,7 @@ private:
 			IndexStack			indices;
 
 			uint32*				fCheckBitmap;
+			off_t				fFailedOpens;
 };
 
 
