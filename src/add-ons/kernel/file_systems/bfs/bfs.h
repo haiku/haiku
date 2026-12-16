@@ -234,7 +234,7 @@ struct bfs_inode {
 		{ return BFS_ENDIAN_TO_HOST_INT64(status_change_time); }
 	small_data* SmallDataStart() { return small_data_start; }
 
-	status_t InitCheck(Volume* volume) const;
+	status_t InitCheck(Volume* volume, ino_t expectedID) const;
 		// defined in Inode.cpp
 
 	static int64 ToInode(bigtime_t time)

@@ -109,7 +109,8 @@ CachedBlock::SetTo(block_run run)
 
 Stream::Stream(Volume& volume, block_run run)
 	:
-	fVolume(volume)
+	fVolume(volume),
+	fID(fVolume.ToVnode(run))
 {
 	if (read_pos(volume.Device(), volume.ToOffset(run), this, sizeof(bfs_inode))
 			!= sizeof(bfs_inode))
@@ -119,7 +120,8 @@ Stream::Stream(Volume& volume, block_run run)
 
 Stream::Stream(Volume& volume, off_t id)
 	:
-	fVolume(volume)
+	fVolume(volume),
+	fID(id)
 {
 	if (read_pos(volume.Device(), volume.ToOffset(id), this, sizeof(bfs_inode))
 			!= sizeof(bfs_inode))
@@ -135,7 +137,7 @@ Stream::~Stream()
 status_t
 Stream::InitCheck()
 {
-	return bfs_inode::InitCheck(&fVolume);
+	return bfs_inode::InitCheck(&fVolume, fID);
 }
 
 
@@ -436,7 +438,7 @@ Stream::NodeFactory(Volume& volume, off_t id)
 
 
 status_t
-bfs_inode::InitCheck(Volume* volume) const
+bfs_inode::InitCheck(Volume* volume, ino_t expectedID) const
 {
 	if ((Flags() & INODE_NOT_READY) != 0) {
 		// the other fields may not yet contain valid values
@@ -445,7 +447,7 @@ bfs_inode::InitCheck(Volume* volume) const
 
 	if (Magic1() != INODE_MAGIC1
 		|| !(Flags() & INODE_IN_USE)
-		|| inode_num.Length() != 1
+		|| inode_num != volume->ToBlockRun(expectedID)
 		// matches inode size?
 		|| (uint32)InodeSize() != volume->InodeSize()
 		// parent resides on disk?

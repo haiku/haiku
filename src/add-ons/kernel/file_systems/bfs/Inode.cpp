@@ -464,11 +464,11 @@ BlockRunBuffer::AllocateBuffers()
 
 
 status_t
-bfs_inode::InitCheck(Volume* volume) const
+bfs_inode::InitCheck(Volume* volume, ino_t expectedID) const
 {
 	if (Magic1() != INODE_MAGIC1
 		|| !(Flags() & INODE_IN_USE)
-		|| inode_num.Length() != 1
+		|| inode_num != volume->ToBlockRun(expectedID)
 		// matches inode size?
 		|| (uint32)InodeSize() != volume->InodeSize()
 		// parent resides on disk?
@@ -592,7 +592,7 @@ Inode::InitCheck(bool checkNode) const
 {
 	// test inode magic and flags
 	if (checkNode) {
-		status_t status = Node().InitCheck(fVolume);
+		status_t status = Node().InitCheck(fVolume, fID);
 		if (status == B_BUSY)
 			return B_BUSY;
 

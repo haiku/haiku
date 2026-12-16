@@ -304,7 +304,7 @@ bfs_get_vnode(fs_volume* _volume, ino_t id, fs_vnode* _node, int* _type,
 	}
 	bfs_inode* node = (bfs_inode*)cached.Block();
 
-	status = node->InitCheck(volume);
+	status = node->InitCheck(volume, id);
 	if (status != B_OK) {
 		if ((node->Flags() & INODE_DELETED) != 0) {
 			INFORM(("inode at %" B_PRIdINO " is already deleted!\n", id));

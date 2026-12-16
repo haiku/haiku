@@ -124,8 +124,10 @@ block_run
 Volume::ToBlockRun(off_t block) const
 {
 	block_run run;
-	run.allocation_group = HOST_ENDIAN_TO_BFS_INT32(block >> fSuperBlock.AllocationGroupShift());
-	run.start = HOST_ENDIAN_TO_BFS_INT16(block & ~((1LL << fSuperBlock.AllocationGroupShift()) - 1));
+	run.allocation_group = HOST_ENDIAN_TO_BFS_INT32(
+		block >> AllocationGroupShift());
+	run.start = HOST_ENDIAN_TO_BFS_INT16(
+		block & ((1LL << AllocationGroupShift()) - 1));
 	run.length = HOST_ENDIAN_TO_BFS_INT16(1);
 	return run;
 }
