@@ -249,7 +249,7 @@ SnifferRules::SetSnifferRule(const char *type, const char *rule)
 		item.type = type;
 		item.rule_string = rule;
 		err = Sniffer::parse(rule, item.rule, &parseError);
-		if (err)
+		if (err != B_OK)
 			DBG(OUT("ERROR: SnifferRules::SetSnifferRule(): rule parsing error:\n%s\n",
 				parseError.String()));
 	}
@@ -342,7 +342,7 @@ SnifferRules::BuildRuleList()
 		while (true) {
 			BEntry entry;
 			err = root.GetNextEntry(&entry);
-			if (err) {
+			if (err != B_OK) {
 				// If we've come to the end of list, it's not an error
 				if (err == B_ENTRY_NOT_FOUND)
 					err = B_OK;
@@ -364,7 +364,7 @@ SnifferRules::BuildRuleList()
 						while (true) {
 							BEntry subEntry;
 							err = dir.GetNextEntry(&subEntry);
-							if (err) {
+							if (err != B_OK) {
 								// If we've come to the end of list, it's not an error
 								if (err == B_ENTRY_NOT_FOUND)
 									err = B_OK;
@@ -440,7 +440,7 @@ SnifferRules::GuessMimeType(BFile* file, const void *buffer, int32 length,
 	BString *type)
 {
 	status_t err = buffer && type ? B_OK : B_BAD_VALUE;
-	if (err)
+	if (err != B_OK)
 		return err;
 
 	// wrap the buffer in Sniffer::Data
@@ -567,7 +567,7 @@ SnifferRules::ProcessType(const char *type, ssize_t *bytesNeeded)
 	// Parse the rule
 	if (!err) {
 		err = Sniffer::parse(str.String(), rule.rule, &errorMsg);
-		if (err)
+		if (err != B_OK)
 			DBG(OUT("WARNING: SnifferRules::ProcessType(): Parse failure:\n%s\n", errorMsg.String()));
 	}
 	if (!err) {

@@ -320,8 +320,8 @@ LoggingConsumer::HandleMessage(int32 message, const void *data, size_t size)
 	// try each of our superclasses to handle the message
 	status_t err;
 	err = BControllable::HandleMessage(message, data, size);
-	if (err) err = BBufferConsumer::HandleMessage(message, data, size);
-	if (err) err = BMediaNode::HandleMessage(message, data, size);
+	if (err != B_OK) err = BBufferConsumer::HandleMessage(message, data, size);
+	if (err != B_OK) err = BMediaNode::HandleMessage(message, data, size);
 	return err;
 }
 
@@ -406,7 +406,7 @@ LoggingConsumer::BufferReceived(BBuffer* buffer)
 		// HandleEvent() will recycle the buffer.  However, if we incurred an error trying to
 		// put the event into the queue, we have to recycle it ourselves, since HandleEvent()
 		// will never see the buffer in that case.
-		if (err) buffer->Recycle();
+		if (err != B_OK) buffer->Recycle();
 	}
 }
 

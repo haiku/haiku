@@ -209,7 +209,7 @@ DiagramWire *MediaRoutingView::createWire(
 			status_t error;
 			Connection connection;
 			error = manager->connect(output, input, &connection);
-			if (error)
+			if (error != B_OK)
 			{
 				showErrorMessage(B_TRANSLATE("Could not connect"), error);
 			}
@@ -988,13 +988,13 @@ void MediaRoutingView::showErrorMessage(
 {
 	D_METHOD(("MediaRoutingView::showErrorMessage()\n"));
 
-	if (error) {
+	if (error != B_OK) {
 		text << " (" << strerror(error) << ")";
 	}
 
 	BMessage message(M_SHOW_ERROR_MESSAGE);
 	message.AddString("text", text.String());
-	if (error) {
+	if (error != B_OK) {
 		message.AddBool("error", true);
 	}
 	BMessenger messenger(0, Window());
@@ -1342,7 +1342,7 @@ status_t MediaRoutingView::_addWireFor(
 
 		media_output output;
 		error = connection.getOutput(&output);
-		if (error)
+		if (error != B_OK)
 		{
 			return error;
 		}
@@ -1351,7 +1351,7 @@ status_t MediaRoutingView::_addWireFor(
 
 		media_input input;
 		error = connection.getInput(&input);
-		if (error)
+		if (error != B_OK)
 		{
 			return error;
 		}
@@ -1687,7 +1687,7 @@ void MediaRoutingView::_deleteSelection()
 			if (panel && panel->ref->isInternal())
 			{
 				status_t error = panel->ref->releaseNode();
-				if (error)
+				if (error != B_OK)
 				{
 					BString s = B_TRANSLATE("Could not release '%refname%'");
 					s.ReplaceFirst("%rename%", panel->ref->name());
@@ -1704,7 +1704,7 @@ void MediaRoutingView::_deleteSelection()
 			if (wire && !(wire->connection.flags() & Connection::LOCKED))
 			{
 				status_t error = manager->disconnect(wire->connection);
-				if (error)
+				if (error != B_OK)
 				{
 					showErrorMessage(
 						B_TRANSLATE("Could not disconnect"), error);

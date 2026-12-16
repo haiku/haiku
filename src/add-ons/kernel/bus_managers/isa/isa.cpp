@@ -96,7 +96,7 @@ isa_supports_device(device_node *parent)
 	const char *bus;
 
 	// make sure parent is really pnp root
-	if (pnp->get_attr_string(parent, B_DEVICE_BUS, &bus, false))
+	if (pnp->get_attr_string(parent, B_DEVICE_BUS, &bus, false) != B_OK)
 		return B_ERROR;
 
 	if (strcmp(bus, "root"))

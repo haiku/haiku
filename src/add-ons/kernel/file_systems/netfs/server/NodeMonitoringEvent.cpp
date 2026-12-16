@@ -93,7 +93,7 @@ StatChangedEvent::Init(const BMessage* message)
 {
 	opcode = B_STAT_CHANGED;
 	if (message->FindInt32("device", &volumeID) != B_OK
-		|| message->FindInt64("node", &nodeID)) {
+		|| message->FindInt64("node", &nodeID) != B_OK) {
 		return B_BAD_VALUE;
 	}
 	return B_OK;
@@ -109,7 +109,7 @@ AttributeChangedEvent::Init(const BMessage* message)
 	opcode = B_ATTR_CHANGED;
 	const char* localName;
 	if (message->FindInt32("device", &volumeID) != B_OK
-		|| message->FindInt64("node", &nodeID)
+		|| message->FindInt64("node", &nodeID) != B_OK
 		|| message->FindString("attr", &localName) != B_OK) {
 		return B_BAD_VALUE;
 	}

@@ -421,7 +421,7 @@ ToneProducer::Connect(status_t error, const media_source& source, const media_de
 	// If something earlier failed, Connect() might still be called, but with a non-zero
 	// error code.  When that happens we simply unreserve the connection and do
 	// nothing else.
-	if (error)
+	if (error != B_OK)
 	{
 		mOutput.destination = media_destination::null;
 		mOutput.format = mPreferredFormat;
@@ -784,7 +784,7 @@ ToneProducer::HandleEvent(const media_timed_event* event, bigtime_t lateness, bo
 						err = SendBuffer(buffer, mOutput.source,
 							mOutput.destination);
 					}
-					if (err) {
+					if (err != B_OK) {
 						// we need to recycle the buffer ourselves if output is disabled or
 						// if the call to SendBuffer() fails
 						buffer->Recycle();

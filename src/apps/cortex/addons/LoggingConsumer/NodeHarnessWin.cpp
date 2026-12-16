@@ -61,7 +61,7 @@ const int32 BUTTON_STOP = 'Stop';
 // static utility functions
 static void ErrorCheck(status_t err, const char* msg)
 {
-	if (err)
+	if (err != B_OK)
 	{
 		fprintf(stderr, "* FATAL ERROR (%s): %s\n", strerror(err), msg);
 		exit(1);

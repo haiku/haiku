@@ -341,7 +341,7 @@ AssociatedTypes::BuildAssociatedTypesTable()
 		while (true) {
 			BEntry entry;
 			err = root.GetNextEntry(&entry);
-			if (err) {
+			if (err != B_OK) {
 				// If we've come to the end of list, it's not an error
 				if (err == B_ENTRY_NOT_FOUND)
 					err = B_OK;
@@ -364,7 +364,7 @@ AssociatedTypes::BuildAssociatedTypesTable()
 						while (true) {
 							BEntry subEntry;
 							err = dir.GetNextEntry(&subEntry);
-							if (err) {
+							if (err != B_OK) {
 								// If we've come to the end of list, it's not an error
 								if (err == B_ENTRY_NOT_FOUND)
 									err = B_OK;

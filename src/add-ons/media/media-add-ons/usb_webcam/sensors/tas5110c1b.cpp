@@ -71,7 +71,7 @@ status_t
 TAS5110C1BSensor::Setup()
 {
 	PRINT((CH "()" CT));
-	if (InitCheck())
+	if (InitCheck() != B_OK)
 		return InitCheck();
 	Device()->PowerOnSensor(false);
 	Device()->PowerOnSensor(true);

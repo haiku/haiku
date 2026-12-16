@@ -1667,7 +1667,7 @@ drop_into_debugger(int argc, char **argv)
 	err = _user_debug_thread(id);
 		// TODO: This is a non-trivial syscall doing some locking, so this is
 		// really nasty and may go seriously wrong.
-	if (err)
+	if (err != B_OK)
 		kprintf("drop failed\n");
 	else
 		kprintf("thread %" B_PRId32 " dropped into user debugger\n", id);

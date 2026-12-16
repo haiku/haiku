@@ -453,7 +453,7 @@ Inode::FindNextIndex(BTree::Path* path) const
 	key.SetType(BTRFS_KEY_TYPE_DIR_INDEX);
 	key.SetOffset(-1);
 
-	if (fVolume->FSTree()->FindPrevious(path, key, NULL))
+	if (fVolume->FSTree()->FindPrevious(path, key, NULL) != B_OK)
 		return 2;		// not found any dir index item
 
 	return key.Offset() + 1;

@@ -223,7 +223,7 @@ Volume::Mount(const char *deviceName, off_t offset, off_t length,
 		        || (physicalCount == 2 && virtualCount == 0
 		           && sparableCount == 0)
 		        ? B_OK : B_ERROR;
-		if (status) {
+		if (status != B_OK) {
 			TRACE_ERROR(("Invalid partition layout found:\n"));
 			TRACE_ERROR(("  physical partitions: %d\n", physicalCount));
 			TRACE_ERROR(("  virtual partitions:  %d\n", virtualCount));

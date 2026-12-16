@@ -414,10 +414,11 @@ DefaultCatalog::Unflatten(BDataIO *dataIO)
 	BMessage archiveMsg;
 	status_t res = archiveMsg.Unflatten(dataIO);
 
-	if (res == B_OK) {
-		res = archiveMsg.FindInt16("c:ver", &version)
-			|| archiveMsg.FindInt32("c:sz", &count);
-	}
+	if (res == B_OK)
+		res = archiveMsg.FindInt16("c:ver", &version);
+	if (res == B_OK)
+		res = archiveMsg.FindInt32("c:sz", &count);
+
 	if (res == B_OK) {
 		fLanguageName = archiveMsg.FindString("c:lang");
 		fSignature = archiveMsg.FindString("c:sig");

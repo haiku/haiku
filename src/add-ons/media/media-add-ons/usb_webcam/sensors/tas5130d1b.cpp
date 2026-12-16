@@ -73,7 +73,7 @@ status_t
 TAS5130D1BSensor::Setup()
 {
 	PRINT((CH "()" CT));
-	if (InitCheck())
+	if (InitCheck() != B_OK)
 		return InitCheck();
 	/*
 	Device()->PowerOnSensor(false);

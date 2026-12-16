@@ -389,11 +389,11 @@ SonixCamDevice::WriteIIC(uint8 address, uint8 *data, size_t count)
 	err = WaitReadyIIC();
 	//dprintf(ID "sonix_i2c_write_multi: sonix_i2c_wait_ready error 0x%08lx\n", err);
 	//PRINT((CH ": Wait: %s" CT, strerror(err)));
-	if (err) return err;
+	if (err != B_OK) return err;
 	err = GetStatusIIC();
 	//dprintf(ID "sonix_i2c_write_multi: sonix_i2c_status error 0x%08lx\n", err);
 	//PRINT((CH ": Status: %s" CT, strerror(err)));
-	if (err) return err;
+	if (err != B_OK) return err;
 	//dprintf(ID "sonix_i2c_write_multi: succeeded\n");
 	PRINT((CH ": success" CT));
 	return B_OK;
@@ -442,7 +442,7 @@ SonixCamDevice::ReadIIC(uint8 address, uint8 *data)
 	//dprintf(ID "sonix_i2c_write_multi: sonix_i2c_status error 0x%08lx\n", err);
 	if (err < B_OK) return err;
 	//dprintf(ID "sonix_i2c_write_multi: succeeded\n");
-	if (lasterr) return err;
+	if (lasterr != B_OK) return err;
 
 	/* we should get what we want in buffer[4] according to the V4L2 driver...
 	 * probably because the 5 bytes are a bit shift register?

@@ -295,7 +295,7 @@ platform_register_boot_device(Node *device, disk_identifier* defaultDiskID)
 		// Tell the kernel we're booting from network and forward the network
 		// configuration
 		auto ethernetInterface = NetStack::Default()->GetEthernetInterface();
-		if (gBootParams.SetInt32(BOOT_METHOD, BOOT_METHOD_NET)
+		if (gBootParams.SetInt32(BOOT_METHOD, BOOT_METHOD_NET) != B_OK
 			|| gBootParams.AddInt64("client MAC",
 				ethernetInterface->MACAddress().ToUInt64()) != B_OK
 			|| gBootParams.AddInt32("client IP",

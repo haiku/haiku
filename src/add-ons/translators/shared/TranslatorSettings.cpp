@@ -54,7 +54,7 @@ TranslatorSettings::TranslatorSettings(const char *settingsFile,
 	const TranSetting *defaults, int32 defCount)
 	: fLock("TranslatorSettings Lock")
 {
-	if (find_directory(B_USER_SETTINGS_DIRECTORY, &fSettingsPath))
+	if (find_directory(B_USER_SETTINGS_DIRECTORY, &fSettingsPath) != B_OK)
 		fSettingsPath.SetTo("/tmp");
 	fSettingsPath.Append(settingsFile);
 

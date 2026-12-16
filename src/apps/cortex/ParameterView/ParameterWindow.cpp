@@ -165,7 +165,7 @@ void ParameterWindow::MessageReceived(
 		case M_START_CONTROL_PANEL: {
 			D_MESSAGE((" -> M_START_CONTROL_PANEL\n"));
 			status_t error = _startControlPanel();
-			if (error) {
+			if (error != B_OK) {
 				BString s = B_TRANSLATE(
 					"Could not start control panel (%error%)");
 				s.ReplaceFirst("%error%", strerror(error));
@@ -216,7 +216,7 @@ bool ParameterWindow::QuitRequested() {
 		BMessage message(M_CLOSED);
 		message.AddInt32("nodeID", m_node.node);
 		status_t error = m_notifyTarget->SendMessage(&message);
-		if (error) {
+		if (error != B_OK) {
 			D_HOOK((" -> error sending message (%s) !\n", strerror(error)));
 		}
 	}
@@ -375,7 +375,7 @@ status_t ParameterWindow::_startControlPanel() {
 	// try to StartControlPanel()
 	BMessenger messenger;
 	status_t error = roster->StartControlPanel(m_node, &messenger);
-	if (error) {
+	if (error != B_OK) {
 		D_INTERNAL((" -> StartControlPanel() failed (%s)\n", strerror(error)));
 		return error;
 	}
@@ -386,7 +386,7 @@ status_t ParameterWindow::_startControlPanel() {
 		message.AddInt32("nodeID", m_node.node);
 		message.AddMessenger("messenger", messenger);
 		error = m_notifyTarget->SendMessage(&message);
-		if (error) {
+		if (error != B_OK) {
 			D_INTERNAL((" -> failed to notify target\n"));
 		}
 	}

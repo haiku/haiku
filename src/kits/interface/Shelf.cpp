@@ -791,7 +791,7 @@ BShelf::ResolveSpecifier(BMessage *msg, int32 index, BMessage *specifier,
 
 	int32 repIndex;
 	status_t err = msg->GetCurrentSpecifier(&repIndex, specifier, &form, &property);
-	if (err) {
+	if (err != B_OK) {
 		BMessage reply(B_MESSAGE_NOT_UNDERSTOOD);
 		reply.AddInt32("error", err);
 		msg->SendReply(&reply);

@@ -479,7 +479,7 @@ init_hardware(void)
 
 	PRINT(("init_hardware()\n"));
 
-	if (get_module(B_PCI_MODULE_NAME, (module_info **)&pci))
+	if (get_module(B_PCI_MODULE_NAME, (module_info **)&pci) != B_OK)
 		return ENOSYS;
 
 	while ((*pci->get_nth_pci_info)(ix, &info) == B_OK) {
@@ -558,7 +558,7 @@ init_driver(void)
 	status_t err;
 	num_cards = 0;
 
-	if (get_module(B_PCI_MODULE_NAME, (module_info **) &pci))
+	if (get_module(B_PCI_MODULE_NAME, (module_info **) &pci) != B_OK)
 		return ENOSYS;
 
 	while ((*pci->get_nth_pci_info)(ix++, &info) == B_OK) {
@@ -607,7 +607,7 @@ init_driver(void)
 				continue;
 			}
 #endif
-			if (echo_setup(&cards[num_cards])) {
+			if (echo_setup(&cards[num_cards]) != B_OK) {
 				PRINT(("Setup of " DRIVER_NAME " %" B_PRId32 " failed\n", num_cards + 1));
 #ifdef __HAIKU__
 				(*pci->unreserve_device)(info.bus, info.device, info.function,

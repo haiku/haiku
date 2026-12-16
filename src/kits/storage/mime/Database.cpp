@@ -1518,7 +1518,7 @@ Database::_SendMonitorUpdate(BMessage &msg)
 	std::set<BMessenger>::const_iterator i;
 	for (i = fMonitorMessengers.begin(); i != fMonitorMessengers.end(); i++) {
 		status_t err = fNotificationListener->Notify(&msg, *i);
-		if (err) {
+		if (err != B_OK) {
 			DBG(OUT("Database::_SendMonitorUpdate(BMessage&): DeliverMessage failed, 0x%lx\n", err));
 		}
 	}

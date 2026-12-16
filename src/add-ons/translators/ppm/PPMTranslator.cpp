@@ -124,7 +124,7 @@ public:
 		g_settings.write_ascii = false;
 		g_settings.settings_touched = false;
 		BPath path;
-		if (find_directory(B_USER_SETTINGS_DIRECTORY, &path))
+		if (find_directory(B_USER_SETTINGS_DIRECTORY, &path) != B_OK)
 			path.SetTo("/tmp");
 		path.Append(str);
 		FILE* f = fopen(path.Path(), "r");
@@ -201,7 +201,7 @@ public:
 		/*	No need writing settings if there aren't any	*/
 		if (g_settings.settings_touched) {
 			BPath path;
-			if (find_directory(B_USER_SETTINGS_DIRECTORY, &path))
+			if (find_directory(B_USER_SETTINGS_DIRECTORY, &path) != B_OK)
 				path.SetTo("/tmp");
 			path.Append("PPMTranslator_Settings");
 			FILE* f = fopen(path.Path(), "w");
@@ -341,7 +341,7 @@ Translate(BPositionIO* inSource, const translator_info* /*inInfo*/,
 			  */
 		if (!ioExtension
 			|| ioExtension->FindInt32( B_TRANSLATOR_EXT_BITMAP_COLOR_SPACE,
-				(int32*) &out_space)
+				(int32*) &out_space) != B_OK
 			|| (out_space == B_NO_COLOR_SPACE)) {
 			if (g_settings.out_space == B_NO_COLOR_SPACE) {
 				switch (space) { /*	The 24-bit versions are pretty silly, use 32

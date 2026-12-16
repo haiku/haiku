@@ -61,7 +61,7 @@ init_hardware(void)
 	memset(cards, 0, sizeof(ice1712) * NUM_CARDS);
 	ITRACE("@@ init_hardware()\n");
 
-	if (get_module(B_PCI_MODULE_NAME, (module_info **)&pci))
+	if (get_module(B_PCI_MODULE_NAME, (module_info **)&pci) != B_OK)
 		return ENOSYS;
 
 	while ((*pci->get_nth_pci_info)(ix, &info) == B_OK) {
@@ -87,10 +87,10 @@ init_driver(void)
 
 	ITRACE("@@ init_driver()\n");
 
-	if (get_module(B_PCI_MODULE_NAME, (module_info **)&pci))
+	if (get_module(B_PCI_MODULE_NAME, (module_info **)&pci) != B_OK)
 		return ENOSYS;
 
-	if (get_module(B_MPU_401_MODULE_NAME, (module_info **) &mpu401)) {
+	if (get_module(B_MPU_401_MODULE_NAME, (module_info **) &mpu401) != B_OK) {
 		put_module(B_PCI_MODULE_NAME);
 		return ENOSYS;
 	}

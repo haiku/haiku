@@ -706,7 +706,7 @@ map_page(VMArea* area, vm_page* page, addr_t address, uint32 protection,
 
 
 /*!	The caller must hold the lock of the page's cache. */
-static inline bool
+static inline status_t
 unmap_page(VMArea* area, addr_t virtualAddress)
 {
 	return area->address_space->TranslationMap()->UnmapPage(area,

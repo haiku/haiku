@@ -417,7 +417,7 @@ SoundPlayNode::Connect(status_t error, const media_source& source,
 	// If something earlier failed, Connect() might still be called, but with
 	// a non-zero error code.  When that happens we simply unreserve the
 	// connection and do nothing else.
-	if (error) {
+	if (error != B_OK) {
 		fOutput.destination = media_destination::null;
 		fOutput.format.type = B_MEDIA_RAW_AUDIO;
 		fOutput.format.u.raw_audio = media_multi_audio_format::wildcard;

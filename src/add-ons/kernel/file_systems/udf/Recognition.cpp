@@ -193,7 +193,7 @@ walk_anchor_volume_descriptor_sequences(int device, off_t offset, off_t length,
 		if (!anchorErr) {
 			ssize_t bytesRead = read_pos(device, address, chunk.Data(), blockSize);
 			anchorErr = bytesRead == (ssize_t)blockSize ? B_OK : B_IO_ERROR;
-			if (anchorErr) {
+			if (anchorErr != B_OK) {
 				PRINT(("block %" B_PRIdOFF ": read_pos(pos:%" B_PRIdOFF ", "
 						"len:%" PRIu32 ") failed with error 0x%lx\n",
 					block, address, blockSize, bytesRead));
@@ -202,7 +202,7 @@ walk_anchor_volume_descriptor_sequences(int device, off_t offset, off_t length,
 		if (!anchorErr) {
 			anchor = reinterpret_cast<anchor_volume_descriptor*>(chunk.Data());
 			anchorErr = anchor->tag().init_check(block + offset);
-			if (anchorErr) {
+			if (anchorErr != B_OK) {
 				PRINT(("block %" B_PRIdOFF ": invalid anchor\n", block));
 			} else {
 				PRINT(("block %" B_PRIdOFF ": valid anchor\n", block));
@@ -218,7 +218,7 @@ walk_anchor_volume_descriptor_sequences(int device, off_t offset, off_t length,
 				logicalVolumeDescriptor, partitionDescriptors,
 				partitionDescriptorCount);
 
-			if (anchorErr)
+			if (anchorErr != B_OK)
 				anchorErr = walk_volume_descriptor_sequence(anchor->reserve_vds(),
 					device,	blockSize, blockShift, primaryVolumeDescriptor,
 					logicalVolumeDescriptor, partitionDescriptors,
@@ -353,7 +353,7 @@ walk_volume_descriptor_sequence(extent_address descriptorSequence,
 			ssize_t bytesRead = read_pos(device, address, chunk.Data(),
 				blockSize);
 			loopError = bytesRead == (ssize_t)blockSize ? B_OK : B_IO_ERROR;
-			if (loopError) {
+			if (loopError != B_OK) {
 				PRINT(("block %" B_PRIdOFF ": read_pos(pos:%" B_PRIdOFF ", "
 						"len:%" B_PRIu32 ") failed with error 0x%lx\n",
 					block, address, blockSize, bytesRead));
@@ -508,7 +508,7 @@ walk_integrity_sequence(int device, uint32 blockSize, uint32 blockShift,
 		if (!loopError) {
 			ssize_t bytesRead = read_pos(device, address, chunk.Data(), blockSize);
 			loopError = check_size_error(bytesRead, blockSize);
-			if (loopError) {
+			if (loopError != B_OK) {
 				PRINT(("block %" B_PRIdOFF": read_pos(pos:%" B_PRIdOFF
 					", len:%" B_PRIu32 ") failed with error 0x%lx\n",
 					block, address, blockSize, bytesRead));
@@ -544,7 +544,7 @@ walk_integrity_sequence(int device, uint32 blockSize, uint32 blockShift,
 				if (next.length() > 0) {
 					status_t nextError = walk_integrity_sequence(device, blockSize, blockShift,
 						next, sequenceNumber+1);
-					if (nextError && nextError != B_ENTRY_NOT_FOUND) {
+					if (nextError != B_OK && nextError != B_ENTRY_NOT_FOUND) {
 						// Continuation proved invalid
 						error = nextError;
 						break;
@@ -561,7 +561,7 @@ walk_integrity_sequence(int device, uint32 blockSize, uint32 blockShift,
 		// If we hit an error on the first item, consider the extent empty,
 		// otherwise just break out of the loop and assume part of the
 		// extent is unrecorded
-		if (loopError) {
+		if (loopError != B_OK) {
 			if (i == 0)
 				error = B_ENTRY_NOT_FOUND;
 			else

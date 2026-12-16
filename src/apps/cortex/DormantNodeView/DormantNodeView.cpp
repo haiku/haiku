@@ -259,7 +259,7 @@ void DormantNodeView::_populateList() {
 	while (true) {
 		numNodes = bufferSize;
 		status_t error = roster->GetDormantNodes(infoBuffer, &numNodes);
-		if (error) {
+		if (error != B_OK) {
 			return;
 		}
 		if (numNodes < bufferSize) {
@@ -307,7 +307,7 @@ void DormantNodeView::_updateList(
 	while (true) {
 		numNodes = bufferSize;
 		status_t error = roster->GetDormantNodes(infoBuffer, &numNodes);
-		if (error) {
+		if (error != B_OK) {
 			return;
 		}
 		if (numNodes < bufferSize) {

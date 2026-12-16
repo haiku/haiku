@@ -308,7 +308,7 @@ NetFSServerRoster::SetUserPermissions(const char* share, const char* user,
 	BMessage request(NETFS_REQUEST_SET_USER_PERMISSIONS);
 	if (request.AddString("share", share) != B_OK
 		|| request.AddString("user", user) != B_OK
-		|| request.AddInt32("permissions", (int32)permissions)) {
+		|| request.AddInt32("permissions", (int32)permissions) != B_OK) {
 		return B_ERROR;
 	}
 

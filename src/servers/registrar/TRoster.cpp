@@ -1979,7 +1979,7 @@ TRoster::_LoadRosterSettings(const char* path)
 							}
 						}
 
-						if (streamError) {
+						if (streamError != B_OK) {
 							D(printf("entry error 0x%" B_PRIx32 "\n",
 								streamError));
 							if (streamError
@@ -2032,7 +2032,7 @@ TRoster::_LoadRosterSettings(const char* path)
 			printf("----------------------------------------------------------------------\n");
 		);
 	}
-	if (error) {
+	if (error != B_OK) {
 		D(PRINT("WARNING: TRoster::_LoadRosterSettings(): error loading roster "
 			"settings from '%s', 0x%" B_PRIx32 "\n", settingsPath, error));
 	}
@@ -2055,17 +2055,17 @@ TRoster::_SaveRosterSettings(const char* path)
 	if (!error) {
 		status_t saveError;
 		saveError = fRecentDocuments.Save(file, "Recent documents", "RecentDoc");
-		if (saveError) {
+		if (saveError != B_OK) {
 			D(PRINT("TRoster::_SaveRosterSettings(): recent documents save "
 				"failed with error 0x%" B_PRIx32 "\n", saveError));
 		}
 		saveError = fRecentFolders.Save(file, "Recent folders", "RecentFolder");
-		if (saveError) {
+		if (saveError != B_OK) {
 			D(PRINT("TRoster::_SaveRosterSettings(): recent folders save "
 				"failed with error 0x%" B_PRIx32 "\n", saveError));
 		}
 		saveError = fRecentApps.Save(file);
-		if (saveError) {
+		if (saveError != B_OK) {
 			D(PRINT("TRoster::_SaveRosterSettings(): recent folders save "
 				"failed with error 0x%" B_PRIx32 "\n", saveError));
 		}

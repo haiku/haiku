@@ -933,7 +933,7 @@ MainWindow::SaveDiskImage(void* data)
 	targetdir->GetNodeRef(&node);
 	BVolume volume(node.device);
 
-	if (volume.InitCheck()) {
+	if (volume.InitCheck() != B_OK) {
 		FileErrorAlert(B_TRANSLATE("Cannot init target volume."), NULL,
 			B_STOP_ALERT);
 		return -1;

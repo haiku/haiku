@@ -181,7 +181,7 @@ amd_thermal_support(device_node* parent)
 	const char* bus;
 
 	// make sure parent is really the PCI bus manager
-	if (sDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false))
+	if (sDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false) != B_OK)
 		return -1;
 
 	if (strcmp(bus, "pci"))

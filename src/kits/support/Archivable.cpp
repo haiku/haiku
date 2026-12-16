@@ -649,7 +649,7 @@ instantiate_object(BMessage* archive, image_id* _id)
 	// Get class name from archive
 	const char* className = NULL;
 	status_t err = archive->FindString(B_CLASS_FIELD, &className);
-	if (err) {
+	if (err != B_OK) {
 		syslog(LOG_ERR, "instantiate_object failed: Failed to find an entry "
 			"defining the class name (%s).", strerror(err));
 		*status = B_BAD_VALUE;
@@ -804,7 +804,7 @@ find_instantiation_func(BMessage* archive)
 	const char* name = NULL;
 	const char* signature = NULL;
 	if (archive->FindString(B_CLASS_FIELD, &name) != B_OK
-		|| archive->FindString(B_ADD_ON_FIELD, &signature)) {
+		|| archive->FindString(B_ADD_ON_FIELD, &signature) != B_OK) {
 		errno = B_BAD_VALUE;
 		return NULL;
 	}

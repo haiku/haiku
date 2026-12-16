@@ -180,7 +180,7 @@ BMediaFile::GetFileFormatInfo(media_file_format* mfi) const
 	CALLED();
 	if (mfi == NULL)
 		return B_BAD_VALUE;
-	if (fErr)
+	if (fErr != B_OK)
 		return B_ERROR;
 	*mfi = fMFI;
 	return B_OK;

@@ -47,7 +47,7 @@ acpi_module_supports_device(device_node* parent)
 {
 	// make sure parent is really device root
 	const char* bus;
-	if (gDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false))
+	if (gDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false) != B_OK)
 		return B_ERROR;
 
 	if (strcmp(bus, "root"))

@@ -259,7 +259,7 @@ VideoNode::Connected(const media_source &src, const media_destination &dst,
 			fOverlayEnabled);
 	}
 
-	if (err) {
+	if (err != B_OK) {
 		fprintf(stderr, "VideoNode::Connected failed, fOverlayEnabled = %d\n",
 			fOverlayEnabled);
 		return err;
@@ -307,7 +307,7 @@ VideoNode::FormatChanged(const media_source &src, const media_destination &dst,
 	if (fOverlayEnabled) {
 		fVideoView->RemoveOverlay();
 		err = CreateBuffers(frame, colorspace, true); // try overlay
-		if (err) {
+		if (err != B_OK) {
 			fprintf(stderr, "VideoNode::FormatChanged creating overlay buffer failed\n");
 			err = CreateBuffers(frame, colorspace, false); // no overlay
 		}
@@ -315,7 +315,7 @@ VideoNode::FormatChanged(const media_source &src, const media_destination &dst,
 		err = CreateBuffers(frame, colorspace, false); // no overlay
 	}
 
-	if (err) {
+	if (err != B_OK) {
 		fprintf(stderr, "VideoNode::FormatChanged failed (lost buffer group!)\n");
 		return B_MEDIA_BAD_FORMAT;
 	}

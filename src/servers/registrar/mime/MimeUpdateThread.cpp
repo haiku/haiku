@@ -125,7 +125,7 @@ MimeUpdateThread::ThreadFunction()
 		BMessage msg(B_REG_MIME_UPDATE_THREAD_FINISHED);
 		status_t error = fManagerMessenger.SendMessage(&msg, (BHandler*)NULL,
 			500000);
-		if (error)
+		if (error != B_OK)
 			OUT("WARNING: ThreadManager::ThreadEntryFunction(): Termination"
 				" notification failed with error 0x%" B_PRIx32 "\n", error);
 	}
@@ -219,7 +219,7 @@ MimeUpdateThread::UpdateEntry(const entry_ref *ref)
 				entry_ref childRef;
 				while (!err) {
 					err = dir.GetNextRef(&childRef);
-					if (err) {
+					if (err != B_OK) {
 						// If we've come to the end of the directory listing,
 						// it's not an error.
 						if (err == B_ENTRY_NOT_FOUND)

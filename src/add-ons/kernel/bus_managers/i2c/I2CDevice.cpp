@@ -153,8 +153,8 @@ I2CDevice::_ScanParseCallback(ACPI_RESOURCE *res, void *context)
 
 	if (res->Type == ACPI_RESOURCE_TYPE_GPIO) {
 		if (res->Data.Gpio.ConnectionType == ACPI_RESOURCE_GPIO_TYPE_INT) {
-			if (ACPI_FAILURE(gACPI->get_handle(ACPI_ROOT_OBJECT,
-				res->Data.Gpio.ResourceSource.StringPtr, &crs->gpio_handle))) {
+			if (gACPI->get_handle(ACPI_ROOT_OBJECT,
+					res->Data.Gpio.ResourceSource.StringPtr, &crs->gpio_handle) != B_OK) {
 				crs->gpio_handle = NULL;
 			} else {
 				crs->gpio_pin = res->Data.Gpio.PinTable[0];

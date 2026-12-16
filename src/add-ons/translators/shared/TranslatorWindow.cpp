@@ -85,7 +85,7 @@ status_t
 LaunchTranslatorWindow(BTranslator *translator, const char *title, BRect rect)
 {
 	BView *view = NULL;
-	if (translator->MakeConfigurationView(NULL, &view, &rect)) {
+	if (translator->MakeConfigurationView(NULL, &view, &rect) != B_OK) {
 		BAlert *err = new BAlert(B_TRANSLATE("Error"),
 			B_TRANSLATE("Unable to create the view."), B_TRANSLATE("OK"));
 		err->SetFlags(err->Flags() | B_CLOSE_ON_ESCAPE);

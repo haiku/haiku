@@ -192,7 +192,7 @@ acpi_als_support(device_node *parent)
 {
 	// make sure parent is really the ACPI bus manager
 	const char *bus;
-	if (sDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false))
+	if (sDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false) != B_OK)
 		return -1;
 
 	if (strcmp(bus, "acpi"))

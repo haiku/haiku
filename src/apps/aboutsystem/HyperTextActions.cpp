@@ -30,7 +30,7 @@ URLAction::Clicked(HyperTextView* view, BPoint where, BMessage* message)
 {
 	// be lazy and let /bin/open open the URL
 	entry_ref ref;
-	if (get_ref_for_path("/bin/open", &ref))
+	if (get_ref_for_path("/bin/open", &ref) != B_OK)
 		return;
 
 	const char* args[] = { fURL.String(), NULL };

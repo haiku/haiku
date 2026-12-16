@@ -3864,7 +3864,7 @@ BWindow::_HandleUnmappedKeyDown(BMessage* event)
 	uint32 modifiers;
 	int32 rawKey;
 	if (event->FindInt32("modifiers", (int32*)&modifiers) != B_OK
-		|| event->FindInt32("key", &rawKey))
+		|| event->FindInt32("key", &rawKey) != B_OK)
 		return false;
 
 	// Deskbar's Switcher

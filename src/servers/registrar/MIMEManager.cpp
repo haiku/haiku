@@ -311,7 +311,7 @@ MIMEManager::MessageReceived(BMessage *message)
 			// be careful that it gets deleted once and only once. Thus, if the MimeUpdateThread
 			// object was created successfully, we don't need to delete the message, as that
 			// object has assumed control of it. Otherwise, we are still responsible.
-			if (err || !synchronous) {
+			if (err != B_OK || !synchronous) {
 				// Send the reply
 				reply.what = B_REG_RESULT;
 				reply.AddInt32("result", err);

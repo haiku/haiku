@@ -46,7 +46,7 @@ main()
 	BApplication app("application/x-vnd.Haiku-PPMTranslator");
 	BView* v = NULL;
 	BRect r(0, 0, 1, 1);
-	if (MakeConfig(NULL, &v, &r)) {
+	if (MakeConfig(NULL, &v, &r) != B_OK) {
 		BAlert* err = new BAlert("Error",
 			B_TRANSLATE("Something is wrong with the PPMTranslator!"),
 			B_TRANSLATE("OK"));

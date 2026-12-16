@@ -2748,7 +2748,7 @@ MainWin::_UpdatePlaylistItemFile()
 		return;
 
 	BNode node(&item->Ref());
-	if (node.InitCheck())
+	if (node.InitCheck() != B_OK)
 		return;
 
 	locker.Unlock();
@@ -2835,7 +2835,7 @@ MainWin::_SetRating(int32 rating)
 		return;
 
 	BNode node(&item->Ref());
-	if (node.InitCheck())
+	if (node.InitCheck() != B_OK)
 		return;
 
 	locker.Unlock();

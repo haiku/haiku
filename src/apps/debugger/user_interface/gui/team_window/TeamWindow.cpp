@@ -820,57 +820,57 @@ TeamWindow::SaveSettings(GuiTeamUiSettings* settings)
 
 	if (GuiSettingsUtils::ArchiveSplitView(archive, fImageSplitView) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("imageSplit", &archive))
+	if (teamWindowSettings.AddMessage("imageSplit", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (GuiSettingsUtils::ArchiveSplitView(archive, fThreadSplitView) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("threadSplit", &archive))
+	if (teamWindowSettings.AddMessage("threadSplit", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (GuiSettingsUtils::ArchiveSplitView(archive, fConsoleSplitView) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("consoleSplit", &archive))
+	if (teamWindowSettings.AddMessage("consoleSplit", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fImageListView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("imageListView", &archive))
+	if (teamWindowSettings.AddMessage("imageListView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fImageFunctionsView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("imageFunctionsView", &archive))
+	if (teamWindowSettings.AddMessage("imageFunctionsView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fThreadListView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("threadListView", &archive))
+	if (teamWindowSettings.AddMessage("threadListView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fVariablesView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("variablesView", &archive))
+	if (teamWindowSettings.AddMessage("variablesView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fRegistersView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("registersView", &archive))
+	if (teamWindowSettings.AddMessage("registersView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fStackTraceView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("stackTraceView", &archive))
+	if (teamWindowSettings.AddMessage("stackTraceView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fBreakpointsView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("breakpointsView", &archive))
+	if (teamWindowSettings.AddMessage("breakpointsView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (fConsoleOutputView->SaveSettings(archive) != B_OK)
 		return B_NO_MEMORY;
-	if (teamWindowSettings.AddMessage("consoleOutputView", &archive))
+	if (teamWindowSettings.AddMessage("consoleOutputView", &archive) != B_OK)
 		return B_NO_MEMORY;
 
 	if (!settings->AddSettings("teamWindow", teamWindowSettings))

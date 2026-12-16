@@ -368,7 +368,7 @@ void StatusView::setMessage(
 	manager->removeAll(this);
 
 	// append error string
-	if (error) {
+	if (error != B_OK) {
 		title << " (" << strerror(error) << ")";
 	}
 
@@ -390,7 +390,7 @@ void StatusView::setMessage(
 		manager->setTip(tip.String(), this);
 	}
 
-	if (error) {
+	if (error != B_OK) {
 		beep();
 		// set icon
 		if (m_icon) {

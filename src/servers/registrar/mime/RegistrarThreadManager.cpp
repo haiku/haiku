@@ -100,7 +100,7 @@ RegistrarThreadManager::LaunchThread(RegistrarThread *thread)
 	if (!err) {
 		fThreads.push_back(thread);
 		err = thread->Run();
-		if (err) {
+		if (err != B_OK) {
 			std::list<RegistrarThread*>::iterator i;
 			for (i = fThreads.begin(); i != fThreads.end();) {
 				if ((*i) == thread) {
@@ -203,7 +203,7 @@ RegistrarThreadManager::KillThreads()
 				DBG(OUT("RegistrarThreadManager::KillThreads(): Killing thread"
 					" %ld\n", (*i)->Id()));
 				status_t err = kill_thread((*i)->Id());
-				if (err)
+				if (err != B_OK)
 					OUT("WARNING: RegistrarThreadManager::KillThreads():"
 						" kill_thread(%" B_PRId32 ") failed with error code"
 						" 0x%" B_PRIx32 "\n", (*i)->Id(), err);

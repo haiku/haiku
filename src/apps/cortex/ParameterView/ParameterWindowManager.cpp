@@ -245,7 +245,7 @@ status_t ParameterWindowManager::startControlPanelFor(
 
 	status_t error = roster->StartControlPanel(ref->node(),
 											   &messenger);
-	if (error) {
+	if (error != B_OK) {
 		D_INTERNAL((" -> StartControlPanel() failed (%s)\n",
 					strerror(error)));
 		return error;

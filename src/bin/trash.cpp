@@ -40,7 +40,7 @@ status_t untrash(const char *f)
 	BPath path(f);
 	BNode node(f);
 	err = node.InitCheck();
-	if (err)
+	if (err != B_OK)
 		return err;
 	err = node.ReadAttr(kAttrOriginalPath, B_STRING_TYPE, 0LL, original_path, B_PATH_NAME_LENGTH);
 	if (err < 0)
@@ -131,7 +131,7 @@ status_t foreach_in_trash(status_t (*iterator)(const char *))
 			break;
 		//for each in trash_dir
 		err = find_directory(B_TRASH_DIRECTORY, dev, false, trash_dir, B_PATH_NAME_LENGTH);
-		if (err)
+		if (err != B_OK)
 			continue; /* skip trashless volumes */
 		BDirectory trashDir(trash_dir);
 		err = trashDir.InitCheck();
@@ -140,10 +140,10 @@ status_t foreach_in_trash(status_t (*iterator)(const char *))
 		entry_ref er;
 		while (trashDir.GetNextRef(&er) == B_OK) {
 			BPath path(&er);
-			if ((err = path.InitCheck()))
+			if ((err = path.InitCheck()) != B_OK)
 				return err;
 			err = iterator(path.Path());
-			if (err)
+			if (err != B_OK)
 				return err;
 		}
 	}

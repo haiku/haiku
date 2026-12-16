@@ -808,7 +808,7 @@ void MediaNodePanel::_prepareLabel()
 	{
 		entry_ref nodeFile;
 		status_t error = BMediaRoster::Roster()->GetRefFor(ref->node(),	&nodeFile);
-		if (error)
+		if (error != B_OK)
 		{
 			m_fullLabel = B_TRANSLATE("%refname% (no file)");
 			m_fullLabel.ReplaceFirst("%refname%", ref->name());

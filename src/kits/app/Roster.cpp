@@ -1190,7 +1190,7 @@ BRoster::GetRecentApps(BMessage* refList, int32 maxCount) const
 		err = result;
 
 	// Clear the result if an error occured
-	if (err && refList)
+	if (err != B_OK && refList)
 		refList->MakeEmpty();
 
 	// No return value, how sad :-(

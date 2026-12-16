@@ -1193,7 +1193,7 @@ OpenSoundNode::Connect(status_t error, const media_source& source,
 	// If something earlier failed, Connect() might still be called, but with
 	// a non-zero error code.  When that happens we simply unreserve the
 	// connection and do nothing else.
-	if (error) {
+	if (error != B_OK) {
 		channel->fOutput.destination = media_destination::null;
 		channel->fOutput.format = channel->fPreferredFormat;
 		engine->Close();

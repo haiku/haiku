@@ -1027,7 +1027,7 @@ elantech_write_reg(elantech_cookie* cookie, uint8 reg, uint8 value)
 			if (ps2_dev_sliced_command(dev, ELANTECH_CMD_REGISTER_WRITE) != B_OK
 				|| ps2_dev_sliced_command(dev, reg) != B_OK
 				|| ps2_dev_sliced_command(dev, value) != B_OK
-				|| ps2_dev_command(dev, PS2_CMD_MOUSE_SET_SCALE11))
+				|| ps2_dev_command(dev, PS2_CMD_MOUSE_SET_SCALE11) != B_OK)
 				return B_ERROR;
 			break;
 		case 2:

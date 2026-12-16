@@ -220,7 +220,7 @@ static int32
 acpi_get_type(device_node* dev)
 {
 	const char *bus;
-	if (gDeviceManager->get_attr_string(dev, B_DEVICE_BUS, &bus, false))
+	if (gDeviceManager->get_attr_string(dev, B_DEVICE_BUS, &bus, false) != B_OK)
 		return -1;
 
 	if (strcmp(bus, "acpi"))

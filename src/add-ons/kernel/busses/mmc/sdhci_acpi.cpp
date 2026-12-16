@@ -186,22 +186,22 @@ supports_device_acpi(device_node* parent)
 	const char* cid;
 	uint32 type;
 
-	if (gDeviceManager->get_attr_uint32(parent, ACPI_DEVICE_TYPE_ITEM, &type, false)
+	if (gDeviceManager->get_attr_uint32(parent, ACPI_DEVICE_TYPE_ITEM, &type, false) != B_OK
 		|| type != ACPI_TYPE_DEVICE) {
 		return 0.0f;
 	}
 
-	if (gDeviceManager->get_attr_string(parent, ACPI_DEVICE_HID_ITEM, &hid, false)) {
+	if (gDeviceManager->get_attr_string(parent, ACPI_DEVICE_HID_ITEM, &hid, false) != B_OK) {
 		TRACE("No hid attribute\n");
 		return 0.0f;
 	}
 
-	if (gDeviceManager->get_attr_string(parent, ACPI_DEVICE_UID_ITEM, &uid, false)) {
+	if (gDeviceManager->get_attr_string(parent, ACPI_DEVICE_UID_ITEM, &uid, false) != B_OK) {
 		TRACE("No uid attribute\n");
 		return 0.0f;
 	}
 
-	if (gDeviceManager->get_attr_string(parent, ACPI_DEVICE_CID_ITEM, &cid, false)) {
+	if (gDeviceManager->get_attr_string(parent, ACPI_DEVICE_CID_ITEM, &cid, false) != B_OK) {
 		TRACE("No cid attribute\n");
 		return 0.0f;
 	}

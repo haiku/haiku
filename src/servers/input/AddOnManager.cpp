@@ -684,7 +684,7 @@ AddOnManager::_GetReplicantName(BMessenger target, int32 uid,
 		return err;
 
 	if (((err = reply->FindInt32("error", &e)) != B_OK) || (e != B_OK))
-		return err ? err : e;
+		return err != B_OK ? err : e;
 
 	return B_OK;
 }
@@ -715,7 +715,7 @@ AddOnManager::_GetReplicantView(BMessenger target, int32 uid,
 		return err;
 
 	if (((err = reply->FindInt32("error", &e)) != B_OK) || (e != B_OK))
-		return err ? err : e;
+		return err != B_OK ? err : e;
 
 	return B_OK;
 }

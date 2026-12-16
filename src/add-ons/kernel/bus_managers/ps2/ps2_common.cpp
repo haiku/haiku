@@ -175,7 +175,7 @@ ps2_setup_active_multiplexing(bool *enabled)
 
 	out = 0xf0;
 	res = ps2_command(PS2_CTRL_AUX_LOOPBACK, &out, 1, &in, 1);
-	if (res)
+	if (res != B_OK)
 		goto fail;
 	// Step 1, if controller is good, in does match out.
 	// This test failes with MS Virtual PC.
@@ -184,7 +184,7 @@ ps2_setup_active_multiplexing(bool *enabled)
 
 	out = 0x56;
 	res = ps2_command(PS2_CTRL_AUX_LOOPBACK, &out, 1, &in, 1);
-	if (res)
+	if (res != B_OK)
 		goto fail;
 	// Step 2, if controller is good, in does match out.
 	if (in != out)
@@ -192,7 +192,7 @@ ps2_setup_active_multiplexing(bool *enabled)
 
 	out = 0xa4;
 	res = ps2_command(PS2_CTRL_AUX_LOOPBACK, &out, 1, &in, 1);
-	if (res)
+	if (res != B_OK)
 		goto fail;
 	// Step 3, if the controller doesn't support active multiplexing,
 	// then in data does match out data (0xa4), else it's version number.
@@ -418,12 +418,12 @@ ps2_init(void)
 
 	status = install_io_interrupt_handler(INT_PS2_KEYBOARD, &ps2_interrupt,
 		NULL, 0);
-	if (status)
+	if (status != B_OK)
 		goto err3;
 
 	status = install_io_interrupt_handler(INT_PS2_MOUSE, &ps2_interrupt, NULL,
 		0);
-	if (status)
+	if (status != B_OK)
 		goto err4;
 
 	// While this might have fixed bug #1185, we can't do this unconditionally
@@ -435,20 +435,20 @@ ps2_init(void)
 	// to prevent interrupts storm on some KBCs during active multiplexing
 	// activation procedure. Fixes #7635.
 	status = ps2_setup_command_byte(false);
-	if (status) {
+	if (status != B_OK) {
 		INFO("ps2: initial setup of command byte failed\n");
 		goto err5;
 	}
 
 	ps2_flush();
 	status = ps2_setup_active_multiplexing(&gActiveMultiplexingEnabled);
-	if (status) {
+	if (status != B_OK) {
 		INFO("ps2: setting up active multiplexing failed\n");
 		goto err5;
 	}
 
 	status = ps2_setup_command_byte(true);
-	if (status) {
+	if (status != B_OK) {
 		INFO("ps2: setting up command byte with enabled interrupts failed\n");
 		goto err5;
 	}

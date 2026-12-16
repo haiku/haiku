@@ -245,7 +245,7 @@ read_table_of_contents(int deviceFD, uint32 first_session, uchar* buffer,
 	DEBUG_INIT_ETC(NULL, ("fd: %d, buffer: %p, buffer_length: %d",
 		deviceFD, buffer, buffer_length));
 
-	if (error)
+	if (error != B_OK)
 		return error;
 
 	// This does not always work on the first try, so do it twice just in case.
@@ -539,7 +539,7 @@ Disc::Disc(int fd)
 	// mode
 	if (!error)
 		error = read_table_of_contents(fd, 1, data, kBlockSize, false);
-	if (error) {
+	if (error != B_OK) {
 		TRACE(("%s: lba read_toc failed, trying msf instead\n",
 			kModuleDebugName));
 		error = read_table_of_contents(fd, 1, data, kBlockSize, true);

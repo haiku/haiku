@@ -215,7 +215,7 @@ GameProducer::Connect(status_t error, const media_source& source,
 	// If something earlier failed, Connect() might still be called, but with a
 	// non-zero error code.  When that happens we simply unreserve the
 	// connection and do nothing else.
-	if (error) {
+	if (error != B_OK) {
 		fOutput.destination = media_destination::null;
 		fOutput.format = fPreferredFormat;
 		return;
@@ -490,7 +490,7 @@ GameProducer::HandleEvent(const media_timed_event* event, bigtime_t lateness,
 						err = SendBuffer(buffer, fOutput.source,
 							fOutput.destination);
 					}
-					if (err) {
+					if (err != B_OK) {
 						// we need to recycle the buffer ourselves if output is
 						// disabled or if the call to SendBuffer() fails
 						buffer->Recycle();

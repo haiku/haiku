@@ -1844,7 +1844,7 @@ usb_disk_supports_device(device_node* parent)
 	const char* bus;
 
 	// make sure parent is really the usb bus manager
-	if (gDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false))
+	if (gDeviceManager->get_attr_string(parent, B_DEVICE_BUS, &bus, false) != B_OK)
 		return -1;
 	if (strcmp(bus, "usb") != 0)
 		return 0.0;
