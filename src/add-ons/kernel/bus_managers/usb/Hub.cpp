@@ -16,9 +16,9 @@
 
 
 Hub::Hub(Object *parent, int8 hubAddress, uint8 hubPort,
-	usb_device_descriptor &desc, int8 deviceAddress, usb_speed speed,
+	usb_device_descriptor &desc, int8 deviceAddress, uint8 devicePort, usb_speed speed,
 	uint8 depth, void *controllerCookie)
-	:	Device(parent, hubAddress, hubPort, desc, deviceAddress, speed,
+	:	Device(parent, hubAddress, hubPort, desc, deviceAddress, devicePort, speed,
 			depth, controllerCookie),
 		fInterruptPipe(NULL),
 		fPortCount(0),
@@ -339,7 +339,7 @@ Hub::Explore(change_item **changeList)
 					}
 
 					Device *newDevice = GetBusManager()->AllocateDevice(this,
-						hubAddress, hubPort, speed);
+						hubAddress, hubPort, i + 1, speed);
 
 					if (newDevice) {
 						newDevice->Changed(changeList, true);

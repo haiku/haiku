@@ -14,7 +14,7 @@
 
 
 Device::Device(Object* parent, int8 hubAddress, uint8 hubPort,
-	usb_device_descriptor& desc, int8 deviceAddress, usb_speed speed,
+	usb_device_descriptor& desc, int8 deviceAddress, uint8 devicePort, usb_speed speed,
 	uint8 depth, void* controllerCookie)
 	:
 	Object(parent),
@@ -26,6 +26,7 @@ Device::Device(Object* parent, int8 hubAddress, uint8 hubPort,
 	fCurrentConfiguration(NULL),
 	fSpeed(speed),
 	fDeviceAddress(deviceAddress),
+	fDevicePort(devicePort),
 	fHubAddress(hubAddress),
 	fHubPort(hubPort),
 	fControllerCookie(controllerCookie),

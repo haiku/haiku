@@ -1564,7 +1564,7 @@ XHCI::ReadDescriptor(xhci_td* descriptor, generic_io_vec* vector, size_t vectorC
 
 
 Device*
-XHCI::AllocateDevice(Hub* parent, int8 hubAddress, uint8 hubPort, usb_speed speed)
+XHCI::AllocateDevice(Hub* parent, int8 hubAddress, uint8 hubPort, uint8 devicePort, usb_speed speed)
 {
 	TRACE("AllocateDevice hubAddress %d hubPort %d speed %d\n",
 		hubAddress, hubPort, speed);
@@ -1607,7 +1607,7 @@ XHCI::AllocateDevice(Hub* parent, int8 hubAddress, uint8 hubPort, usb_speed spee
 	_WriteContext(&device->input_ctx->input.dropFlags, 0);
 	_WriteContext(&device->input_ctx->input.addFlags, 3);
 
-	uint8 rhPort = hubPort;
+	uint8 rhPort = devicePort;
 	uint32 route = 0;
 	for (Device* hubDevice = parent; hubDevice != RootObject();
 			hubDevice = (Device*)hubDevice->Parent()) {
@@ -1619,7 +1619,7 @@ XHCI::AllocateDevice(Hub* parent, int8 hubAddress, uint8 hubPort, usb_speed spee
 		route = route << 4;
 		route |= rhPort;
 
-		rhPort = hubDevice->HubPort();
+		rhPort = hubDevice->DevicePort();
 	}
 
 	uint32 dwslot0 = SLOT_0_NUM_ENTRIES(1) | SLOT_0_ROUTE(route);
@@ -1854,9 +1854,11 @@ XHCI::AllocateDevice(Hub* parent, int8 hubAddress, uint8 hubPort, usb_speed spee
 			return NULL;
 		}
 
-		uint32 dwslot0 = _ReadContext(&device->input_ctx->slot.dwslot0);
-		dwslot0 |= SLOT_0_HUB_BIT;
-		_WriteContext(&device->input_ctx->slot.dwslot0, dwslot0);
+		if (speed >= USB_SPEED_HIGHSPEED) {
+			uint32 dwslot0 = _ReadContext(&device->input_ctx->slot.dwslot0);
+			dwslot0 |= SLOT_0_HUB_BIT;
+			_WriteContext(&device->input_ctx->slot.dwslot0, dwslot0);
+		}
 		uint32 dwslot1 = _ReadContext(&device->input_ctx->slot.dwslot1);
 		dwslot1 |= SLOT_1_NUM_PORTS(hubDescriptor.num_ports);
 		_WriteContext(&device->input_ctx->slot.dwslot1, dwslot1);
@@ -1867,11 +1869,11 @@ XHCI::AllocateDevice(Hub* parent, int8 hubAddress, uint8 hubPort, usb_speed spee
 		}
 
 		deviceObject = new(std::nothrow) Hub(parent, hubAddress, hubPort,
-			deviceDescriptor, device->address + 1, speed, parent->Depth() + 1, device);
+			deviceDescriptor, device->address + 1, devicePort, speed, parent->Depth() + 1, device);
 	} else {
 		TRACE("creating new device\n");
 		deviceObject = new(std::nothrow) Device(parent, hubAddress, hubPort,
-			deviceDescriptor, device->address + 1, speed, parent->Depth() + 1, device);
+			deviceDescriptor, device->address + 1, devicePort, speed, parent->Depth() + 1, device);
 	}
 	if (deviceObject == NULL || deviceObject->InitCheck() != B_OK) {
 		if (deviceObject == NULL) {

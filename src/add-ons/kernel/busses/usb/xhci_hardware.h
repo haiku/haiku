@@ -377,8 +377,8 @@ struct xhci_slot_ctx {
 #define SLOT_2_PORT_NUM_GET(x)			(((x) >> 8) & 0xFF)
 #define SLOT_2_TT_TIME(x)				(((x) & 0x3) << 16)
 #define SLOT_2_TT_TIME_GET(x)			(((x) >> 16) & 0x3)
-#define SLOT_2_IRQ_TARGET(x)			(((x) & 0x7F) << 22)
-#define SLOT_2_IRQ_TARGET_GET(x)		(((x) >> 22) & 0x7F)
+#define SLOT_2_IRQ_TARGET(x)			(((x) & 0x3FF) << 22)
+#define SLOT_2_IRQ_TARGET_GET(x)		(((x) >> 22) & 0x3FF)
 
 #define SLOT_3_DEVICE_ADDRESS(x)		((x) & 0xFF)
 #define SLOT_3_DEVICE_ADDRESS_GET(x)	((x) & 0xFF)
