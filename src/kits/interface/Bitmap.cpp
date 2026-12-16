@@ -451,7 +451,8 @@ BBitmap::Archive(BMessage* data, bool deep) const
 		if ((fFlags & B_BITMAP_ACCEPTS_VIEWS) != 0) {
 			BMessage views;
 			for (int32 i = 0; i < CountChildren(); i++) {
-				if (ChildAt(i)->Archive(&views, deep))
+				ret = ChildAt(i)->Archive(&views, deep);
+				if (ret == B_OK)
 					ret = data->AddMessage("_views", &views);
 				views.MakeEmpty();
 				if (ret < B_OK)
