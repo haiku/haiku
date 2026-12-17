@@ -315,6 +315,8 @@ public:
 				return oldBuffer;
 		}
 
+		// TODO: We could look for a free chunk right after the old buffer.
+
 		void* newBuffer = Allocate(newSize);
 		if (newBuffer == NULL)
 			return NULL;
