@@ -702,7 +702,8 @@ nvme_disk_bounced_io(nvme_disk_handle* handle, io_request* request)
 		}
 
 		request->OperationFinished(&operation);
-		request->SetUnfinished();
+		if (request->Status() >= B_OK)
+			request->SetUnfinished();
 
 		handle->info->dma_resource.RecycleBuffer(operation.Buffer());
 
