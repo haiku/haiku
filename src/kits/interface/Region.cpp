@@ -154,15 +154,19 @@ BRegion::Set(clipping_rect clipping)
 void
 BRegion::MoveFrom(BRegion& other)
 {
-	if (other.CountRects() <= 0) {
+	if (&other == this)
+		return;
+
+	if (other.fCount <= 0) {
 		MakeEmpty();
 		return;
 	}
-	if (other.CountRects() == 1) {
+	if (other.fCount == 1) {
 		Set(other.FrameInt());
 		other.MakeEmpty();
 		return;
 	}
+
 	fCount = other.fCount;
 	fDataSize = other.fDataSize;
 	fBounds = other.fBounds;
@@ -255,10 +259,12 @@ BRegion::Intersects(BRect rect) const
 bool
 BRegion::Intersects(clipping_rect clipping) const
 {
+	if (!valid_rect(clipping) || fCount == 0)
+		return false;
+
 	clipping = _ConvertToInternal(clipping);
 
 	int result = Support::XRectInRegion(this, clipping);
-
 	return result > Support::RectangleOut;
 }
 
@@ -367,6 +373,10 @@ BRegion::Include(clipping_rect clipping)
 {
 	if (!valid_rect(clipping))
 		return;
+	if (fCount == 0) {
+		Set(clipping);
+		return;
+	}
 
 	// convert to internal clipping format
 	clipping.right++;
@@ -385,6 +395,13 @@ BRegion::Include(clipping_rect clipping)
 void
 BRegion::Include(const BRegion* region)
 {
+	if (region == this || region->fCount == 0)
+		return;
+	if (fCount == 0) {
+		*this = *region;
+		return;
+	}
+
 	BRegion result;
 	Support::XUnionRegion(this, region, &result);
 
@@ -402,7 +419,7 @@ BRegion::Exclude(BRect rect)
 void
 BRegion::Exclude(clipping_rect clipping)
 {
-	if (!valid_rect(clipping))
+	if (!valid_rect(clipping) || fCount == 0)
 		return;
 
 	// convert to internal clipping format
@@ -422,6 +439,13 @@ BRegion::Exclude(clipping_rect clipping)
 void
 BRegion::Exclude(const BRegion* region)
 {
+	if (fCount == 0 || region->fCount == 0)
+		return;
+	if (region == this) {
+		MakeEmpty();
+		return;
+	}
+
 	BRegion result;
 	Support::XSubtractRegion(this, region, &result);
 
@@ -432,6 +456,13 @@ BRegion::Exclude(const BRegion* region)
 void
 BRegion::IntersectWith(const BRegion* region)
 {
+	if (region == this || fCount == 0)
+		return;
+	if (region->fCount == 0) {
+		MakeEmpty();
+		return;
+	}
+
 	BRegion result;
 	Support::XIntersectRegion(this, region, &result);
 
@@ -442,6 +473,17 @@ BRegion::IntersectWith(const BRegion* region)
 void
 BRegion::ExclusiveInclude(const BRegion* region)
 {
+	if (region == this) {
+		MakeEmpty();
+		return;
+	}
+	if (region->fCount == 0)
+		return;
+	if (fCount == 0) {
+		*this = *region;
+		return;
+	}
+
 	BRegion result;
 	Support::XXorRegion(this, region, &result);
 
