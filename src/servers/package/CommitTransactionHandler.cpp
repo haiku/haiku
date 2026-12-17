@@ -141,15 +141,16 @@ CommitTransactionHandler::~CommitTransactionHandler()
 {
 	// Delete Package objects we created in case of error (on success
 	// fPackagesToActivate will be empty).
-	int32 count = fPackagesToActivate.CountItems();
-	for (int32 i = 0; i < count; i++) {
-		Package* package = fPackagesToActivate.ItemAt(i);
-		if (fPackagesAlreadyAdded.find(package)
-				== fPackagesAlreadyAdded.end()) {
-			delete package;
+	if (!fFirstBootProcessing) {
+		int32 count = fPackagesToActivate.CountItems();
+		for (int32 i = 0; i < count; i++) {
+			Package* package = fPackagesToActivate.ItemAt(i);
+			if (fPackagesAlreadyAdded.find(package)
+					== fPackagesAlreadyAdded.end()) {
+				delete package;
+			}
 		}
 	}
-
 	delete fVolumeState;
 }
 
@@ -688,17 +689,39 @@ CommitTransactionHandler::_PrepareFirstBootPackages()
 	if (transactionDir.InitCheck() == B_OK &&
 			transactionDir.GetEntry(&transactionEntry) == B_OK &&
 			transactionEntry.GetPath(&transactionPath) == B_OK) {
-		INFORM("Starting First Boot Processing for %d packages in %s.\n",
-			(int) count, transactionPath.Path());
+		INFORM("Starting First Boot Processing for %" B_PRId32 " packages in %s.\n",
+			count, transactionPath.Path());
 	}
 
+	int32 failedCount = 0;
+	BTransactionError error = B_TRANSACTION_INTERNAL_ERROR;
 	for (int32 i = 0; i < count; i++) {
 		Package* package = fPackagesToActivate.ItemAt(i);
 		fAddedPackages.insert(package);
-		INFORM("Doing first boot processing #%d for package %s.\n",
-			(int) i, package->FileName().String());
-		_PreparePackageToActivate(package);
+		if (package->Info().Groups().IsEmpty() && package->Info().Users().IsEmpty()
+			&& package->Info().GlobalWritableFileInfos().IsEmpty()) {
+			continue;
+		}
+		INFORM("Doing first boot processing for package %s.\n", package->FileName().String());
+		try {
+			_PreparePackageToActivate(package);
+		} catch (Exception& exception) {
+			failedCount++;
+			error = exception.Error();
+			exception.SetOnResult(fResult);
+			if (fResult.ErrorPackage().IsEmpty()
+				&& fCurrentPackage != NULL) {
+				fResult.SetErrorPackage(package->FileName());
+			}
+			ERROR("Failed first boot processing for package %s (%s), skipping.\n",
+				package->FileName().String(), fResult.FullErrorMessage().String());
+		}
 	}
+	if (failedCount > 0) {
+		fResult.SetError(error);
+		ERROR("Failed to prepare %" B_PRId32 " first boot packages.\n", failedCount);
+	} else
+		fResult.SetError(B_TRANSACTION_OK);
 }
 
 
