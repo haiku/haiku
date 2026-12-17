@@ -3248,7 +3248,6 @@ vm_set_area_protection(area_id areaID, uint32 newProtection,
 	}
 
 	bool changePageProtection = true;
-	bool changeTopCachePagesOnly = false;
 
 	if (isWritable && !becomesWritable) {
 		// writable -> !writable
@@ -3267,17 +3266,6 @@ vm_set_area_protection(area_id areaID, uint32 newProtection,
 				// count == 0
 			}
 		}
-
-		// If only the writability changes, we can just remap the pages of the
-		// top cache, since the pages of lower caches are mapped read-only
-		// anyway. That's advantageous only, if the number of pages in the cache
-		// is significantly smaller than the number of pages in the area,
-		// though.
-		if (newProtection
-				== (area->protection & ~(B_WRITE_AREA | B_KERNEL_WRITE_AREA))
-			&& cache->page_count * 2 < area->Size() / B_PAGE_SIZE) {
-			changeTopCachePagesOnly = true;
-		}
 	} else if (!isWritable && becomesWritable) {
 		// !writable -> writable
 
@@ -3294,44 +3282,52 @@ vm_set_area_protection(area_id areaID, uint32 newProtection,
 					areaTeam == VMAddressSpace::KernelID()
 						? VM_PRIORITY_SYSTEM : VM_PRIORITY_USER);
 			}
-
-			if (status == B_OK && cache->source != NULL) {
-				// There's a source cache, hence we can't just change all pages'
-				// protection or we might allow writing into pages belonging to
-				// a lower cache.
-				changeTopCachePagesOnly = true;
-			}
 		}
 	} else {
 		// we don't have anything special to do in all other cases
 	}
 
-	if (status == B_OK) {
+	if (status == B_OK && changePageProtection) {
 		// remap existing pages in this cache
-		if (changePageProtection) {
-			VMTranslationMap* map = area->address_space->TranslationMap();
-			map->Lock();
+		VMTranslationMap* map = area->address_space->TranslationMap();
+		map->Lock();
 
-			if (changeTopCachePagesOnly) {
-				page_num_t firstPageOffset = area->cache_offset / B_PAGE_SIZE;
-				page_num_t lastPageOffset
-					= firstPageOffset + area->Size() / B_PAGE_SIZE;
-				for (VMCachePagesTree::Iterator it = cache->pages.GetIterator();
-						vm_page* page = it.Next();) {
-					if (page->cache_offset >= firstPageOffset
-						&& page->cache_offset <= lastPageOffset) {
-						addr_t address = virtual_page_address(area, page);
-						map->ProtectPage(area, address, newProtection);
-					}
+		if (cache->source != NULL && becomesWritable) {
+			// There's a source cache, hence we can't just change all pages'
+			// protection or we might allow writing into pages belonging to
+			// a lower cache.
+
+			uint32 readOnlyProtection = newProtection & ~(B_WRITE_AREA | B_KERNEL_WRITE_AREA);
+			addr_t end = area->Base() + area->Size();
+			for (addr_t address = area->Base(); address < end; address += B_PAGE_SIZE) {
+				phys_addr_t physicalAddress;
+				uint32 flags;
+				vm_page* page = NULL;
+				if (map->Query(address, &physicalAddress, &flags) != B_OK
+					|| (flags & PAGE_PRESENT) == 0
+					|| (page = vm_lookup_page(physicalAddress / B_PAGE_SIZE)) == NULL) {
+					continue;
 				}
-			} else
-				map->ProtectArea(area, newProtection);
 
-			map->Unlock();
+				uint32 newPageProtection = (page->Cache() == cache) ?
+					newProtection : readOnlyProtection;
+
+				// If the page already has the needed protection, don't change it,
+				// to avoid unnecessary invalidations.
+				if ((flags & (B_USER_PROTECTION | B_KERNEL_PROTECTION)) == newPageProtection)
+					continue;
+
+				map->ProtectPage(area, address, newPageProtection);
+			}
+		} else {
+			map->ProtectArea(area, newProtection);
 		}
 
-		area->protection = newProtection;
+		map->Unlock();
 	}
+
+	if (status == B_OK)
+		area->protection = newProtection;
 
 	return status;
 }
@@ -6276,6 +6272,7 @@ _user_set_memory_protection(void* _address, size_t size, uint32 protection)
 		}
 
 		map->Lock();
+		const uint32 readOnlyProtection = protection & ~(B_WRITE_AREA | B_KERNEL_WRITE_AREA);
 		for (addr_t pageAddress = area->Base() + offset;
 				pageAddress < currentAddress; pageAddress += B_PAGE_SIZE) {
 			if (area->page_protections != NULL)
@@ -6299,12 +6296,15 @@ _user_set_memory_protection(void* _address, size_t size, uint32 protection)
 			// If the page is in the topmost cache, we can change all protections.
 			// Otherwise, we change only non-write protections. The fault handler will
 			// take care of copying pages as needed.
-			if (page->Cache() == topCache) {
-				map->ProtectPage(area, pageAddress, protection);
-			} else {
-				map->ProtectPage(area, pageAddress,
-					protection & ~(B_WRITE_AREA | B_KERNEL_WRITE_AREA));
-			}
+			uint32 newPageProtection = (page->Cache() == topCache) ?
+				protection : readOnlyProtection;
+
+			// If the page already has the needed protection, don't change it,
+			// to avoid unnecessary invalidations.
+			if ((flags & (B_USER_PROTECTION | B_KERNEL_PROTECTION)) == newPageProtection)
+				continue;
+
+			map->ProtectPage(area, pageAddress, newPageProtection);
 		}
 		map->Unlock();
 	}
