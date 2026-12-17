@@ -190,6 +190,8 @@ put_fd(struct file_descriptor* descriptor)
 
 	// free the descriptor if we don't need it anymore
 	if (previous == 1) {
+		ASSERT(descriptor->open_count <= 0);
+
 		// free the underlying object
 		if (descriptor->ops != NULL && descriptor->ops->fd_free != NULL)
 			descriptor->ops->fd_free(descriptor);
@@ -602,8 +604,10 @@ select_fd(int32 fd, struct select_info* info, bool kernel)
 	}
 
 	// We need the FD to stay open while we're doing this, so no select()/
-	// deselect() will be called on it after it is closed.
-	atomic_add(&descriptor->open_count, 1);
+	// deselect() will be called on it after it is closed. (We must increment
+	// the ref_count too, as every open must have its own reference.)
+	inc_fd_ref_count(descriptor.Get());
+	inc_fd_open_count(descriptor.Get());
 
 	readLocker.Unlock();
 
@@ -631,6 +635,7 @@ select_fd(int32 fd, struct select_info* info, bool kernel)
 
 		// Release our open reference of the descriptor.
 		close_fd(context, descriptor.Get());
+		put_fd(descriptor.Get());
 		return B_FILE_ERROR;
 	}
 
@@ -647,6 +652,7 @@ select_fd(int32 fd, struct select_info* info, bool kernel)
 	// since as long as the descriptor is associated with the slot,
 	// someone else still has it open.
 	atomic_add(&descriptor->open_count, -1);
+	atomic_add(&descriptor->ref_count, -1);
 
 	return B_OK;
 }
