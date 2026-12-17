@@ -4,4 +4,8 @@ UsePrivateHeaders screen_saver ;
 
 Addon screen_saver :
 	ScreenSaverFilter.cpp
-	: be libscreensaver.so input_server [ TargetLibsupc++ ] ;
+	ScreenSaverSettings.cpp
+	: be input_server [ TargetLibsupc++ ] ;
+
+SEARCH on [ FGristFiles ScreenSaverSettings.cpp ]
+	= [ FDirName $(HAIKU_TOP) src kits screensaver ] ;
