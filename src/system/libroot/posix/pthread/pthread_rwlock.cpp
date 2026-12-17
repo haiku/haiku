@@ -99,13 +99,13 @@ struct SharedRWLock {
 
 struct LocalRWLock {
 	uint32_t	flags;
-	int32_t		holder;
-	int32_t		mutex;
-	int32_t		count;
-	int32_t		_unused;
-	int16_t		active_readers;
+	int32		holder;
+	int32		mutex;
+	int32		count;
+	int32		_unused;
+	int16		active_readers;
 					// only > 0 while a writer is waiting
-	int16_t		pending_readers;
+	int16		pending_readers;
 					// Number of readers that have already
 					// incremented "count", but have not yet started
 					// to wait at the time the last writer unlocked.
