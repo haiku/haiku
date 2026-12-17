@@ -6398,6 +6398,7 @@ common_fcntl(int fd, int op, size_t argument, bool kernel)
 		case F_SETFL:
 		{
 			// Set file descriptor open mode
+			WriteLocker contextLocker(context->lock);
 
 			// we only accept changes to certain flags
 			const int32 modifiableFlags = O_APPEND | O_NONBLOCK;
@@ -6416,7 +6417,6 @@ common_fcntl(int fd, int op, size_t argument, bool kernel)
 				descriptor->open_mode = (descriptor->open_mode
 					& ~modifiableFlags) | argument;
 			}
-
 			break;
 		}
 
