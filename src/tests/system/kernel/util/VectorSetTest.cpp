@@ -444,22 +444,14 @@ typedef TestStrategy<StringStrategy, Descending> StringDescTestStrategy;
 template<typename TestStrategy>
 class VectorSetTest : public CppUnit::TestFixture {
 	CPPUNIT_TEST_SUITE(VectorSetTest);
-	CPPUNIT_TEST(Constructor100ElementsTest);
-	CPPUNIT_TEST(Constructor0ElementsTest);
-	CPPUNIT_TEST(Insert30ElementsTest);
-	CPPUNIT_TEST(Insert200ElementsTest);
-	CPPUNIT_TEST(Remove30ElementsTest);
-	CPPUNIT_TEST(Remove200ElementsTest);
-	CPPUNIT_TEST(Erase30ElementsTest);
-	CPPUNIT_TEST(Erase200ElementsTest);
-	CPPUNIT_TEST(MakeEmpty30ElementsTest);
-	CPPUNIT_TEST(MakeEmpty200ElementsTest);
-	CPPUNIT_TEST(Find30ElementsTest);
-	CPPUNIT_TEST(Find200ElementsTest);
-	CPPUNIT_TEST(FindClose30ElementsTest);
-	CPPUNIT_TEST(FindClose200ElementsTest);
-	CPPUNIT_TEST(Iterator30ElementsTest);
-	CPPUNIT_TEST(Iterator200ElementsTest);
+	CPPUNIT_TEST_PARAMETERIZED(ConstructorTest, 100, 0);
+	CPPUNIT_TEST_PARAMETERIZED(InsertTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(RemoveTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(EraseTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(MakeEmptyTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(FindTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(FindCloseTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(IteratorTest, 30, 200);
 	CPPUNIT_TEST_SUITE_END();
 
 	typedef typename TestStrategy::ValueStrategy	ValueStrategy;
@@ -468,14 +460,6 @@ class VectorSetTest : public CppUnit::TestFixture {
 	typedef typename TestClass::Iterator			Iterator;
 	typedef typename TestClass::ConstIterator		ConstIterator;
 
-	void InsertTest(int32 maxNumber)
-	{
-		ValueStrategy strategy;
-		TestClass v;
-		for (int32 i = 0; i < maxNumber; i++)
-			v.Insert(strategy.Generate());
-	}
-
 	void Fill(TestClass& v, ValueStrategy strategy, int32 maxNumber)
 	{
 		v.SetChecking(false);
@@ -483,6 +467,22 @@ class VectorSetTest : public CppUnit::TestFixture {
 			v.Insert(strategy.Generate());
 		v.SetChecking(true);
 		v.Check();
+	}
+
+public:
+	void ConstructorTest(int32 maxNumber)
+	{
+		VectorSet<Value> vector(maxNumber);
+		CPPUNIT_ASSERT(vector.Count() == 0);
+		CPPUNIT_ASSERT(vector.IsEmpty());
+	}
+
+	void InsertTest(int32 maxNumber)
+	{
+		ValueStrategy strategy;
+		TestClass v;
+		for (int32 i = 0; i < maxNumber; i++)
+			v.Insert(strategy.Generate());
 	}
 
 	void RemoveTest(int32 maxNumber)
@@ -607,36 +607,6 @@ class VectorSetTest : public CppUnit::TestFixture {
 		CPPUNIT_ASSERT(!v.Null());
 		CPPUNIT_ASSERT(!cv.Null());
 	}
-
-public:
-	void Constructor100ElementsTest()
-	{
-		VectorSet<Value> vector(100);
-		CPPUNIT_ASSERT(vector.Count() == 0);
-		CPPUNIT_ASSERT(vector.IsEmpty());
-	}
-
-	void Constructor0ElementsTest()
-	{
-		VectorSet<Value> vector(0);
-		CPPUNIT_ASSERT(vector.Count() == 0);
-		CPPUNIT_ASSERT(vector.IsEmpty());
-	}
-
-	void Insert30ElementsTest() { InsertTest(30); }
-	void Insert200ElementsTest() { InsertTest(200); }
-	void Remove30ElementsTest() { RemoveTest(30); }
-	void Remove200ElementsTest() { RemoveTest(200); }
-	void Erase30ElementsTest() { EraseTest(30); }
-	void Erase200ElementsTest() { EraseTest(200); }
-	void MakeEmpty30ElementsTest() { MakeEmptyTest(30); }
-	void MakeEmpty200ElementsTest() { MakeEmptyTest(200); }
-	void Find30ElementsTest() { FindTest(30); }
-	void Find200ElementsTest() { FindTest(200); }
-	void FindClose30ElementsTest() { FindCloseTest(30); }
-	void FindClose200ElementsTest() { FindCloseTest(200); }
-	void Iterator30ElementsTest() { IteratorTest(30); }
-	void Iterator200ElementsTest() { IteratorTest(200); }
 };
 
 

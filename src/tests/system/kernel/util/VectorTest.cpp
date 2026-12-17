@@ -527,80 +527,30 @@ typedef TestStrategy<StringStrategy>	StringTestStrategy;
 template<typename TestStrategy>
 class VectorTest : public CppUnit::TestFixture {
 	CPPUNIT_TEST_SUITE(VectorTest);
-	CPPUNIT_TEST(Constructor100ElementsTest);
 	CPPUNIT_TEST(Constructor0ElementsTest);
-	CPPUNIT_TEST(PushPopFront30ElementsTest);
-	CPPUNIT_TEST(PushPopFront200ElementsTest);
-	CPPUNIT_TEST(PushPopBack30ElementsTest);
-	CPPUNIT_TEST(PushPopBack200ElementsTest);
-	CPPUNIT_TEST(Insert30ElementsTest);
-	CPPUNIT_TEST(Insert200ElementsTest);
-	CPPUNIT_TEST(Remove30ElementsTest);
-	CPPUNIT_TEST(Remove200ElementsTest);
-	CPPUNIT_TEST(Erase30ElementsTest);
-	CPPUNIT_TEST(Erase200ElementsTest);
-	CPPUNIT_TEST(MakeEmpty30ElementsTest);
-	CPPUNIT_TEST(MakeEmpty200ElementsTest);
-	CPPUNIT_TEST(IndexAccess300ElementsTest);
-	CPPUNIT_TEST(IndexAccess2000ElementsTest);
-	CPPUNIT_TEST(Find30ElementsTest);
-	CPPUNIT_TEST(Find200ElementsTest);
-	CPPUNIT_TEST(Iterator0ElementsTest);
-	CPPUNIT_TEST(Iterator300ElementsTest);
-	CPPUNIT_TEST(Iterator2000ElementsTest);
+	CPPUNIT_TEST(Constructor100ElementsTest);
+	CPPUNIT_TEST_PARAMETERIZED(PushPopFrontTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(PushPopBackTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(InsertAfterIndexTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(InsertAfterIteratorTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(RemoveTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(RemoveTestValueStrategy10, 30);
+	CPPUNIT_TEST_PARAMETERIZED(RemoveTestValueStrategy20, 200);
+	CPPUNIT_TEST_PARAMETERIZED(EraseIndexTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(EraseIteratorTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(MakeEmptyTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(IndexAccessTest, 300, 2000);
+	CPPUNIT_TEST_PARAMETERIZED(FindTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(FindTestValueStrategy10, 30);
+	CPPUNIT_TEST_PARAMETERIZED(FindTestValueStrategy50, 200);
+	CPPUNIT_TEST_PARAMETERIZED(IteratorTest, 0, 300, 2000);
 	CPPUNIT_TEST_SUITE_END();
 
 	typedef typename TestStrategy::ValueStrategy	ValueStrategy;
 	typedef typename TestStrategy::Value			Value;
 	typedef typename TestStrategy::TestClass		TestClass;
 
-	void PushPopFrontTest(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		for (int32 i = 0; i < maxNumber; i++)
-			v.PushFront(strategy.Generate());
-		for (int32 i = 0; i < maxNumber / 2; i++)
-			v.PopFront();
-		for (int32 i = 0; i < maxNumber; i++)
-			v.PushFront(strategy.Generate());
-		int32 count = v.Count();
-		for (int32 i = 0; i < count; i++)
-			v.PopFront();
-	}
-
-	void PushPopBackTest(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		for (int32 i = 0; i < maxNumber; i++)
-			v.PushBack(strategy.Generate());
-		for (int32 i = 0; i < maxNumber / 2; i++)
-			v.PopBack();
-		for (int32 i = 0; i < maxNumber; i++)
-			v.PushBack(strategy.Generate());
-		int32 count = v.Count();
-		for (int32 i = 0; i < count; i++)
-			v.PopBack();
-	}
-
-	void InsertTest1(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		for (int32 i = 0; i < maxNumber; i++) {
-			int32 index = rand() % (i + 1);
-			v.Insert(strategy.Generate(), index);
-		}
-	}
-
-	void InsertTest2(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		for (int32 i = 0; i < maxNumber; i++) {
-			int32 index = rand() % (i + 1);
-			v.Insert(strategy.Generate(), v.IteratorForIndex(index));
-		}
-	}
-
-	void Fill(TestClass& v, ValueStrategy strategy, int32 maxNumber)
+	void _Fill(TestClass& v, ValueStrategy strategy, int32 maxNumber)
 	{
 		v.SetChecking(false);
 		for (int32 i = 0; i < maxNumber; i++) {
@@ -611,10 +561,10 @@ class VectorTest : public CppUnit::TestFixture {
 		v.Check();
 	}
 
-	void RemoveTest(ValueStrategy strategy, int32 maxNumber)
+	void _RemoveTest(ValueStrategy strategy, int32 maxNumber)
 	{
 		TestClass v;
-		Fill(v, strategy, maxNumber);
+		_Fill(v, strategy, maxNumber);
 		while (v.Count() > 0) {
 			int32 index = rand() % (v.Count());
 			Value value = v[index];
@@ -623,50 +573,10 @@ class VectorTest : public CppUnit::TestFixture {
 		}
 	}
 
-	void EraseTest1(ValueStrategy strategy, int32 maxNumber)
+	void _FindTest(ValueStrategy strategy, int32 maxNumber)
 	{
 		TestClass v;
-		Fill(v, strategy, maxNumber);
-		for (int32 i = maxNumber - 1; i >= 0; i--) {
-			int32 index = rand() % (i + 1);
-			v.Erase(index);
-		}
-	}
-
-	void EraseTest2(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		Fill(v, strategy, maxNumber);
-		for (int32 i = maxNumber - 1; i >= 0; i--) {
-			int32 index = rand() % (i + 1);
-			v.Erase(v.IteratorForIndex(index));
-		}
-	}
-
-	void MakeEmptyTest(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		v.MakeEmpty();
-		Fill(v, strategy, maxNumber);
-		v.MakeEmpty();
-		v.MakeEmpty();
-	}
-
-	void IndexAccessTest(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		Fill(v, strategy, maxNumber);
-		const TestClass& cv = v;
-		for (int32 i = 0; i < maxNumber; i++) {
-			CPPUNIT_ASSERT(v[i] == cv[i]);
-			CPPUNIT_ASSERT(v.ElementAt(i) == cv.ElementAt(i));
-		}
-	}
-
-	void FindTest(ValueStrategy strategy, int32 maxNumber)
-	{
-		TestClass v;
-		Fill(v, strategy, maxNumber);
+		_Fill(v, strategy, maxNumber);
 		// find the values in the vector
 		const TestClass& cv = v;
 		for (int32 i = 0; i < maxNumber; i++) {
@@ -691,10 +601,147 @@ class VectorTest : public CppUnit::TestFixture {
 		}
 	}
 
-	void IteratorTest(ValueStrategy strategy, int32 maxNumber)
+public:
+	void Constructor0ElementsTest()
+	{
+		Vector<Value> vector(0);
+		CPPUNIT_ASSERT(vector.Count() == 0);
+		CPPUNIT_ASSERT(vector.IsEmpty());
+		CPPUNIT_ASSERT(vector.GetCapacity() > 0);
+	}
+
+	void Constructor100ElementsTest()
+	{
+		Vector<Value> vector(100);
+		CPPUNIT_ASSERT(vector.Count() == 0);
+		CPPUNIT_ASSERT(vector.IsEmpty());
+		CPPUNIT_ASSERT(vector.GetCapacity() == 100);
+	}
+
+	void PushPopFrontTest(int32 maxNumber)
+	{
+		ValueStrategy strategy = ValueStrategy();
+		TestClass v;
+		for (int32 i = 0; i < maxNumber; i++)
+			v.PushFront(strategy.Generate());
+		for (int32 i = 0; i < maxNumber / 2; i++)
+			v.PopFront();
+		for (int32 i = 0; i < maxNumber; i++)
+			v.PushFront(strategy.Generate());
+		int32 count = v.Count();
+		for (int32 i = 0; i < count; i++)
+			v.PopFront();
+	}
+
+	void PushPopBackTest(int32 maxNumber)
+	{
+		ValueStrategy strategy = ValueStrategy();
+		TestClass v;
+		for (int32 i = 0; i < maxNumber; i++)
+			v.PushBack(strategy.Generate());
+		for (int32 i = 0; i < maxNumber / 2; i++)
+			v.PopBack();
+		for (int32 i = 0; i < maxNumber; i++)
+			v.PushBack(strategy.Generate());
+		int32 count = v.Count();
+		for (int32 i = 0; i < count; i++)
+			v.PopBack();
+	}
+
+	void InsertAfterIndexTest(int32 maxNumber)
+	{
+		ValueStrategy strategy = ValueStrategy();
+		TestClass v;
+		for (int32 i = 0; i < maxNumber; i++) {
+			int32 index = rand() % (i + 1);
+			v.Insert(strategy.Generate(), index);
+		}
+	}
+
+	void InsertAfterIteratorTest(int32 maxNumber)
+	{
+		ValueStrategy strategy = ValueStrategy();
+		TestClass v;
+		for (int32 i = 0; i < maxNumber; i++) {
+			int32 index = rand() % (i + 1);
+			v.Insert(strategy.Generate(), v.IteratorForIndex(index));
+		}
+	}
+
+	void RemoveTest(int32 maxNumber)
+	{
+		_RemoveTest(ValueStrategy(), maxNumber);
+	}
+
+	void RemoveTestValueStrategy10(int32 maxNumber)
+	{
+		_RemoveTest(ValueStrategy(10), maxNumber);
+	}
+
+	void RemoveTestValueStrategy20(int32 maxNumber)
+	{
+		_RemoveTest(ValueStrategy(20), maxNumber);
+	}
+
+	void EraseIndexTest(int32 maxNumber)
 	{
 		TestClass v;
-		Fill(v, strategy, maxNumber);
+		_Fill(v, ValueStrategy(), maxNumber);
+		for (int32 i = maxNumber - 1; i >= 0; i--) {
+			int32 index = rand() % (i + 1);
+			v.Erase(index);
+		}
+	}
+
+	void EraseIteratorTest(int32 maxNumber)
+	{
+		TestClass v;
+		_Fill(v, ValueStrategy(), maxNumber);
+		for (int32 i = maxNumber - 1; i >= 0; i--) {
+			int32 index = rand() % (i + 1);
+			v.Erase(v.IteratorForIndex(index));
+		}
+	}
+
+	void MakeEmptyTest(int32 maxNumber)
+	{
+		TestClass v;
+		v.MakeEmpty();
+		_Fill(v, ValueStrategy(), maxNumber);
+		v.MakeEmpty();
+		v.MakeEmpty();
+	}
+
+	void IndexAccessTest(int32 maxNumber)
+	{
+		TestClass v;
+		_Fill(v, ValueStrategy(), maxNumber);
+		const TestClass& cv = v;
+		for (int32 i = 0; i < maxNumber; i++) {
+			CPPUNIT_ASSERT(v[i] == cv[i]);
+			CPPUNIT_ASSERT(v.ElementAt(i) == cv.ElementAt(i));
+		}
+	}
+
+	void FindTest(int32 maxNumber)
+	{
+		_FindTest(ValueStrategy(), maxNumber);
+	}
+
+	void FindTestValueStrategy10(int32 maxNumber)
+	{
+		_FindTest(ValueStrategy(10), maxNumber);
+	}
+
+	void FindTestValueStrategy50(int32 maxNumber)
+	{
+		_FindTest(ValueStrategy(50), maxNumber);
+	}
+
+	void IteratorTest(int32 maxNumber)
+	{
+		TestClass v;
+		_Fill(v, ValueStrategy(), maxNumber);
 		const TestClass& cv = v;
 		typename TestClass::Iterator it = v.Begin();
 		typename TestClass::ConstIterator cit = cv.Begin();
@@ -719,85 +766,6 @@ class VectorTest : public CppUnit::TestFixture {
 		CPPUNIT_ASSERT(!v.Null());
 		CPPUNIT_ASSERT(!cv.Null());
 	}
-
-public:
-	void Constructor100ElementsTest()
-	{
-		Vector<Value> vector(100);
-		CPPUNIT_ASSERT(vector.Count() == 0);
-		CPPUNIT_ASSERT(vector.IsEmpty());
-		CPPUNIT_ASSERT(vector.GetCapacity() == 100);
-	}
-
-	void Constructor0ElementsTest()
-	{
-		Vector<Value> vector(0);
-		CPPUNIT_ASSERT(vector.Count() == 0);
-		CPPUNIT_ASSERT(vector.IsEmpty());
-		CPPUNIT_ASSERT(vector.GetCapacity() > 0);
-	}
-
-	void PushPopFront30ElementsTest() { PushPopFrontTest(ValueStrategy(), 30); }
-	void PushPopFront200ElementsTest() { PushPopFrontTest(ValueStrategy(), 200); }
-	void PushPopBack30ElementsTest() { PushPopBackTest(ValueStrategy(), 30); }
-	void PushPopBack200ElementsTest() { PushPopBackTest(ValueStrategy(), 200); }
-
-	void Insert30ElementsTest()
-	{
-		InsertTest1(ValueStrategy(), 30);
-		InsertTest2(ValueStrategy(), 30);
-	}
-
-	void Insert200ElementsTest()
-	{
-		InsertTest1(ValueStrategy(), 200);
-		InsertTest2(ValueStrategy(), 200);
-	}
-
-	void Remove30ElementsTest()
-	{
-		RemoveTest(ValueStrategy(), 30);
-		RemoveTest(ValueStrategy(10), 30);
-	}
-
-	void Remove200ElementsTest()
-	{
-		RemoveTest(ValueStrategy(), 200);
-		RemoveTest(ValueStrategy(20), 200);
-	}
-
-	void Erase30ElementsTest()
-	{
-		EraseTest1(ValueStrategy(), 30);
-		EraseTest2(ValueStrategy(), 30);
-	}
-
-	void Erase200ElementsTest()
-	{
-		EraseTest1(ValueStrategy(), 200);
-		EraseTest2(ValueStrategy(), 200);
-	}
-
-	void MakeEmpty30ElementsTest() { MakeEmptyTest(ValueStrategy(), 30); }
-	void MakeEmpty200ElementsTest() { MakeEmptyTest(ValueStrategy(), 200); }
-	void IndexAccess300ElementsTest() { IndexAccessTest(ValueStrategy(), 300); }
-	void IndexAccess2000ElementsTest() { IndexAccessTest(ValueStrategy(), 2000); }
-
-	void Find30ElementsTest()
-	{
-		FindTest(ValueStrategy(), 30);
-		FindTest(ValueStrategy(10), 30);
-	}
-
-	void Find200ElementsTest()
-	{
-		FindTest(ValueStrategy(), 200);
-		FindTest(ValueStrategy(50), 200);
-	}
-
-	void Iterator0ElementsTest() { IteratorTest(ValueStrategy(), 0); }
-	void Iterator300ElementsTest() { IteratorTest(ValueStrategy(), 300); }
-	void Iterator2000ElementsTest() { IteratorTest(ValueStrategy(), 2000); }
 };
 
 

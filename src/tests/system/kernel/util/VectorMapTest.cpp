@@ -550,24 +550,15 @@ template<class TestStrategy>
 class VectorMapTest : public CppUnit::TestFixture {
 	CPPUNIT_TEST_SUITE(VectorMapTest);
 	CPPUNIT_TEST(ConstructorTest);
-	CPPUNIT_TEST(Insert30ElementsTest);
-	CPPUNIT_TEST(Insert200ElementsTest);
-	CPPUNIT_TEST(Put30ElementsTest);
-	CPPUNIT_TEST(Put200ElementsTest);
-	CPPUNIT_TEST(Get30ElementsTest);
-	CPPUNIT_TEST(Get200ElementsTest);
-	CPPUNIT_TEST(Remove30ElementsTest);
-	CPPUNIT_TEST(Remove200ElementsTest);
-	CPPUNIT_TEST(Erase30ElementsTest);
-	CPPUNIT_TEST(Erase200ElementsTest);
-	CPPUNIT_TEST(MakeEmpty30ElementsTest);
-	CPPUNIT_TEST(MakeEmpty200ElementsTest);
-	CPPUNIT_TEST(Find30ElementsTest);
-	CPPUNIT_TEST(Find200ElementsTest);
-	CPPUNIT_TEST(FindClose30ElementsTest);
-	CPPUNIT_TEST(FindClose200ElementsTest);
-	CPPUNIT_TEST(Iterator30ElementsTest);
-	CPPUNIT_TEST(Iterator200ElementsTest);
+	CPPUNIT_TEST_PARAMETERIZED(InsertTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(PutTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(GetTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(RemoveTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(EraseTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(MakeEmptyTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(FindTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(FindCloseTest, 30, 200);
+	CPPUNIT_TEST_PARAMETERIZED(IteratorTest, 30, 200);
 	CPPUNIT_TEST_SUITE_END();
 
 	typedef typename TestStrategy::EntryStrategy	EntryStrategy;
@@ -577,6 +568,30 @@ class VectorMapTest : public CppUnit::TestFixture {
 	typedef typename TestStrategy::MyMap			MyMap;
 	typedef typename TestClass::Iterator			Iterator;
 	typedef typename TestClass::ConstIterator		ConstIterator;
+
+	void _Fill(TestClass& v, EntryStrategy strategy, int32 maxNumber)
+	{
+		typedef typename EntryStrategy::Key Key;
+		typedef typename EntryStrategy::Value Value;
+		v.SetChecking(false);
+		for (int32 i = 0; v.Count() < maxNumber; i++) {
+			Key key;
+			Value value;
+			strategy.Generate(key, value);
+			v.Put(key, value);
+		}
+		v.SetChecking(true);
+		v.Check();
+	}
+
+public:
+	void ConstructorTest()
+	{
+		MyMap v1;
+		CPPUNIT_ASSERT(v1.Count() == 0);
+		CPPUNIT_ASSERT(v1.IsEmpty());
+	}
+
 
 	void InsertTest(int32 maxNumber)
 	{
@@ -606,7 +621,7 @@ class VectorMapTest : public CppUnit::TestFixture {
 	{
 		EntryStrategy entryStrategy;
 		TestClass v;
-		Fill(v, entryStrategy, maxNumber);
+		_Fill(v, entryStrategy, maxNumber);
 		const TestClass& cv = v;
 		// find the keys in the map
 		for (int32 i = 0; i < maxNumber; i++) {
@@ -618,26 +633,11 @@ class VectorMapTest : public CppUnit::TestFixture {
 		}
 	}
 
-	void Fill(TestClass& v, EntryStrategy strategy, int32 maxNumber)
-	{
-		typedef typename EntryStrategy::Key Key;
-		typedef typename EntryStrategy::Value Value;
-		v.SetChecking(false);
-		for (int32 i = 0; v.Count() < maxNumber; i++) {
-			Key key;
-			Value value;
-			strategy.Generate(key, value);
-			v.Put(key, value);
-		}
-		v.SetChecking(true);
-		v.Check();
-	}
-
 	void RemoveTest(int32 maxNumber)
 	{
 		EntryStrategy entryStrategy;
 		TestClass v;
-		Fill(v, entryStrategy, maxNumber);
+		_Fill(v, entryStrategy, maxNumber);
 		while (v.Count() > 0) {
 			int32 index = rand() % (v.Count());
 			Key key = v.IteratorForIndex(index)->Key();
@@ -650,7 +650,7 @@ class VectorMapTest : public CppUnit::TestFixture {
 	{
 		EntryStrategy entryStrategy;
 		TestClass v;
-		Fill(v, entryStrategy, maxNumber);
+		_Fill(v, entryStrategy, maxNumber);
 		for (int32 i = maxNumber - 1; i >= 0; i--) {
 			int32 index = rand() % (i + 1);
 			v.Erase(v.IteratorForIndex(index));
@@ -662,7 +662,7 @@ class VectorMapTest : public CppUnit::TestFixture {
 		EntryStrategy entryStrategy;
 		TestClass v;
 		v.MakeEmpty();
-		Fill(v, entryStrategy, maxNumber);
+		_Fill(v, entryStrategy, maxNumber);
 		v.MakeEmpty();
 		v.MakeEmpty();
 	}
@@ -671,7 +671,7 @@ class VectorMapTest : public CppUnit::TestFixture {
 	{
 		EntryStrategy entryStrategy;
 		TestClass v;
-		Fill(v, entryStrategy, maxNumber);
+		_Fill(v, entryStrategy, maxNumber);
 		const TestClass& cv = v;
 		// find the values in the set
 		for (int32 i = 0; i < maxNumber; i++) {
@@ -703,7 +703,7 @@ class VectorMapTest : public CppUnit::TestFixture {
 	{
 		EntryStrategy entryStrategy;
 		TestClass v;
-		Fill(v, entryStrategy, maxNumber);
+		_Fill(v, entryStrategy, maxNumber);
 		const TestClass& cv = v;
 		// find the values in the set
 		for (int32 i = 0; i < maxNumber; i++) {
@@ -753,7 +753,7 @@ class VectorMapTest : public CppUnit::TestFixture {
 	{
 		EntryStrategy entryStrategy;
 		TestClass v;
-		Fill(v, entryStrategy, maxNumber);
+		_Fill(v, entryStrategy, maxNumber);
 		const TestClass& cv = v;
 		Iterator it = v.Begin();
 		ConstIterator cit = cv.Begin();
@@ -792,33 +792,6 @@ class VectorMapTest : public CppUnit::TestFixture {
 		CPPUNIT_ASSERT(!v.Null());
 		CPPUNIT_ASSERT(!cv.Null());
 	}
-
-public:
-	void ConstructorTest()
-	{
-		MyMap v1;
-		CPPUNIT_ASSERT(v1.Count() == 0);
-		CPPUNIT_ASSERT(v1.IsEmpty());
-	}
-
-	void Put30ElementsTest() { PutTest(30); }
-	void Put200ElementsTest() { PutTest(200); }
-	void Get30ElementsTest() { GetTest(30); }
-	void Get200ElementsTest() { GetTest(200); }
-	void Insert30ElementsTest() { InsertTest(30); }
-	void Insert200ElementsTest() { InsertTest(200); }
-	void Remove30ElementsTest() { RemoveTest(30); }
-	void Remove200ElementsTest() { RemoveTest(200); }
-	void Erase30ElementsTest() { EraseTest(30); }
-	void Erase200ElementsTest() { EraseTest(200); }
-	void MakeEmpty30ElementsTest() { MakeEmptyTest(30); }
-	void MakeEmpty200ElementsTest() { MakeEmptyTest(200); }
-	void Find30ElementsTest() { FindTest(30); }
-	void Find200ElementsTest() { FindTest(200); }
-	void FindClose30ElementsTest() { FindCloseTest(30); }
-	void FindClose200ElementsTest() { FindCloseTest(200); }
-	void Iterator30ElementsTest() { IteratorTest(30); }
-	void Iterator200ElementsTest() { IteratorTest(200); }
 };
 
 
