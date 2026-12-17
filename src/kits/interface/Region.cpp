@@ -29,7 +29,6 @@ BRegion::BRegion()
 	fBounds((clipping_rect){ 0, 0, 0, 0 }),
 	fData(NULL)
 {
-	_SetSize(kDataBlockSize);
 }
 
 
@@ -496,13 +495,20 @@ BRegion::_SetSize(int32 newSize)
 	if (newSize == fDataSize)
 		return true;
 
+	if (newSize == 1 && fData == NULL) {
+		fData = &fBounds;
+		fDataSize = 1;
+		return true;
+	}
+
 	// align newSize to multiple of kDataBlockSize
 	newSize = ((newSize + kDataBlockSize - 1) / kDataBlockSize) * kDataBlockSize;
 
 	if (newSize > 0) {
 		if (fData == &fBounds) {
 			fData = (clipping_rect*)malloc(newSize * sizeof(clipping_rect));
-			fData[0] = fBounds;
+			if (fData != NULL)
+				fData[0] = fBounds;
 		} else if (fData) {
 			clipping_rect* resizedData = (clipping_rect*)realloc(fData,
 				newSize * sizeof(clipping_rect));
