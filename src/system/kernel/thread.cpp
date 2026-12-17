@@ -1007,7 +1007,7 @@ thread_create_thread(const ThreadCreationAttributes& attributes, bool kernel)
 			(int32)THREAD_MIN_SET_PRIORITY);
 	thread->priority = std::min(thread->priority,
 			(int32)THREAD_MAX_SET_PRIORITY);
-	thread->state = B_THREAD_SUSPENDED;
+	thread->state = THREAD_STATE_BIRTH;
 
 	thread->sig_block_mask = attributes.signal_mask;
 
@@ -1635,12 +1635,11 @@ make_thread_resumed(int argc, char **argv)
 		if (thread->id != id)
 			continue;
 
-		if (thread->state == B_THREAD_SUSPENDED || thread->state == B_THREAD_ASLEEP
-				|| thread->state == B_THREAD_WAITING) {
+		if (thread->state != B_THREAD_READY && thread->state != B_THREAD_RUNNING) {
 			scheduler_enqueue_in_run_queue(thread);
 			kprintf("thread %" B_PRId32 " resumed\n", thread->id);
 		} else
-			kprintf("thread %" B_PRId32 " is already running\n", thread->id);
+			kprintf("thread %" B_PRId32 " is not blocked or suspended\n", thread->id);
 		found = true;
 		break;
 	}
@@ -1714,6 +1713,9 @@ state_to_text(Thread *thread, int32 state)
 
 		case B_THREAD_SUSPENDED:
 			return "suspended";
+
+		case THREAD_STATE_BIRTH:
+			return "birth";
 
 		case THREAD_STATE_FREE_ON_RESCHED:
 			return "death";
@@ -3621,22 +3623,18 @@ thread_resume_thread(thread_id id, bool kernel)
 		return B_NOT_ALLOWED;
 
 	InterruptsSpinLocker locker(thread->scheduler_lock);
-	if (thread->state != B_THREAD_SUSPENDED)
-		return B_BAD_THREAD_STATE;
 
-	if (thread->last_time == 0) {
-		// The thread has never been run before. Resume it directly.
+	if (thread->state == THREAD_STATE_BIRTH) {
+		// The thread has never been run before: we can enqueue it directly.
 		scheduler_enqueue_in_run_queue(thread);
 		return B_OK;
 	}
 
-	// Set SIGNALS_PENDING at the same time as DONT_RESTART_SYSCALL, in case
-	// the thread gets resumed before the SIGCONT is delivered.
-	atomic_or(&thread->flags, THREAD_FLAGS_SIGNALS_PENDING
-		| THREAD_FLAGS_DONT_RESTART_SYSCALL);
-
 	locker.Unlock();
-	return thread_send_signal(id, SIGCONT, SI_USER, B_OK, kernel);
+
+	// suspend_thread() combined with resume_thread() must interrupt
+	// waiting threads, hence the internal SIGNAL_CONTINUE_THREAD.
+	return thread_send_signal(id, SIGNAL_CONTINUE_THREAD, SI_USER, B_OK, kernel);
 }
 
 

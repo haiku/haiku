@@ -448,7 +448,7 @@ thread_continue(Thread* thread)
 	cpu_status state = disable_interrupts();
 	acquire_spinlock(&thread->scheduler_lock);
 
-	if (thread->state == B_THREAD_SUSPENDED)
+	if (thread->state == B_THREAD_SUSPENDED || thread->state == THREAD_STATE_BIRTH)
 		scheduler_enqueue_in_run_queue(thread);
 
 	release_spinlock(&thread->scheduler_lock);

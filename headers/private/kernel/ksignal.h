@@ -42,6 +42,9 @@ using BKernel::Thread;
 	// Non-blockable.
 #define SIGNAL_CANCEL_THREAD	63
 	// Cancel a thread. Non-blockable.
+#define SIGNAL_CONTINUE_THREAD	64
+	// Continue a thread. Used by resume_thread(). Non-blockable, prevents
+	// syscall restart.
 
 
 struct signal_frame_data {

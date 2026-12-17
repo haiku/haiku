@@ -30,8 +30,8 @@
 
 
 enum additional_thread_state {
-	THREAD_STATE_FREE_ON_RESCHED = 7, // free the thread structure upon reschedule
-//	THREAD_STATE_BIRTH	// thread is being created
+	THREAD_STATE_BIRTH = 7,			// thread is being created
+	THREAD_STATE_FREE_ON_RESCHED,	// free the thread structure upon reschedule
 };
 
 #define THREAD_MIN_SET_PRIORITY				B_LOWEST_ACTIVE_PRIORITY
