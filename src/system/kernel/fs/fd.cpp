@@ -25,6 +25,7 @@
 #include <syscall_restart.h>
 #include <slab/Slab.h>
 #include <util/AutoLock.h>
+#include <util/atomic.h>
 #include <util/iovec_support.h>
 #include <vfs.h>
 #include <wait_for_objects.h>
@@ -181,15 +182,46 @@ new_fd(struct io_context* context, struct file_descriptor* descriptor)
 void
 put_fd(struct file_descriptor* descriptor)
 {
-	int32 previous = atomic_add(&descriptor->ref_count, -1);
-
 	TFD(PutFD(descriptor));
-
 	TRACE(("put_fd(descriptor = %p [ref = %" B_PRId32 ", cookie = %p])\n",
 		descriptor, descriptor->ref_count, descriptor->cookie));
 
+	if ((descriptor->open_mode & O_DISCONNECTED) != 0
+			&& descriptor->ops != NULL) {
+		// The descriptor has been disconnected, but not yet closed.
+		// That must be done when nobody is accessing it, which will be
+		// when its open_count equals its ref_count. But after we release
+		// our reference, it could be freed at any time. So we must
+		// decrement its reference using test_and_set.
+		while (true) {
+			int32 oldCount = atomic_get(&descriptor->ref_count);
+			if (descriptor->open_count == (oldCount - 1)) {
+				// It's now up to us to close the descriptor.
+				break;
+			}
+
+			if (atomic_test_and_set(&descriptor->ref_count, oldCount - 1,
+					oldCount) == oldCount)
+				return;
+		}
+
+		// We could still race with other threads, so clear the ops atomically.
+		fd_ops* ops = atomic_pointer_get_and_set(&descriptor->ops, (fd_ops*)NULL);
+		if (ops != NULL) {
+			if (ops->fd_close != NULL)
+				ops->fd_close(descriptor);
+			if (ops->fd_free != NULL)
+				ops->fd_free(descriptor);
+
+			descriptor->u.vnode = NULL;
+
+			// the file descriptor is kept intact, so that it's not
+			// reused until someone explicitly closes it
+		}
+	}
+
 	// free the descriptor if we don't need it anymore
-	if (previous == 1) {
+	if (atomic_add(&descriptor->ref_count, -1) == 1) {
 		ASSERT(descriptor->open_count <= 0);
 
 		// free the underlying object
@@ -197,24 +229,6 @@ put_fd(struct file_descriptor* descriptor)
 			descriptor->ops->fd_free(descriptor);
 
 		object_cache_free(sFileDescriptorCache, descriptor, 0);
-	} else if ((descriptor->open_mode & O_DISCONNECTED) != 0
-			&& previous - 1 == descriptor->open_count
-			&& descriptor->ops != NULL) {
-		// the descriptor has been disconnected - it cannot
-		// be accessed anymore, let's close it (no one is
-		// currently accessing this descriptor)
-
-		if (descriptor->ops->fd_close)
-			descriptor->ops->fd_close(descriptor);
-		if (descriptor->ops->fd_free)
-			descriptor->ops->fd_free(descriptor);
-
-		// prevent this descriptor from being closed/freed again
-		descriptor->ops = NULL;
-		descriptor->u.vnode = NULL;
-
-		// the file descriptor is kept intact, so that it's not
-		// reused until someone explicitly closes it
 	}
 }
 
