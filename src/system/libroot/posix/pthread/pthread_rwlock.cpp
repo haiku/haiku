@@ -1,6 +1,6 @@
 /*
- * Copyright 2022, Haiku, Inc. All rights reserved.
- * Copyright 2008, Ingo Weinhold, ingo_weinhold@gmx.de.
+ * Copyright 2008-2011, Ingo Weinhold, ingo_weinhold@gmx.de.
+ * Copyright 2022-2026, Haiku, Inc. All rights reserved.
  * Distributed under the terms of the MIT License.
  */
 
@@ -19,7 +19,6 @@
 
 #include "pthread_private.h"
 
-#define MAX_READER_COUNT	1000000
 
 #define RWLOCK_FLAG_SHARED	0x01
 
@@ -49,11 +48,13 @@ struct SharedRWLock {
 	int32_t		owner;
 	int32_t		sem;
 
+	static const int32_t kMaxReaderCount = 1000000;
+
 	status_t Init()
 	{
 		flags = RWLOCK_FLAG_SHARED;
 		owner = -1;
-		sem = create_sem(MAX_READER_COUNT, "pthread rwlock");
+		sem = create_sem(kMaxReaderCount, "pthread rwlock");
 
 		return sem >= 0 ? B_OK : EAGAIN;
 	}
@@ -78,7 +79,7 @@ struct SharedRWLock {
 	{
 		status_t status;
 		do {
-			status = acquire_sem_etc(sem, MAX_READER_COUNT, flags, timeout);
+			status = acquire_sem_etc(sem, kMaxReaderCount, flags, timeout);
 		} while (status == B_INTERRUPTED);
 		if (status == B_OK)
 			owner = find_thread(NULL);
@@ -89,7 +90,7 @@ struct SharedRWLock {
 	{
 		if (find_thread(NULL) == owner) {
 			owner = -1;
-			return release_sem_etc(sem, MAX_READER_COUNT, 0);
+			return release_sem_etc(sem, kMaxReaderCount, 0);
 		} else
 			return release_sem(sem);
 	}
@@ -98,23 +99,28 @@ struct SharedRWLock {
 
 struct LocalRWLock {
 	uint32_t	flags;
-	int32_t		owner;
+	int32_t		holder;
 	int32_t		mutex;
-	int32_t		unused;
-	int32_t		reader_count;
-	int32_t		writer_count;
-		// Note, that reader_count and writer_count are not used the same way.
-		// writer_count includes the write lock owner as well as waiting
-		// writers. reader_count includes read lock owners only.
+	int32_t		count;
+	int32_t		_unused;
+	int16_t		active_readers;
+					// only > 0 while a writer is waiting
+	int16_t		pending_readers;
+					// Number of readers that have already
+					// incremented "count", but have not yet started
+					// to wait at the time the last writer unlocked.
 	WaiterList	waiters;
+
+	static const int32_t kWriterCountBase = 0x10000;
 
 	status_t Init()
 	{
 		flags = 0;
-		owner = -1;
+		holder = -1;
 		mutex = 0;
-		reader_count = 0;
-		writer_count = 0;
+		count = 0;
+		active_readers = 0;
+		pending_readers = 0;
 		new(&waiters) WaiterList;
 
 		return B_OK;
@@ -123,13 +129,14 @@ struct LocalRWLock {
 	status_t Destroy()
 	{
 		Locker locker(this);
-		if (reader_count > 0 || waiters.Head() != NULL || writer_count > 0)
+		if (count > 0 || waiters.Head() != NULL)
 			return EBUSY;
 		return B_OK;
 	}
 
 	bool StructureLock()
 	{
+		// Enter critical section: lock the mutex
 		const int32 oldValue = atomic_test_and_set((int32*)&mutex, B_USER_MUTEX_LOCKED, 0);
 		if (oldValue != 0) {
 			status_t status;
@@ -145,19 +152,30 @@ struct LocalRWLock {
 
 	void StructureUnlock()
 	{
-		// Exit critical region: unlock the mutex
-		int32 status = atomic_and((int32*)&mutex,
-			~(int32)B_USER_MUTEX_LOCKED);
+		// Exit critical section: unlock the mutex
+		int32 status = atomic_and((int32*)&mutex, ~(int32)B_USER_MUTEX_LOCKED);
 		if ((status & B_USER_MUTEX_WAITING) != 0)
 			_kern_mutex_unblock((int32*)&mutex, 0);
 	}
 
 	status_t ReadLock(uint32 flags, bigtime_t timeout)
 	{
+		int32 oldCount = atomic_add(&count, 1);
+		if (oldCount < kWriterCountBase)
+			return B_OK;
+
 		Locker locker(this);
 
-		if (writer_count == 0) {
-			reader_count++;
+		// The writer that originally had the lock when we called atomic_add() might
+		// already have gone and another writer could have overtaken us. In this
+		// case the original writer set pending_readers, so we know that we don't
+		// have to wait.
+		if (pending_readers > 0) {
+			pending_readers--;
+
+			if (count >= kWriterCountBase)
+				active_readers++;
+
 			return B_OK;
 		}
 
@@ -168,46 +186,85 @@ struct LocalRWLock {
 	{
 		Locker locker(this);
 
-		if (reader_count == 0 && writer_count == 0) {
-			writer_count++;
-			owner = find_thread(NULL);
+		// announce our claim
+		int32 oldCount = atomic_add(&count, kWriterCountBase);
+
+		if (oldCount == 0) {
+			// No-one else held a read or write lock, so it's ours now.
+			holder = find_thread(NULL);
 			return B_OK;
 		}
+
+		// We have to wait. If we're the first writer, note the current reader
+		// count.
+		if (oldCount < kWriterCountBase)
+			active_readers = oldCount - pending_readers;
 
 		return _Wait(true, flags, timeout);
 	}
 
 	status_t Unlock()
 	{
+		if (holder >= 0 && holder == find_thread(NULL))
+			return _WriteUnlock();
+
+		int32 newCount = atomic_add(&count, -1) - 1;
+		if (newCount < kWriterCountBase)
+			return B_OK;
+
 		Locker locker(this);
 
-		if (find_thread(NULL) == owner) {
-			writer_count--;
-			owner = -1;
-		} else
-			reader_count--;
+		if (--active_readers > 0)
+			return B_OK;
 
 		_Unblock();
-
 		return B_OK;
 	}
 
 private:
+	status_t _WriteUnlock()
+	{
+		Locker locker(this);
+
+		holder = -1;
+
+		int32 newCount = atomic_add(&count, -kWriterCountBase) - kWriterCountBase;
+		if (newCount == 0)
+			return B_OK;
+
+		if (newCount >= kWriterCountBase) {
+			active_readers = 0;
+			_Unblock();
+		} else {
+			// No waiting writer, but there are one or more readers. We will
+			// unblock all waiting readers -- that's the easy part -- and must
+			// also make sure that all readers that haven't entered the critical
+			// section yet, won't start to wait. Otherwise a writer overtaking
+			// such a reader will correctly start to wait, but the reader,
+			// seeing the writer count > 0, would also start to wait. We set
+			// pending_readers to the number of readers that are still expected
+			// to enter the critical section.
+			pending_readers = newCount - _Unblock();
+		}
+		return B_OK;
+	}
+
 	status_t _Wait(bool writer, uint32 flags, bigtime_t timeout)
 	{
-		if (timeout == 0)
-			return B_TIMED_OUT;
-
-		if (writer_count == 1 && owner == find_thread(NULL))
+		if (holder >= 0 && holder == find_thread(NULL)) {
+			atomic_add(&count, writer ? -kWriterCountBase : -1);
 			return EDEADLK;
+		}
+
+		if (timeout == 0) {
+			atomic_add(&count, writer ? -kWriterCountBase : -1);
+			return B_TIMED_OUT;
+		}
 
 		Waiter waiter(writer);
 		waiters.Add(&waiter);
 		waiter.queued = true;
 		waiter.userThread->wait_status = 1;
-
-		if (writer)
-			writer_count++;
 
 		status_t status;
 		do {
@@ -223,62 +280,62 @@ private:
 		// occurred
 		waiters.Remove(&waiter);
 
-		if (writer)
-			writer_count--;
-
-		_Unblock();
-
+		atomic_add(&count, writer ? -kWriterCountBase : -1);
 		return status;
 	}
 
-	void _Unblock()
+	int32_t _Unblock()
 	{
 		// Check whether there any waiting threads at all and whether anyone
 		// has the write lock
 		Waiter* waiter = waiters.Head();
-		if (waiter == NULL || owner >= 0)
-			return;
+		if (waiter == NULL || holder >= 0)
+			return 0;
 
 		// writer at head of queue?
 		if (waiter->writer) {
-			if (reader_count == 0) {
-				waiter->status = B_OK;
-				waiter->queued = false;
-				waiters.Remove(waiter);
-				owner = waiter->thread;
+			if (active_readers > 0 || pending_readers > 0)
+				return 0;
 
-				if (waiter->userThread->wait_status > 0)
-					_kern_unblock_thread(waiter->thread, B_OK);
-			}
-			return;
+			// dequeue writer
+			waiter->status = B_OK;
+			waiter->queued = false;
+			waiters.Remove(waiter);
+			holder = waiter->thread;
+
+			if (waiter->userThread->wait_status > 0)
+				_kern_unblock_thread(waiter->thread, B_OK);
+			return kWriterCountBase;
 		}
 
 		// wake up one or more readers -- we unblock more than one reader at
 		// a time to save trips to the kernel
+		int32_t unblocked = 0;
 		while (!waiters.IsEmpty() && !waiters.Head()->writer) {
 			static const int kMaxReaderUnblockCount = 128;
 			thread_id readers[kMaxReaderUnblockCount];
 			int readerCount = 0;
 
 			while (readerCount < kMaxReaderUnblockCount
-					&& (waiter = waiters.Head()) != NULL
-					&& !waiter->writer) {
+					&& (waiter = waiters.Head()) != NULL && !waiter->writer) {
 				waiter->status = B_OK;
 				waiter->queued = false;
 				waiters.Remove(waiter);
+				unblocked++;
 
-				if (waiter->userThread->wait_status > 0) {
+				if (waiter->userThread->wait_status > 0)
 					readers[readerCount++] = waiter->thread;
-					reader_count++;
-				}
 			}
 
 			if (readerCount > 0)
 				_kern_unblock_threads(readers, readerCount, B_OK);
 		}
+		if (count >= kWriterCountBase)
+			active_readers += unblocked;
+		return unblocked;
 	}
 
-
+private:
 	struct Locking {
 		inline bool Lock(LocalRWLock* lockable)
 		{

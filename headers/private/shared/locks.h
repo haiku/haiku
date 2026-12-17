@@ -37,11 +37,12 @@ void		__mutex_unlock(mutex *lock);
 typedef struct rw_lock {
 	mutex					lock;
 	struct rw_lock_waiter *	waiters;
-	struct rw_lock_waiter *	last_waiter;
+	void*					_unused;
 	thread_id				holder;
-	int32					reader_count;
-	int32					writer_count;
+	int32					count;
 	int32					owner_count;
+	int16					active_readers;
+	int16					pending_readers;
 } rw_lock;
 
 #define RW_LOCK_FLAG_CLONE_NAME			MUTEX_FLAG_CLONE_NAME
