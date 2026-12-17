@@ -47,11 +47,27 @@ struct SymbolLookupInfo {
 struct SymbolLookupCache {
 	SymbolLookupCache(image_t* image)
 		:
-		fTableSize(image->symhash != NULL ? image->symhash[1] : 0),
+		fTableSize(0),
 		fValues(NULL),
 		fDSOs(NULL),
 		fValuesResolved(NULL)
 	{
+		if (image->symhash != NULL) {
+			fTableSize = image->symhash[1];
+		} else if (image->gnuhash.buckets != NULL) {
+			uint32 bucket = 0;
+			for (uint32 i = image->gnuhash.bucket_count - 1; i >= 0; i--) {
+				bucket = image->gnuhash.buckets[i];
+				if (bucket != 0)
+					break;
+			}
+			if (bucket != 0) {
+				uint32* chain0 = image->gnuhash.chain0;
+				while (chain0[bucket++] % 2 == 0)
+					;
+			}
+			fTableSize = bucket;
+		}
 		if (fTableSize > 0) {
 			fValues = (addr_t*)malloc(sizeof(addr_t) * fTableSize);
 			fDSOs = (image_t**)malloc(sizeof(image_t*) * fTableSize);
