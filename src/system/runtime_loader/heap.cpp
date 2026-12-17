@@ -150,9 +150,22 @@ realloc(void* oldBuffer, size_t newSize)
 	if (oldBuffer == newBuffer) {
 		TRACE(("realloc(%p, %lu) old buffer is large enough\n",
 			oldBuffer, newSize));
-	} else {
-		TRACE(("realloc(%p, %lu) -> %p\n", oldBuffer, newSize, newBuffer));
+		return oldBuffer;
 	}
+
+	if (newSize != 0 && newBuffer == NULL) {
+		// try to enlarge heap
+		if (grow_heap(newSize) != B_OK)
+			return NULL;
+
+		newBuffer = sAllocator.Reallocate(oldBuffer, newSize);
+		if (newBuffer == NULL) {
+			TRACE(("no reallocation chunk found after growing the heap\n"));
+			return NULL;
+		}
+	}
+
+	TRACE(("realloc(%p, %lu) -> %p\n", oldBuffer, newSize, newBuffer));
 	return newBuffer;
 }
 
