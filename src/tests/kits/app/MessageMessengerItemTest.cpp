@@ -94,7 +94,13 @@ struct MessengerAssertPolicy {
 typedef
 MessageItemTest<BMessenger, B_MESSENGER_TYPE, MessengerFuncPolicy,
 		MessengerInitPolicy, MessengerAssertPolicy>
-	MessageMessengerItemTest;
+	MessengerItemTest;
+
+
+class MessageMessengerItemTest : public MessengerItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageMessengerItemTest, MessengerItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageMessengerItemTest, getTestSuiteName());

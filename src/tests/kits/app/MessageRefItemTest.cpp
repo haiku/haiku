@@ -140,7 +140,13 @@ struct RefAssertPolicy {
 
 typedef
 MessageItemTest<entry_ref, B_REF_TYPE, RefFuncPolicy, RefInitPolicy, RefAssertPolicy>
-	MessageRefItemTest;
+	RefItemTest;
+
+
+class MessageRefItemTest : public RefItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageRefItemTest, RefItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 // CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageRefItemTest, getTestSuiteName());

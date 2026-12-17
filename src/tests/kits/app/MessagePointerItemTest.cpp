@@ -76,7 +76,13 @@ struct PointerAssertPolicy {
 typedef
 MessageItemTest<const void*, B_POINTER_TYPE, PointerFuncPolicy,
 		PointerInitPolicy, PointerAssertPolicy>
-	MessagePointerItemTest;
+	PointerItemTest;
+
+
+class MessagePointerItemTest : public PointerItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessagePointerItemTest, PointerItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessagePointerItemTest, getTestSuiteName());

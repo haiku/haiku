@@ -188,7 +188,13 @@ template<> struct MessageItemComparePolicy<BMessage> {
 typedef
 MessageItemTest<BMessage, B_MESSAGE_TYPE, MessageFuncPolicy, MessageInitPolicy,
 		MessageAssertPolicy>
-	MessageMessageItemTest;
+	BMessageItemTest;
+
+
+class MessageMessageItemTest : public BMessageItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageMessageItemTest, BMessageItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageMessageItemTest, getTestSuiteName());

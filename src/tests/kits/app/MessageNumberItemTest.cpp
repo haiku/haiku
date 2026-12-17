@@ -106,19 +106,43 @@ MessageItemFuncPolicy<int64, &BMessage::AddInt64, &BMessage::FindInt64,
 typedef
 MessageItemTest<int8, B_INT8_TYPE, Int8FuncPolicy, Int8InitPolicy,
 		Int8AssertPolicy>
-	MessageInt8ItemTest;
+	Int8ItemTest;
+
+
+class MessageInt8ItemTest : public Int8ItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageInt8ItemTest, Int8ItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 typedef
 MessageItemTest<int16, B_INT16_TYPE, Int16FuncPolicy, Int16InitPolicy,
 		Int16AssertPolicy>
-	MessageInt16ItemTest;
+	Int16ItemTest;
+
+
+class MessageInt16ItemTest : public Int16ItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageInt16ItemTest, Int16ItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 typedef
 MessageItemTest<int32, B_INT32_TYPE, Int32FuncPolicy, Int32InitPolicy,
 		Int32AssertPolicy>
-	MessageInt32ItemTest;
+	Int32ItemTest;
+
+
+class MessageInt32ItemTest : public Int32ItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageInt32ItemTest, Int32ItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 typedef
 MessageItemTest<int64, B_INT64_TYPE, Int64FuncPolicy, Int64InitPolicy,
 		Int64AssertPolicy>
-	MessageInt64ItemTest;
+	Int64ItemTest;
+
+
+class MessageInt64ItemTest : public Int64ItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageInt64ItemTest, Int64ItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageInt8ItemTest, getTestSuiteName());
@@ -188,11 +212,25 @@ struct DoubleAssertPolicy {
 typedef
 MessageItemTest<float, B_FLOAT_TYPE, FloatFuncPolicy, FloatInitPolicy,
 		FloatAssertPolicy>
-	MessageFloatItemTest;
+	FloatItemTest;
+
+
+class MessageFloatItemTest : public FloatItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageFloatItemTest, FloatItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
+
+
 typedef
 MessageItemTest<double, B_DOUBLE_TYPE, DoubleFuncPolicy,
 		DoubleInitPolicy, DoubleAssertPolicy>
-	MessageDoubleItemTest;
+	DoubleItemTest;
+
+
+class MessageDoubleItemTest : public DoubleItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageDoubleItemTest, DoubleItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageFloatItemTest, getTestSuiteName());

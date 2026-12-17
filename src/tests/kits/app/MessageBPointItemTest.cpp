@@ -43,7 +43,13 @@ MessageItemFuncPolicy<BPoint, &BMessage::AddPoint, &BMessage::FindPoint,
 typedef
 MessageItemTest<BPoint, B_POINT_TYPE, PointFuncPolicy, PointInitPolicy,
 		PointAssertPolicy>
-	MessageBPointItemTest;
+	BPointItemTest;
+
+
+class MessageBPointItemTest : public BPointItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageBPointItemTest, BPointItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 std::ostream&

@@ -159,7 +159,13 @@ struct FlattenableAssertPolicy {
 typedef
 MessageItemTest<MyFlattenableType, MY_FLATTENABLE_TYPE, FlattenableFuncPolicy,
 		FlattenableInitPolicy, FlattenableAssertPolicy>
-	MessageFlattenableItemTest;
+	FlattenableItemTest;
+
+
+class MessageFlattenableItemTest : public FlattenableItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageFlattenableItemTest, FlattenableItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageFlattenableItemTest, getTestSuiteName());

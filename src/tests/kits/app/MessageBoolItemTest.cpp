@@ -91,7 +91,13 @@ MessageItemFuncPolicy<bool, &BMessage::AddBool, &BMessage::FindBool,
 typedef
 MessageItemTest<bool, B_BOOL_TYPE, BoolFuncPolicy, BoolInitPolicy,
 		BoolAssertPolicy>
-	MessageBoolItemTest;
+	BoolItemTest;
+
+
+class MessageBoolItemTest : public BoolItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageBoolItemTest, BoolItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageBoolItemTest, getTestSuiteName());

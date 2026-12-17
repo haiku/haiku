@@ -44,7 +44,13 @@ MessageItemFuncPolicy<BRect, &BMessage::AddRect, &BMessage::FindRect,
 typedef
 MessageItemTest<BRect, B_RECT_TYPE, BRectFuncPolicy, BRectInitPolicy,
 		BRectAssertPolicy>
-	MessageBRectItemTest;
+	BRectItemTest;
+
+
+class MessageBRectItemTest : public BRectItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageBRectItemTest, BRectItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 std::ostream&

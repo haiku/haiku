@@ -164,11 +164,25 @@ MessageItemFuncPolicy<const char*, &BMessage::AddString, &BMessage::FindString,
 typedef
 MessageItemTest<BString, B_STRING_TYPE, BStringFuncPolicy, BStringInitPolicy,
 		BStringAssertPolicy>
-	MessageBStringItemTest;
+	BStringItemTest;
+
+
+class MessageBStringItemTest : public BStringItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageBStringItemTest, BStringItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
+
+
 typedef
 MessageItemTest<const char*, B_STRING_TYPE, CStringFuncPolicy, CStringInitPolicy,
 		CStringAssertPolicy, CStringComparePolicy>
-	MessageCStringItemTest;
+	CStringItemTest;
+
+
+class MessageCStringItemTest : public CStringItemTest {
+	CPPUNIT_TEST_SUB_SUITE(MessageCStringItemTest, CStringItemTest);
+	CPPUNIT_TEST_SUITE_END();
+};
 
 
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MessageBStringItemTest, getTestSuiteName());
