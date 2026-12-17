@@ -380,8 +380,7 @@ dosfs_identify_partition(int fd, partition_data* partition, void** _cookie)
 		return status;
 
 	// partially set up a msdosfsmount, enough to read the volume label from the root directory
-	msdosfsmount dummyVolume;
-	dummyVolume.pm_mountp = NULL;
+	msdosfsmount dummyVolume = {};
 	switch (type) {
 		case fat12:
 			dummyVolume.pm_fatmask = FAT12_MASK;
