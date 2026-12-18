@@ -5,7 +5,11 @@
 #ifndef	_USERLAND_FS_RECURSIVE_LOCK_H
 #define	_USERLAND_FS_RECURSIVE_LOCK_H
 
+#ifdef _KERNEL_MODE
 #include <lock.h> // private/kernel
+#else
+#include <private/shared/locks.h>
+#endif
 
 
 namespace UserlandFSUtil {
@@ -13,12 +17,12 @@ namespace UserlandFSUtil {
 
 class RecursiveLock {
 public:
-	RecursiveLock(bool benaphore_style = true)
+	RecursiveLock()
 	{
 		recursive_lock_init(&fLock, "anonymous locker");
 	}
 
-	RecursiveLock(const char *name, bool benaphore_style = true)
+	RecursiveLock(const char *name)
 	{
 		recursive_lock_init_etc(&fLock, name, MUTEX_FLAG_CLONE_NAME);
 	}
@@ -63,5 +67,6 @@ private:
 };	// namespace UserlandFSUtil
 
 using UserlandFSUtil::RecursiveLock;
+
 
 #endif	// _USERLAND_FS_RECURSIVE_LOCK_H

@@ -7,7 +7,7 @@
 
 #include <new>
 
-#include <RWLockManager.h>
+#include <locks.h>
 
 #include <util/DoublyLinkedList.h>
 #include <util/OpenHashTable.h>
@@ -77,7 +77,7 @@ struct FUSEEntry : DoublyLinkedListLinkImpl<FUSEEntry> {
 typedef DoublyLinkedList<FUSEEntry> FUSEEntryList;
 
 
-struct FUSENode : RWLockable {
+struct FUSENode : rw_lock {
 	ino_t			id;
 	FUSEEntryList	entries;
 	int				type;
@@ -94,6 +94,7 @@ struct FUSENode : RWLockable {
 		cacheCount(0),
 		dirty(false)
 	{
+		rw_lock_init(this, "FUSENode");
 	}
 
 	FUSENode* Parent() const

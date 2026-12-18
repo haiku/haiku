@@ -6,9 +6,8 @@
 #define USERLAND_FS_FUSE_VOLUME_H
 
 #include <AutoLocker.h>
-#include <RWLockManager.h>
 
-#include "Locker.h"
+#include "RecursiveLock.h"
 
 #include "fuse_fs.h"
 #include "FUSEEntry.h"
@@ -132,18 +131,12 @@ private:
 	struct AttrCookie;
 	struct ReadDirBuffer;
 	struct LockIterator;
-	struct RWLockableReadLocking;
-	struct RWLockableWriteLocking;
-	struct RWLockableReadLocker;
-	struct RWLockableWriteLocker;
 	struct NodeLocker;
 	struct NodeReadLocker;
 	struct NodeWriteLocker;
 	struct MultiNodeLocker;
 
 	friend struct LockIterator;
-	friend struct RWLockableReadLocking;
-	friend struct RWLockableWriteLocking;
 	friend struct NodeLocker;
 	friend struct MultiNodeLocker;
 
@@ -159,7 +152,7 @@ private:
 									FUSENode** _node);
 			status_t			_InternalGetNode(FUSENode* dir,
 									const char* entryName, FUSENode** _node,
-									AutoLocker<Locker>& locker);
+									AutoLocker<RecursiveLock>& locker);
 			void				_PutNode(FUSENode* node);
 			void				_PutNodes(FUSENode* const* nodes, int32 count);
 
@@ -216,8 +209,7 @@ private:
 									off_t pos, char* buffer, size_t& bytes, bool isWrite);
 
 private:
-			RWLockManager		fLockManager;
-			Locker				fLock;
+			RecursiveLock		fLock;
 	const	fuse_lowlevel_ops*	fOps;
 			fuse_fs*			fFS;
 			FUSEEntryTable		fEntries;

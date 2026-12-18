@@ -35,5 +35,5 @@ SharedLibrary libuserlandfs_fuse.so
 	FUSELowLevel.cpp
 	FUSEVolume.cpp
 	:
-	<nogrist>userlandfs_server shared be [ TargetLibsupc++ ] [ TargetLibstdc++ ]
+	<nogrist>userlandfs_server [ TargetLibsupc++ ] [ TargetLibstdc++ ]
 ;
