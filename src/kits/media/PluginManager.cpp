@@ -47,7 +47,8 @@ public:
 	{
 		if (position == Position()) {
 			ssize_t ret = fDataIO->Read(buffer, size);
-			fDataInputAdapter->Write(buffer, ret);
+			if (ret > 0)
+				fDataInputAdapter->Write(buffer, ret);
 			return ret;
 		}
 
@@ -55,8 +56,8 @@ public:
 		if (GetSize(&totalSize) != B_OK)
 			return B_UNSUPPORTED;
 
-		if (position+size < (size_t)totalSize)
-			return ReadAt(position, buffer, size);
+		if (position + size < (size_t)totalSize)
+			return BAdapterIO::ReadAt(position, buffer, size);
 
 		return B_NOT_SUPPORTED;
 	}
@@ -66,7 +67,8 @@ public:
 	{
 		if (position == Position()) {
 			ssize_t ret = fDataIO->Write(buffer, size);
-			fDataInputAdapter->Write(buffer, ret);
+			if (ret > 0)
+				fDataInputAdapter->Write(buffer, ret);
 			return ret;
 		}
 
