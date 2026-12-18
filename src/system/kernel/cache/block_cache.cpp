@@ -2210,6 +2210,8 @@ retry:
 			block->current_data, blockSize);
 
 		rw_lock_write_lock(&cache->lock);
+		mark_block_unbusy_reading(cache, block);
+
 		if (bytesRead < blockSize) {
 			cache->RemoveBlock(block);
 			TB(Error(cache, blockNumber, "read failed", bytesRead));
@@ -2222,8 +2224,6 @@ retry:
 			return error;
 		}
 		TB(Read(cache, block));
-
-		mark_block_unbusy_reading(cache, block);
 	}
 
 	block->ref_count++;
