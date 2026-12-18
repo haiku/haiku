@@ -758,22 +758,30 @@ nvmm_free_hook(void* cookie)
 
 
 static status_t
-nvmm_control_hook(void *cookie, uint32 op, void *data, size_t len)
+nvmm_control_hook(void *cookie, uint32 op, void *_data, size_t)
 {
-	len = IOCPARM_LEN(op);
-	BStackOrHeapArray<char, 128> kernel_data(len);
+	struct nvmm_owner* owner = (struct nvmm_owner *)cookie;
 
-	status_t status = user_memcpy(kernel_data, data, len);
-	if (status < 0)
-		return status;
+	uint16 length = IOCPARM_LEN(op);
+	BStackOrHeapArray<char, 128> data(length);
+	if (!data.IsValid())
+		return B_NO_MEMORY;
 
-	status_t ioctl_status = nvmm_ioctl((struct nvmm_owner *)cookie, op, kernel_data);
+	if ((op & IOC_IN) != 0) {
+		if (user_memcpy(data, _data, length) != B_OK)
+			return B_BAD_ADDRESS;
+	} else {
+		memset(data, 0, length);
+	}
 
-	status = user_memcpy(data, kernel_data, len);
-	if (status < 0)
-		return status;
+	status_t status = nvmm_ioctl(owner, op, data);
 
-	return ioctl_status;
+	if ((op & IOC_OUT) != 0) {
+		if (user_memcpy(_data, data, length) != B_OK)
+			return B_BAD_ADDRESS;
+	}
+
+	return status;
 }
 
 
