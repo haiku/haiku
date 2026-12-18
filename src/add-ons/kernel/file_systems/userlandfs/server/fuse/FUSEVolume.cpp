@@ -751,7 +751,7 @@ printf("FUSEVolume::Mount()\n");
 	_FileSystem()->GetVolumeCapabilities(fCapabilities);
 
 	const fuse_config& config = _FileSystem()->GetFUSEConfig();
-	fUseNodeIDs = config.use_ino;
+	fUseNodeIDs = config.use_ino || fOps != NULL;
 
 	// update the fuse_context::private_data field before calling into the FS
 	if (fFS != NULL) {
@@ -2255,9 +2255,8 @@ FUSEVolume::ReadDir(void* _node, void* _cookie, void* buffer, size_t bufferSize,
 		if (fOps != NULL) {
 			locker.Unlock();
 
-			// TODO pass the cookie from opendir here instead of NULL
 			fuseError = fuse_ll_readdir(fOps, node->id, &readDirBuffer, (char*)buffer, bufferSize,
-				&_AddReadDirEntryLowLevel, offset, NULL);
+				&_AddReadDirEntryLowLevel, offset, cookie);
 
 			// The request filler may or may not be used. If the filesystem decides that it has
 			// already cached the directory, it can reply with an already filled buffer from a
