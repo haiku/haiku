@@ -133,6 +133,7 @@ fuse_ll_readlink(const fuse_lowlevel_ops* ops, fuse_ino_t ino, char* buffer, siz
 
 	fuse_req request;
 	request.fReplyBuf = buffer;
+	request.fReplyResult = size;
 	ops->readlink(&request, ino);
 	request.Wait();
 	return request.fReplyResult;
@@ -471,7 +472,7 @@ fuse_reply_open(fuse_req_t req, const struct fuse_file_info* f)
 int
 fuse_reply_buf(fuse_req_t req, const char *buf, size_t size)
 {
-	if (req->fReplyBuf && req->fReplyBuf != buf)
+	if (req->fReplyBuf != NULL && req->fReplyBuf != buf)
 		memcpy(req->fReplyBuf, buf, size);
 
 	req->fReplyResult = size;

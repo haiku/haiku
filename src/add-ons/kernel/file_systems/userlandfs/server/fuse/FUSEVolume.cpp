@@ -1196,7 +1196,7 @@ FUSEVolume::ReadSymlink(void* _node, char* buffer, size_t bufferSize,
 	int fuseError;
 	if (fOps != NULL) {
 		fuseError = fuse_ll_readlink(fOps, node->id, buffer, bufferSize);
-		if (fuseError != 0) {
+		if (fuseError < 0) {
 			*_bytesRead = 0;
 			return fuseError;
 		}
