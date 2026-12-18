@@ -2266,11 +2266,10 @@ FUSEVolume::ReadDir(void* _node, void* _cookie, void* buffer, size_t bufferSize,
 			if (fuseError > 0) {
 				struct dirent* dirent = (struct dirent*)buffer;
 				while (countRead < count
-					&& (char*)dirent + dirent->d_reclen <= (char*)buffer + fuseError) {
+						&& dirent->d_reclen > 0
+						&& (char*)dirent + dirent->d_reclen <= (char*)buffer + fuseError) {
 					countRead++;
 					dirent = (struct dirent*)(((char*)dirent) + dirent->d_reclen);
-					if (dirent->d_reclen == 0)
-						break;
 				}
 				cookie->currentEntryOffset += (char*)dirent - (char*)buffer;
 
