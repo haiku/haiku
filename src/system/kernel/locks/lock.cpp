@@ -756,7 +756,8 @@ rw_lock_write_lock(rw_lock* lock)
 
 	status_t status = rw_lock_wait(lock, true, locker);
 	if (status == B_OK) {
-		lock->holder = thread;
+		ASSERT(lock->active_readers == 0 && lock->pending_readers == 0);
+		ASSERT(lock->holder == thread);
 		lock->owner_count = RW_LOCK_WRITER_COUNT_BASE;
 	}
 
@@ -791,12 +792,12 @@ _rw_lock_write_unlock(rw_lock* lock)
 		_rw_lock_set_read_locked(lock);
 #endif
 
-	int32 oldCount = atomic_add(&lock->count, -RW_LOCK_WRITER_COUNT_BASE);
-	oldCount -= RW_LOCK_WRITER_COUNT_BASE;
+	int32 newCount = atomic_add(&lock->count, -RW_LOCK_WRITER_COUNT_BASE)
+		- RW_LOCK_WRITER_COUNT_BASE;
 
-	if (oldCount != 0) {
+	if (newCount != 0) {
 		// If writers are waiting, take over our reader count.
-		if (oldCount >= RW_LOCK_WRITER_COUNT_BASE) {
+		if (newCount >= RW_LOCK_WRITER_COUNT_BASE) {
 			lock->active_readers = readerCount;
 			rw_lock_unblock(lock);
 		} else {
@@ -808,7 +809,7 @@ _rw_lock_write_unlock(rw_lock* lock)
 			// seeing the writer count > 0, would also start to wait. We set
 			// pending_readers to the number of readers that are still expected
 			// to enter the critical section.
-			lock->pending_readers = oldCount - readerCount
+			lock->pending_readers = newCount - readerCount
 				- rw_lock_unblock(lock);
 		}
 	}
