@@ -498,48 +498,6 @@ vcache_get_constructed(mount* vol, ino_t vnid, bool* constructed)
 }
 
 
-status_t
-sync_all_files(mount* vol)
-{
-	uint32 count = 0, errors = 0;
-	vnode* bsdNode = NULL;
-	status_t status = B_OK;
-
-	FUNCTION_START("volume @ %p\n", vol);
-
-	LOCK_CACHE_R;
-
-	for (uint32 i = 0; i < vol->vcache.cache_size; i++) {
-		for (vcache_entry* cEntry = vol->vcache.by_vnid[i]; cEntry != NULL ;
-			cEntry = cEntry->next_vnid) {
-			if (cEntry->constructed == true) {
-				status = get_vnode(vol->mnt_fsvolume, cEntry->vnid,
-					reinterpret_cast<void**>(&bsdNode));
-				if (status != B_OK) {
-					INFORM("get_vnode:  %s\n", strerror(status));
-					errors++;
-				} else {
-					if (bsdNode->v_type == VREG) {
-						status = file_cache_sync(bsdNode->v_cache);
-						if (status != B_OK)
-							errors++;
-						else
-							count++;
-					}
-					put_vnode(vol->mnt_fsvolume, cEntry->vnid);
-				}
-			}
-		}
-	}
-
-	UNLOCK_CACHE_R;
-
-	PRINT("sync'd %" B_PRIu32 " files with %" B_PRIu32 " errors\n", count, errors);
-
-	return (errors == 0) ? B_OK : B_ERROR;
-}
-
-
 #if DEBUG
 status_t
 vcache_set_node(mount* vol, ino_t vnid, struct vnode* node)

@@ -30,8 +30,6 @@ status_t vcache_set_entry(mount* vol, ino_t vnid, ino_t loc);
 status_t vcache_set_constructed(mount* vol, ino_t vnid, bool constructed = true);
 status_t vcache_get_constructed(mount* vol, ino_t vnid, bool* constructed);
 
-status_t sync_all_files(mount* vol);
-
 
 #define find_vnid_in_vcache(vol,vnid) vcache_vnid_to_loc(vol,vnid,NULL)
 #define find_loc_in_vcache(vol,loc) vcache_loc_to_vnid(vol,loc,NULL)
