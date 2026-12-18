@@ -52,7 +52,7 @@ public:
 			file_cache_ref*		FileCacheRef() const
 									{ return fFileCacheRef; }
 
-			void				VnodeDeleted()	{ fVnodeDeleted = true; }
+			void				VnodeGone()	{ fVnodeGone = true; }
 
 			dev_t				DeviceId() const
 									{ return fDevice; }
@@ -68,7 +68,7 @@ private:
 			ino_t				fInode;
 			dev_t				fDevice;
 	BReference<ModifiedPageQueue> fModifiedPageQueue;
-	volatile bool				fVnodeDeleted;
+	volatile bool				fVnodeGone;
 };
 
 

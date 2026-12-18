@@ -996,9 +996,16 @@ free_vnode(struct vnode* vnode, bool reenter)
 	// write back any changes in this vnode's cache -- but only
 	// if the vnode won't be deleted, in which case the changes
 	// will be discarded
-
 	if (!vnode->IsRemoved() && HAS_FS_CALL(vnode, fsync))
 		FS_CALL(vnode, fsync, false);
+
+	// If the vnode has a VMCache attached, make sure that it won't try to get
+	// another reference via VMVnodeCache::AcquireUnreferencedStoreRef(). As
+	// long as the vnode is busy and in the hash, that won't happen, but as
+	// soon as we've removed it from the hash, it could reload the vnode -- with
+	// a new cache attached!
+	if (vnode->cache != NULL && vnode->cache->type == CACHE_TYPE_VNODE)
+		((VMVnodeCache*)vnode->cache)->VnodeGone();
 
 	// Note: If this vnode has a cache attached, there will still be two
 	// references to that cache at this point. The last one belongs to the vnode
@@ -1019,14 +1026,6 @@ free_vnode(struct vnode* vnode, bool reenter)
 		else
 			FS_CALL(vnode, put_vnode, reenter);
 	}
-
-	// If the vnode has a VMCache attached, make sure that it won't try to get
-	// another reference via VMVnodeCache::AcquireUnreferencedStoreRef(). As
-	// long as the vnode is busy and in the hash, that won't happen, but as
-	// soon as we've removed it from the hash, it could reload the vnode -- with
-	// a new cache attached!
-	if (vnode->cache != NULL && vnode->cache->type == CACHE_TYPE_VNODE)
-		((VMVnodeCache*)vnode->cache)->VnodeDeleted();
 
 	// The file system has removed the resources of the vnode now, so we can
 	// make it available again (by removing the busy vnode from the hash).

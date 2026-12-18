@@ -582,6 +582,8 @@ ModifiedPageQueue::_PageWriter()
 		if (modifiedPages <= pagesSinceLastSuccessfulWrite) {
 			// We ran through the whole queue without being able to write a
 			// single page. Take a break.
+			if (!IsOverQuota())
+				sUnderQuotaCondition.NotifyAll();
 			snooze(500000);
 			pagesSinceLastSuccessfulWrite = 0;
 		}
@@ -666,10 +668,12 @@ ModifiedPageQueue::_PageWriter()
 
 			// We need our own reference to the store, as it might currently be
 			// destroyed.
-			if (cache->AcquireUnreferencedStoreRef() != B_OK) {
+			status_t status = cache->AcquireUnreferencedStoreRef();
+			if (status != B_OK) {
 				DEBUG_PAGE_ACCESS_END(page);
 				cacheLocker.Unlock();
-				thread_yield();
+				if (status == B_BUSY)
+					thread_yield();
 				continue;
 			}
 

@@ -41,7 +41,7 @@ VMVnodeCache::Init(struct vnode* vnode, ModifiedPageQueue* modifiedQueue,
 	fVnode = vnode;
 	fFileCacheRef = NULL;
 	fModifiedPageQueue.SetTo(modifiedQueue, false);
-	fVnodeDeleted = false;
+	fVnodeGone = false;
 
 	vfs_vnode_to_node_ref(fVnode, &fDevice, &fInode);
 
@@ -160,17 +160,17 @@ VMVnodeCache::AcquireUnreferencedStoreRef()
 	// either got the reference to our vnode, or have been notified that it is
 	// toast), but the check is cheap and saves quite a bit of work in case the
 	// condition holds.
-	if (fVnodeDeleted)
-		return B_BUSY;
+	if (fVnodeGone)
+		return B_ENTRY_NOT_FOUND;
 
 	struct vnode* vnode;
 	status_t status = vfs_get_vnode(fDevice, fInode, false, &vnode);
 
 	// If successful, update the store's vnode pointer, so that release_ref()
 	// won't use a stale pointer.
-	if (status == B_OK && fVnodeDeleted) {
+	if (status == B_OK && fVnodeGone) {
 		vfs_put_vnode(vnode);
-		status = B_BUSY;
+		status = B_ENTRY_NOT_FOUND;
 	}
 
 	return status;
