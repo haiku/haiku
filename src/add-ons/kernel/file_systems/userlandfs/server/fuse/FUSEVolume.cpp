@@ -1655,7 +1655,7 @@ FUSEVolume::Open(void* _node, int openMode, void** _cookie)
 		RETURN_ERROR(nodeLocker.Status());
 
 	bool truncate = (openMode & O_TRUNC) != 0;
-	openMode &= ~O_TRUNC;
+	openMode &= ~(O_TRUNC | O_NOCTTY);
 
 	// allocate a file cookie
 	FileCookie* cookie = new(std::nothrow) FileCookie(openMode);
