@@ -1,12 +1,12 @@
 /*
  * Copyright 2016 Dario Casalinuovo. All rights reserved.
  * Distributed under the terms of the MIT License.
- *
  */
 
 #include "AdapterIO.h"
 
 #include <MediaIO.h>
+#include <locks.h>
 
 #include <string.h>
 
@@ -16,7 +16,7 @@
 #define TIMEOUT_QUANTA 100000
 
 
-class RelativePositionIO : public BPositionIO {
+class BPrivate::RelativePositionIO : public BPositionIO {
 public:
 	RelativePositionIO(BAdapterIO* owner, BPositionIO* buffer,
 		bigtime_t timeout)
@@ -28,6 +28,7 @@ public:
 		fBuffer(buffer),
 		fTimeout(timeout)
 	{
+		rw_lock_init(&fLock, "RelativePositionIO");
 	}
 
 	virtual	~RelativePositionIO()
@@ -49,7 +50,7 @@ public:
 	status_t FlushBefore(off_t position, BPositionIO* buffer, const void* oldBuffer,
 		size_t oldLength)
 	{
-		AutoWriteLocker _(fLock);
+		WriteLocker _(fLock);
 		off_t relative = _PositionToRelative(position);
 		if (relative < 0)
 			return B_OK;
@@ -118,7 +119,7 @@ public:
 	virtual	ssize_t	ReadAt(off_t position, void* buffer,
 		size_t size)
 	{
-		AutoReadLocker _(fLock);
+		ReadLocker _(fLock);
 
 		return fBuffer->ReadAt(
 			_PositionToRelative(position), buffer, size);
@@ -128,7 +129,7 @@ public:
 	virtual	ssize_t	WriteAt(off_t position,
 		const void* buffer, size_t size)
 	{
-		AutoWriteLocker _(fLock);
+		WriteLocker _(fLock);
 
 		return fBuffer->WriteAt(
 			_PositionToRelative(position), buffer, size);
@@ -136,7 +137,7 @@ public:
 
 	virtual	off_t Seek(off_t position, uint32 seekMode)
 	{
-		AutoWriteLocker _(fLock);
+		WriteLocker _(fLock);
 
 		if (seekMode == SEEK_SET)
 			return fBuffer->Seek(_PositionToRelative(position), seekMode);
@@ -145,21 +146,21 @@ public:
 
 	virtual off_t Position() const
 	{
-		AutoReadLocker _(fLock);
+		ReadLocker _(fLock);
 
 		return _RelativeToPosition(fBuffer->Position());
 	}
 
 	virtual	status_t SetSize(off_t size)
 	{
-		AutoWriteLocker _(fLock);
+		WriteLocker _(fLock);
 
 		return fBuffer->SetSize(_PositionToRelative(size));
 	}
 
 	virtual	status_t GetSize(off_t* size) const
 	{
-		AutoReadLocker _(fLock);
+		ReadLocker _(fLock);
 
 		// We use the backend position to make our buffer
 		// independant of that.
@@ -170,7 +171,7 @@ public:
 
 	ssize_t BackWrite(const void* buffer, size_t size)
 	{
-		AutoWriteLocker _(fLock);
+		WriteLocker _(fLock);
 
 		off_t ret = fBuffer->WriteAt(fBackPosition, buffer, size);
 		fBackPosition += ret;
@@ -227,7 +228,7 @@ private:
 
 	BPositionIO*		fBuffer;
 
-	mutable	RWLocker	fLock;
+	mutable	rw_lock		fLock;
 
 	bigtime_t			fTimeout;
 };

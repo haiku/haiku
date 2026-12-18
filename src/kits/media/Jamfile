@@ -99,7 +99,7 @@ for architectureObject in [ MultiArchSubDirSetup ] {
 			!missing_symbols.cpp
 			Deprecated.cpp
 			:
-			be localestub shared
+			be localestub
 			[ TargetLibsupc++ ] [ TargetLibstdc++ ]
 			;
 	}

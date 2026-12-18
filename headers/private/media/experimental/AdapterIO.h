@@ -8,13 +8,12 @@
 
 #include <MediaIO.h>
 #include <OS.h>
-#include <RWLocker.h>
-#include <SupportDefs.h>
 
+
+namespace BPrivate {
 
 class BAdapterIO;
 class RelativePositionIO;
-
 
 class BInputAdapter {
 public:
@@ -96,5 +95,10 @@ private:
 
 			uint32					_reserved[5];
 };
+
+} // namespace BPrivate:
+
+using BPrivate::BInputAdapter;
+using BPrivate::BAdapterIO;
 
 #endif	// _ADAPTER_IO_H
