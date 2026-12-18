@@ -59,7 +59,6 @@ for architectureObject in [ MultiArchSubDirSetup ] {
 			QueryFile.cpp
 			RegExp.cpp
 			RWLocker.cpp
-			RWLockManager.cpp
 			SettingsHandler.cpp
 			SettingsMessage.cpp
 			ShakeTrackingFilter.cpp
