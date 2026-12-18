@@ -367,6 +367,10 @@ bfs_remove_vnode(fs_volume* _volume, fs_vnode* _node, bool reenter)
 	Volume* volume = (Volume*)_volume->private_volume;
 	Inode* inode = (Inode*)_node->private_node;
 
+	// Shrink the file cache before acquiring the journal lock to release
+	// its pages (especially modifed pages that weren't written.)
+	file_cache_set_size(inode->FileCache(), 0);
+
 	// If the inode isn't in use anymore, we were called before
 	// bfs_unlink() returns - in this case, we can just use the
 	// transaction which has already deleted the inode.
