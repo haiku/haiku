@@ -351,8 +351,6 @@ public:
 	static	Thread*				GetDebug(thread_id id);
 									// in kernel debugger only
 
-	static	bool				IsAlive(thread_id id);
-
 			void*				operator new(size_t size);
 			void*				operator new(size_t, void* pointer);
 			void				operator delete(void* pointer, size_t size);

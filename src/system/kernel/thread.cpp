@@ -393,10 +393,12 @@ Thread::Get(thread_id id)
 		return thread;
 	}
 
+	// look it up and acquire a reference
 	InterruptsReadSpinLocker threadHashLocker(sThreadHashLock);
 	Thread* thread = sThreadHash.Lookup(id);
 	if (thread == NULL || !thread->TryAcquireReference())
 		return NULL;
+
 	return thread;
 }
 
@@ -414,11 +416,16 @@ Thread::GetAndLock(thread_id id)
 	// look it up and acquire a reference
 	InterruptsReadSpinLocker threadHashLocker(sThreadHashLock);
 	Thread* thread = sThreadHash.Lookup(id);
-	if (thread == NULL || !thread->TryAcquireReference())
+	if (thread == NULL || !thread->visible || !thread->TryAcquireReference())
 		return NULL;
-
 	threadHashLocker.Unlock();
+
 	thread->Lock();
+	if (!thread->visible) {
+		// don't return non-visible threads
+		thread->UnlockAndReleaseReference();
+		return NULL;
+	}
 	return thread;
 }
 
@@ -427,14 +434,6 @@ Thread::GetAndLock(thread_id id)
 Thread::GetDebug(thread_id id)
 {
 	return sThreadHash.Lookup(id, false);
-}
-
-
-/*static*/ bool
-Thread::IsAlive(thread_id id)
-{
-	InterruptsReadSpinLocker threadHashLocker(sThreadHashLock);
-	return sThreadHash.Lookup(id) != NULL;
 }
 
 
@@ -486,7 +485,6 @@ bool
 Thread::IsAlive() const
 {
 	InterruptsReadSpinLocker threadHashLocker(sThreadHashLock);
-
 	return sThreadHash.Lookup(id) != NULL;
 }
 
@@ -1273,13 +1271,13 @@ send_data_etc(thread_id id, int32 code, const void *buffer, size_t bufferSize,
 	int32 flags)
 {
 	// get the thread
-	Thread *target = Thread::Get(id);
+	Thread *target = Thread::GetAndLock(id);
 	if (target == NULL)
 		return B_BAD_THREAD_ID;
 	BReference<Thread> targetReference(target, true);
+	ThreadLocker targetLocker(target, true);
 
 	// get the write semaphore
-	ThreadLocker targetLocker(target);
 	status_t status = target->InitMsg();
 	if (status != B_OK)
 		return status;
