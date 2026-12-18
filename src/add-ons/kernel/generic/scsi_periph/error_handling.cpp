@@ -12,8 +12,8 @@
 
 
 /*! Decode sense data and generate error code. */
-static
-err_res check_sense(scsi_periph_device_info *device, scsi_ccb *request)
+static err_res
+check_sense(scsi_periph_device_info *device, scsi_ccb *request)
 {
 	scsi_sense *sense = (scsi_sense *)request->sense;
 
@@ -110,6 +110,9 @@ err_res check_sense(scsi_periph_device_info *device, scsi_ccb *request)
 					SHOW_ERROR(0, "Recovered data, asc=0x%2x, ascq=0x%2x", 
 						sense->asc, sense->ascq);
 					return MK_ERROR(err_act_ok, B_OK);
+
+				case SCSIS_ASC_INV_OPCODE >> 8:
+					return MK_ERROR(err_act_invalid_req, EOPNOTSUPP);
 
 				case SCSIS_ASC_WRITE_PROTECTED >> 8:
 					SHOW_ERROR0( 2, "Write protected" );

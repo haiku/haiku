@@ -369,13 +369,14 @@ read_write(scsi_periph_device_info *device, scsi_ccb *request,
 				break;
 
 			case err_act_invalid_req:
-				// if this was a 10 byte command, the device probably doesn't
-				// support them, so disable them and retry
-				if (isReadWrite10) {
+				res.action = err_act_fail;
+
+				// If this was a 10 byte command, and the device rejcted it,
+				// disable 10 byte commands and retry.
+				if (isReadWrite10 && res.error_code == EOPNOTSUPP) {
 					atomic_and(&device->rw10_enabled, 0);
 					res.action = err_act_retry;
-				} else
-					res.action = err_act_fail;
+				}
 				break;
 		}
 	} while ((res.action == err_act_retry && retries++ < 3)
