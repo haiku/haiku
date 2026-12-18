@@ -55,16 +55,20 @@ typedef struct rw_lock {
 #define rw_lock_destroy(lock)      __rw_lock_destroy(lock)
 #define rw_lock_read_lock(lock)    __rw_lock_read_lock(lock)
 #define rw_lock_read_unlock(lock)  __rw_lock_read_unlock(lock)
+#define rw_lock_read_trylock(lock) __rw_lock_read_trylock(lock)
 #define rw_lock_write_lock(lock)   __rw_lock_write_lock(lock)
 #define rw_lock_write_unlock(lock) __rw_lock_write_unlock(lock)
+#define rw_lock_write_trylock(lock) __rw_lock_write_trylock(lock)
 
 void		__rw_lock_init(rw_lock *lock, const char *name);
 void		__rw_lock_init_etc(rw_lock *lock, const char *name, uint32 flags);
 void		__rw_lock_destroy(rw_lock *lock);
 status_t	__rw_lock_read_lock(rw_lock *lock);
 status_t	__rw_lock_read_unlock(rw_lock *lock);
+status_t	__rw_lock_read_trylock(rw_lock *lock);
 status_t	__rw_lock_write_lock(rw_lock *lock);
 status_t	__rw_lock_write_unlock(rw_lock *lock);
+status_t	__rw_lock_write_trylock(rw_lock *lock);
 
 
 typedef struct recursive_lock {

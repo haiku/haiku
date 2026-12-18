@@ -147,6 +147,20 @@ __rw_lock_destroy(rw_lock *lock)
 
 
 status_t
+__rw_lock_read_trylock(rw_lock *lock)
+{
+	int32 count = atomic_get(&lock->count);
+	while (count < RW_LOCK_WRITER_COUNT_BASE) {
+		int32 result = atomic_test_and_set(&lock->count, count + 1, count);
+		if (result == count)
+			return B_OK;
+		count = result;
+	}
+	return B_WOULD_BLOCK;
+}
+
+
+status_t
 __rw_lock_read_lock(rw_lock *lock)
 {
 	int32 oldCount = atomic_add(&lock->count, 1);
@@ -204,6 +218,16 @@ __rw_lock_read_unlock(rw_lock *lock)
 
 	rw_lock_unblock(lock);
 	return B_OK;
+}
+
+
+status_t
+__rw_lock_write_trylock(rw_lock *lock)
+{
+	MutexLocker locker(lock->lock);
+	if (atomic_test_and_set(&lock->count, RW_LOCK_WRITER_COUNT_BASE, 0) == 0)
+		return B_OK;
+	return B_WOULD_BLOCK;
 }
 
 
