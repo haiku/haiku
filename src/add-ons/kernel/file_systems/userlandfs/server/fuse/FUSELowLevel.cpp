@@ -307,7 +307,7 @@ fuse_ll_fsync(const fuse_lowlevel_ops* ops, fuse_ino_t ino, int datasync, fuse_f
 int
 fuse_ll_opendir(const fuse_lowlevel_ops* ops, fuse_ino_t inode, struct fuse_file_info* ffi)
 {
-	// intentioanlly check for readdir here. Some filesystems do not need an opendir, but still
+	// intentionally check for readdir here. Some filesystems do not need an opendir, but still
 	// implement readdir. However if readdir is not implemented, there is no point in trying to
 	// open a directory.
 	if (ops->readdir == NULL)
@@ -315,6 +315,7 @@ fuse_ll_opendir(const fuse_lowlevel_ops* ops, fuse_ino_t inode, struct fuse_file
 
 	if (ops->opendir) {
 		fuse_req request;
+		request.fReplyOpen = ffi;
 		ops->opendir(&request, inode, ffi);
 		request.Wait();
 		return request.fReplyResult;

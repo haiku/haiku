@@ -1861,10 +1861,11 @@ FUSEVolume::Close(void* _node, void* _cookie)
 	if (nodeLocker.Status() != B_OK)
 		RETURN_ERROR(nodeLocker.Status());
 
-	int fuseError;
+	int fuseError = 0;
 
 	if (fOps != NULL) {
-		fuseError = fuse_ll_flush(fOps, node->id, cookie);
+		if (S_ISREG(node->type))
+			fuseError = fuse_ll_flush(fOps, node->id, cookie);
 	} else {
 		AutoLocker<Locker> locker(fLock);
 
@@ -1911,7 +1912,10 @@ FUSEVolume::FreeCookie(void* _node, void* _cookie)
 
 	int fuseError;
 	if (fOps) {
-		fuseError = fuse_ll_release(fOps, node->id, cookie);
+		if (S_ISDIR(node->type))
+			fuseError = fuse_ll_releasedir(fOps, node->id, cookie);
+		else
+			fuseError = fuse_ll_release(fOps, node->id, cookie);
 	} else {
 		AutoLocker<Locker> locker(fLock);
 
