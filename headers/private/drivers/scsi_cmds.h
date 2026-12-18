@@ -286,9 +286,9 @@ typedef struct scsi_res_inquiry {
 
 enum scsi_peripheral_qualifier {
 	scsi_periph_qual_connected = 0,
-	scsi_periph_qual_not_connected = 2,
+	scsi_periph_qual_not_connected = 1,
 	scsi_periph_qual_not_connectable = 3
-	// value 1 is reserved, values of 4 and above are vendor-specific
+	// value 2 is reserved, values of 4 and above are vendor-specific
 };
 
 enum scsi_device_type {

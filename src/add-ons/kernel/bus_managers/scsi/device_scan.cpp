@@ -73,6 +73,7 @@ scsi_scan_get_inquiry(scsi_ccb *worker_req, scsi_res_inquiry *new_inquiry_data)
 	// in case not whole structure gets transferred, we set remaining data to zero
 	memset(new_inquiry_data, 0, sizeof(*new_inquiry_data));
 
+	memset(cmd, 0, sizeof(*cmd));
 	cmd->opcode = SCSI_OP_INQUIRY;
 	cmd->lun = device->target_lun;
 	cmd->evpd = 0;
@@ -160,7 +161,7 @@ scsi_scan_lun(scsi_bus_info *bus, uchar target_id, uchar target_lun)
 	scsi_res_inquiry new_inquiry_data;
 	status_t res;
 	scsi_device_info *device;
-	bool found;
+	bool success;
 
 	//snooze(1000000);
 
@@ -196,8 +197,7 @@ scsi_scan_lun(scsi_bus_info *bus, uchar target_id, uchar target_lun)
 
 	// get inquiry data to be used as identification
 	// and to check whether there is a device at all
-	found = scsi_scan_get_inquiry(worker_req, &new_inquiry_data)
-		&& new_inquiry_data.device_qualifier == scsi_periph_qual_connected;
+	success = scsi_scan_get_inquiry(worker_req, &new_inquiry_data);
 
 	// get rid of temporary device - as soon as the device is
 	// registered, it can be loaded, and we don't want two data
@@ -205,8 +205,10 @@ scsi_scan_lun(scsi_bus_info *bus, uchar target_id, uchar target_lun)
 	scsi_free_ccb(worker_req);
 	scsi_put_forced_device(device);
 
-	if (!found) {
+	if (!(success && new_inquiry_data.device_qualifier == scsi_periph_qual_connected)) {
 		// TBD: better error code, s.a.
+		if (success && new_inquiry_data.device_qualifier == scsi_periph_qual_not_connected)
+			return B_ENTRY_NOT_FOUND;
 		return B_NAME_NOT_FOUND;
 	}
 
@@ -282,8 +284,8 @@ scsi_scan_bus(scsi_bus_info *bus)
 
 			status_t status = scsi_scan_lun(bus, target_id, lun);
 
-			// if there is no device at lun 0, there's probably no device at all
-			if (lun == 0 && status != B_OK)
+			// if no device is present or absent at lun 0, there's probably no device at all
+			if (lun == 0 && status != B_OK && status != B_ENTRY_NOT_FOUND)
 				break;
 		}
 	}

@@ -456,9 +456,7 @@ scsi_async_io(scsi_ccb *request)
 	//        (though it won't fit, as LUNs can be 4 bits wide)
 	// SCSI-3 doesn't use command packet for LUN anymore
 	// ATAPI uses 3 bits of command packet for LUN
-
-	// currently, we always copy LUN into command packet as a safe bet
-	{
+	if (request->device->inquiry_data.ansi_version <= 2) {
 		// abuse TUR to find proper spot in command packet for LUN
 		scsi_cmd_tur *cmd = (scsi_cmd_tur *)request->cdb;
 
