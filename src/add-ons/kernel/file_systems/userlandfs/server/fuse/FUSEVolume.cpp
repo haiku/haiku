@@ -1746,14 +1746,11 @@ FUSEVolume::Open(void* _node, int openMode, void** _cookie)
 	size_t pathLen;
 
 	int fuseError;
-	struct fuse_file_info llCookie = { 0 };
-		// FIXME store this in the FileCookie for lowlevel streams, we'll need it in read, write...
 	if (fOps != NULL) {
-		llCookie.flags = openMode;
 		if (S_ISDIR(node->type))
-			fuseError = fuse_ll_opendir(fOps, node->id, &llCookie);
+			fuseError = fuse_ll_opendir(fOps, node->id, cookie);
 		else
-			fuseError = fuse_ll_open(fOps, node->id, &llCookie);
+			fuseError = fuse_ll_open(fOps, node->id, cookie);
 	} else {
 		AutoLocker<Locker> locker(fLock);
 
@@ -1779,8 +1776,8 @@ FUSEVolume::Open(void* _node, int openMode, void** _cookie)
 			fuseError = fuse_ll_setattr(fOps, node->id, &st, FUSE_SET_ATTR_SIZE);
 
 			if (fuseError != 0) {
-				fuse_ll_flush(fOps, node->id, &llCookie);
-				fuse_ll_release(fOps, node->id, &llCookie);
+				fuse_ll_flush(fOps, node->id, cookie);
+				fuse_ll_release(fOps, node->id, cookie);
 				RETURN_ERROR(fuseError);
 			}
 		} else {
