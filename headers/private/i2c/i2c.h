@@ -125,12 +125,6 @@ typedef struct {
 
 	status_t (*acquire_bus)(i2c_bus_cookie cookie);
 	void (*release_bus)(i2c_bus_cookie cookie);
-
-	status_t (*install_interrupt_handler)(i2c_bus_cookie cookie,
-		i2c_intr_cookie intrCookie, interrupt_handler handler, void* data);
-
-	status_t (*uninstall_interrupt_handler)(i2c_bus_cookie cookie,
-		i2c_intr_cookie intrCookie);
 } i2c_sim_interface;
 
 
