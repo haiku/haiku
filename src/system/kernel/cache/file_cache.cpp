@@ -353,8 +353,12 @@ read_pages_and_clear_partial(file_cache_ref* ref, off_t offset,
 
 	generic_size_t bytesEnd = *_numBytes;
 
-	if (offset + (off_t)bytesEnd > ref->cache->virtual_end)
-		bytesEnd = ref->cache->virtual_end - offset;
+	// The cache could've been resized during the read.
+	const generic_size_t cacheSize = ref->cache->virtual_end;
+	if (offset >= (off_t)cacheSize)
+		bytesEnd = 0;
+	else if ((offset + bytesEnd) > cacheSize)
+		bytesEnd = cacheSize - offset;
 
 	if (status == B_OK && bytesEnd < bytesUntouched) {
 		// Clear out any leftovers that were not touched by the above read.
