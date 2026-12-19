@@ -227,10 +227,14 @@ ThreadData::UnassignCore(bool running)
 	ASSERT(fCore != NULL);
 	ASSERT(!fEnqueued);
 
+	const bool wasReady = fReady;
 	if (running || fThread->state == B_THREAD_READY)
 		fReady = false;
-	if (!fReady)
+	if (!fReady) {
+		if (wasReady && fCore != NULL)
+			fCore->RemoveLoad(fNeededLoad, true);
 		fCore = NULL;
+	}
 }
 
 
