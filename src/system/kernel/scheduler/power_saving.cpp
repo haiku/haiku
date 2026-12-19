@@ -108,7 +108,7 @@ choose_core(const ThreadData* threadData)
 			coreLocker.Unlock();
 
 			core = choose_idle_core();
-			if (useMask && !core->CPUMask().Matches(mask))
+			if (core != NULL && useMask && !core->CPUMask().Matches(mask))
 				core = NULL;
 
 			if (core == NULL) {
@@ -191,6 +191,8 @@ pack_irqs()
 {
 	SCHEDULER_ENTER_FUNCTION();
 
+	ReadSpinLocker coreLocker(gCoreHeapsLock);
+
 	CoreEntry* smallTaskCore = atomic_pointer_get(&sSmallTaskCore);
 	if (smallTaskCore == NULL)
 		return;
@@ -201,10 +203,12 @@ pack_irqs()
 		return;
 
 	// Avoid packing IRQs if it's not really going to change much.
-	if (thisCore->GetLoad() >= smallTaskCore->GetLoad()
-			|| (smallTaskCore->GetLoad() - thisCore->GetLoad()) < kLoadDifference) {
+	if (thisCore->CPUCount() != 0 && (thisCore->GetLoad() >= smallTaskCore->GetLoad()
+			|| (smallTaskCore->GetLoad() - thisCore->GetLoad()) < kLoadDifference)) {
 		return;
 	}
+
+	coreLocker.Unlock();
 
 	SpinLocker locker(cpu->irqs_lock);
 	while (cpu->irqs.First() != NULL) {
