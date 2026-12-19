@@ -741,26 +741,27 @@ Inode::_MakeSpaceForSmallData(Transaction& transaction, bfs_inode* node,
 	ASSERT_LOCKED_RECURSIVE(&fSmallDataLock);
 
 	while (bytes > 0) {
-		small_data* item = node->SmallDataStart();
 		small_data* max = NULL;
-		int32 index = 0, maxIndex = 0;
-		for (; !item->IsLast(node); item = item->Next(), index++) {
+		int32 index = 0, maxIndex = 0, removableSize = 0;
+		for (small_data* item = node->SmallDataStart();
+				!item->IsLast(node); item = item->Next(), index++) {
 			// should not remove those
-			if (*item->Name() == FILE_NAME_NAME || !strcmp(name, item->Name()))
+			if (*item->Name() == FILE_NAME_NAME || strcmp(name, item->Name()) == 0)
 				continue;
+
+			removableSize += item->Size();
 
 			if (max == NULL || max->Size() < item->Size()) {
 				maxIndex = index;
 				max = item;
 			}
 
-			// Remove the first one large enough to free the needed amount of
-			// bytes
+			// Remove the first one large enough to free the needed space.
 			if (bytes < (int32)item->Size())
 				break;
 		}
 
-		if (item->IsLast(node) || (int32)item->Size() < bytes || max == NULL)
+		if (max == NULL || removableSize < bytes)
 			return B_DEVICE_FULL;
 
 		bytes -= max->Size();
@@ -769,13 +770,13 @@ Inode::_MakeSpaceForSmallData(Transaction& transaction, bfs_inode* node,
 		// Luckily, this doesn't cause any index updates
 
 		Inode* attribute;
-		status_t status = CreateAttribute(transaction, item->Name(),
-			item->Type(), &attribute);
+		status_t status = CreateAttribute(transaction, max->Name(),
+			max->Type(), &attribute);
 		if (status != B_OK)
 			RETURN_ERROR(status);
 
-		size_t length = item->DataSize();
-		status = attribute->WriteAt(transaction, 0, item->Data(), &length);
+		size_t length = max->DataSize();
+		status = attribute->WriteAt(transaction, 0, max->Data(), &length);
 
 		ReleaseAttribute(attribute);
 
@@ -783,7 +784,7 @@ Inode::_MakeSpaceForSmallData(Transaction& transaction, bfs_inode* node,
 			Vnode vnode(fVolume, Attributes());
 			Inode* attributes;
 			if (vnode.Get(&attributes) < B_OK
-				|| attributes->Remove(transaction, name) < B_OK) {
+				|| attributes->Remove(transaction, max->Name()) < B_OK) {
 				FATAL(("Could not remove newly created attribute!\n"));
 			}
 
