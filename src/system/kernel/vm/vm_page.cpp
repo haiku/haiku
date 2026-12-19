@@ -1383,9 +1383,11 @@ get_page_stats(page_stats& _pageStats)
 static bool
 do_active_paging(const page_stats& pageStats)
 {
+	if (pageStats.unsatisfiedReservations != 0)
+		return true;
+
 	return pageStats.totalFreePages + pageStats.cachedPages
-		< pageStats.unsatisfiedReservations
-			+ (int32)sFreeOrCachedPagesTarget;
+		< (int32)sFreeOrCachedPagesTarget;
 }
 
 
@@ -2313,7 +2315,7 @@ page_daemon(void* /*unused*/)
 			sPageDaemonCondition.Wait(kIdleScanWaitInterval, false);
 		} else {
 			// Not enough free pages. We need to do some real work.
-			despairLevel = std::max(despairLevel + 1, (int32)3);
+			despairLevel = std::min(despairLevel + 1, (int32)3);
 			page_daemon_full_scan(pageStats, despairLevel);
 
 			// Don't wait after the first full scan, but rather immediately
