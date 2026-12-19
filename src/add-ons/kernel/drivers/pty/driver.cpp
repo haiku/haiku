@@ -13,8 +13,10 @@
 
 #include <util/AutoLock.h>
 #include <Drivers.h>
+#include <NodeMonitor.h>
 
 #include <team.h>
+#include <fs/devfs.h>
 
 extern "C" {
 #include <drivers/tty.h>
@@ -419,10 +421,15 @@ pty_ioctl(void *_cookie, uint32 op, void *buffer, size_t length)
 				gDeviceNames[kNumTTYs + ptyIndex]);
 
 			// set owner and permissions respectively
-			if (chown(path, getuid(), getgid()) != 0
-				|| chmod(path, S_IRUSR | S_IWUSR | S_IWGRP) != 0) {
-				return errno;
-			}
+			struct stat stat = {};
+			stat.st_mode = S_IRUSR | S_IWUSR | S_IWGRP;
+			stat.st_uid = getuid();
+			stat.st_gid = getgid();
+
+			status_t status = devfs_write_stat(path, &stat,
+				B_STAT_MODE | B_STAT_UID | B_STAT_GID);
+			if (status != B_OK)
+				return status;
 
 			return B_OK;
 		}

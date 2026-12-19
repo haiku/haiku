@@ -16,6 +16,8 @@
 extern "C" {
 #endif
 
+status_t devfs_write_stat(const char* path, const struct stat* stat, uint32 statMask);
+
 status_t devfs_unpublish_file_device(const char* path);
 status_t devfs_publish_file_device(const char* path, const char* filePath);
 
