@@ -570,6 +570,9 @@ write_to_cache(file_cache_ref* ref, off_t offset,
 
 		status = vfs_read_pages(ref->vnode, NULL, offset, &readVec, 1,
 			B_PHYSICAL_IO_REQUEST, &bytesRead);
+
+		if (status == B_OK && bytesRead < B_PAGE_SIZE)
+			vm_memset_physical(vecs[0].base + bytesRead, 0, B_PAGE_SIZE - bytesRead);
 	}
 
 	size_t lastPageOffset = (pageOffset + bufferSize) % B_PAGE_SIZE;
