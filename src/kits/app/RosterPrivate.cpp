@@ -111,5 +111,7 @@ BRoster::Private::InitBeRoster()
 void
 BRoster::Private::DeleteBeRoster()
 {
-	delete be_roster;
+	const BRoster* roster = be_roster;
+	be_roster = NULL;
+	delete roster;
 }
