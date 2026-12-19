@@ -429,10 +429,7 @@ BRegion::Exclude(clipping_rect clipping)
 	// use private clipping_rect constructor which avoids malloc()
 	BRegion temp(clipping);
 
-	BRegion result;
-	Support::XSubtractRegion(this, &temp, &result);
-
-	_AdoptRegionData(result);
+	Exclude(&temp);
 }
 
 
