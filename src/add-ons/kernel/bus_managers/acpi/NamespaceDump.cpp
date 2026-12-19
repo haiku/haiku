@@ -14,11 +14,16 @@
 
 #include <Drivers.h>
 
+#include <boot_item.h>
 #include <kernel.h>
 #include <util/kernel_cpp.h>
 #include <util/ring_buffer.h>
 
 #include "ACPIPrivate.h"
+
+
+#define ACPI_NS_DUMP_GET_RSDP	'GRsp'
+extern phys_addr_t gACPIRoot;
 
 
 class RingBuffer {
@@ -272,14 +277,18 @@ acpi_namespace_write(void* cookie, off_t position, const void* buffer, size_t* n
 }
 
 
-/* ----------
-	acpi_namespace_control - handle ioctl calls
------ */
-
 static status_t
-acpi_namespace_control(void* cookie, uint32 op, void* arg, size_t len)
+acpi_namespace_control(void* _cookie, uint32 op, void* buffer, size_t bufferSize)
 {
-	dprintf("acpi_ns_dump: device_control\n");
+	switch (op) {
+		case ACPI_NS_DUMP_GET_RSDP:
+			if (bufferSize != sizeof(gACPIRoot) || !IS_USER_ADDRESS(buffer))
+				return B_BAD_VALUE;
+			if (gACPIRoot == 0)
+				return B_ENTRY_NOT_FOUND;
+
+			return user_memcpy(buffer, &gACPIRoot, sizeof(gACPIRoot));
+	}
 	return B_DEV_INVALID_IOCTL;
 }
 

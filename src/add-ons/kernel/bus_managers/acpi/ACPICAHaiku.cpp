@@ -184,7 +184,7 @@ extern void *gDPCHandle;
 extern FILE *AcpiGbl_DebugFile;
 FILE *AcpiGbl_OutputFile;
 
-static ACPI_PHYSICAL_ADDRESS sACPIRoot = 0;
+ACPI_PHYSICAL_ADDRESS gACPIRoot = 0;
 static void *sInterruptHandlerData[32];
 
 intptr_t gOverrideREV = -1;
@@ -238,12 +238,12 @@ AcpiOsGetRootPointer()
 {
 #ifdef _KERNEL_MODE
 	DEBUG_FUNCTION();
-	if (sACPIRoot == 0) {
+	if (gACPIRoot == 0) {
 		phys_addr_t* acpiRootPointer = (phys_addr_t*)get_boot_item("ACPI_ROOT_POINTER", NULL);
 		if (acpiRootPointer != NULL)
-			sACPIRoot = *acpiRootPointer;
+			gACPIRoot = *acpiRootPointer;
 	}
-	return sACPIRoot;
+	return gACPIRoot;
 #else
 	return AeLocalGetRootPointer();
 #endif
