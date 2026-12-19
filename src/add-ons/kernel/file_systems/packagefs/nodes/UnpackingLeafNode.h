@@ -61,11 +61,7 @@ public:
 									const;
 
 private:
-	inline	PackageLeafNode*	_ActivePackageNode() const;
-
-private:
 			PackageLeafNodeList	fPackageNodes;
-			PackageLeafNode*	fFinalPackageNode;
 };
 
 

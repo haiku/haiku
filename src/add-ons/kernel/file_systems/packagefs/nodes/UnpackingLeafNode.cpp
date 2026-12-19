@@ -22,23 +22,22 @@ CLASS_CACHE(UnpackingLeafNode);
 
 UnpackingLeafNode::UnpackingLeafNode(ino_t id)
 	:
-	Node(id),
-	fFinalPackageNode(NULL)
+	Node(id)
 {
 }
 
 
 UnpackingLeafNode::~UnpackingLeafNode()
 {
-	if (fFinalPackageNode != NULL)
-		fFinalPackageNode->ReleaseReference();
+	if ((fFlags & NODE_FLAG_PREPARED_FOR_REMOVAL) != 0 && fPackageNodes.Head() != NULL)
+		fPackageNodes.Head()->ReleaseReference();
 }
 
 
 status_t
 UnpackingLeafNode::VFSInit(dev_t deviceID)
 {
-	status_t error = NodeInitVFS(deviceID, fID, _ActivePackageNode());
+	status_t error = NodeInitVFS(deviceID, fID, fPackageNodes.Head());
 	if (error == B_OK)
 		Node::VFSInit(deviceID);
 
@@ -49,7 +48,7 @@ UnpackingLeafNode::VFSInit(dev_t deviceID)
 void
 UnpackingLeafNode::VFSUninit()
 {
-	NodeUninitVFS(_ActivePackageNode(), fFlags);
+	NodeUninitVFS(fPackageNodes.Head(), fFlags);
 	Node::VFSUninit();
 }
 
@@ -57,7 +56,7 @@ UnpackingLeafNode::VFSUninit()
 mode_t
 UnpackingLeafNode::Mode() const
 {
-	if (PackageLeafNode* packageNode = _ActivePackageNode())
+	if (PackageLeafNode* packageNode = fPackageNodes.Head())
 		return packageNode->Mode();
 	return S_IFREG | S_IRUSR | S_IRGRP | S_IROTH;
 }
@@ -66,7 +65,7 @@ UnpackingLeafNode::Mode() const
 uid_t
 UnpackingLeafNode::UserID() const
 {
-	if (PackageLeafNode* packageNode = _ActivePackageNode())
+	if (PackageLeafNode* packageNode = fPackageNodes.Head())
 		return packageNode->UserID();
 	return 0;
 }
@@ -75,7 +74,7 @@ UnpackingLeafNode::UserID() const
 gid_t
 UnpackingLeafNode::GroupID() const
 {
-	if (PackageLeafNode* packageNode = _ActivePackageNode())
+	if (PackageLeafNode* packageNode = fPackageNodes.Head())
 		return packageNode->GroupID();
 	return 0;
 }
@@ -84,7 +83,7 @@ UnpackingLeafNode::GroupID() const
 timespec
 UnpackingLeafNode::ModifiedTime() const
 {
-	if (PackageLeafNode* packageNode = _ActivePackageNode())
+	if (PackageLeafNode* packageNode = fPackageNodes.Head())
 		return packageNode->ModifiedTime();
 
 	timespec time = { 0, 0 };
@@ -95,7 +94,7 @@ UnpackingLeafNode::ModifiedTime() const
 off_t
 UnpackingLeafNode::FileSize() const
 {
-	if (PackageLeafNode* packageNode = _ActivePackageNode()) {
+	if (PackageLeafNode* packageNode = fPackageNodes.Head()) {
 		if (S_ISLNK(packageNode->Mode()))
 			return strlen(packageNode->SymlinkPath());
 		return packageNode->FileSize();
@@ -114,7 +113,7 @@ UnpackingLeafNode::GetNode()
 status_t
 UnpackingLeafNode::AddPackageNode(PackageNode* packageNode, dev_t deviceID)
 {
-	ASSERT(fFinalPackageNode == NULL);
+	ASSERT((fFlags & NODE_FLAG_PREPARED_FOR_REMOVAL) == 0);
 
 	if (S_ISDIR(packageNode->Mode()))
 		return B_IS_A_DIRECTORY;
@@ -143,7 +142,7 @@ UnpackingLeafNode::AddPackageNode(PackageNode* packageNode, dev_t deviceID)
 void
 UnpackingLeafNode::RemovePackageNode(PackageNode* packageNode, dev_t deviceID)
 {
-	ASSERT(fFinalPackageNode == NULL);
+	ASSERT((fFlags & NODE_FLAG_PREPARED_FOR_REMOVAL) == 0);
 
 	bool isNewest = packageNode == fPackageNodes.Head();
 	fPackageNodes.Remove(dynamic_cast<PackageLeafNode*>(packageNode));
@@ -171,14 +170,14 @@ UnpackingLeafNode::RemovePackageNode(PackageNode* packageNode, dev_t deviceID)
 PackageNode*
 UnpackingLeafNode::GetPackageNode()
 {
-	return _ActivePackageNode();
+	return fPackageNodes.Head();
 }
 
 
 bool
 UnpackingLeafNode::IsOnlyPackageNode(PackageNode* node) const
 {
-	ASSERT(fFinalPackageNode == NULL);
+	ASSERT((fFlags & NODE_FLAG_PREPARED_FOR_REMOVAL) == 0);
 
 	PackageLeafNode* head = fPackageNodes.Head();
 	return node == head && fPackageNodes.GetNext(head) == NULL;
@@ -201,12 +200,14 @@ UnpackingLeafNode::WillBeFirstPackageNode(PackageNode* packageNode) const
 void
 UnpackingLeafNode::PrepareForRemoval()
 {
-	ASSERT(fFinalPackageNode == NULL);
+	ASSERT((fFlags & NODE_FLAG_PREPARED_FOR_REMOVAL) == 0);
+	fFlags |= NODE_FLAG_PREPARED_FOR_REMOVAL;
 
-	fFinalPackageNode = fPackageNodes.Head();
-	if (fFinalPackageNode != NULL) {
-		fFinalPackageNode->AcquireReference();
-		fPackageNodes.MakeEmpty();
+	PackageLeafNode* finalNode = fPackageNodes.Head();
+	fPackageNodes.MakeEmpty();
+	if (finalNode != NULL) {
+		finalNode->AcquireReference();
+		fPackageNodes.Add(finalNode);
 	}
 }
 
@@ -214,7 +215,7 @@ UnpackingLeafNode::PrepareForRemoval()
 status_t
 UnpackingLeafNode::CloneTransferPackageNodes(ino_t id, UnpackingNode*& _newNode)
 {
-	ASSERT(fFinalPackageNode == NULL);
+	ASSERT((fFlags & NODE_FLAG_PREPARED_FOR_REMOVAL) == 0);
 
 	UnpackingLeafNode* clone = new UnpackingLeafNode(id);
 	if (clone == NULL)
@@ -226,12 +227,15 @@ UnpackingLeafNode::CloneTransferPackageNodes(ino_t id, UnpackingNode*& _newNode)
 		return error;
 	}
 
-	// We keep the old head as fFinalPackageNode, which will make us to behave
+	fFlags |= NODE_FLAG_PREPARED_FOR_REMOVAL;
+
+	// We keep the old head as our final node, which will make us to behave
 	// exactly as before with respect to FS operations.
-	fFinalPackageNode = fPackageNodes.Head();
-	if (fFinalPackageNode != NULL) {
-		fFinalPackageNode->AcquireReference();
+	PackageLeafNode* finalNode = fPackageNodes.Head();
+	if (finalNode != NULL) {
+		finalNode->AcquireReference();
 		clone->fPackageNodes.TakeFrom(&fPackageNodes);
+		fPackageNodes.Add(finalNode);
 	}
 
 	_newNode = clone;
@@ -245,7 +249,7 @@ UnpackingLeafNode::Read(off_t offset, void* buffer, size_t* bufferSize)
 	if (HasVFSInitError())
 		return B_ERROR;
 
-	if (PackageLeafNode* packageNode = _ActivePackageNode())
+	if (PackageLeafNode* packageNode = fPackageNodes.Head())
 		return packageNode->Read(offset, buffer, bufferSize);
 	return B_ERROR;
 }
@@ -257,7 +261,7 @@ UnpackingLeafNode::Read(io_request* request)
 	if (HasVFSInitError())
 		return B_ERROR;
 
-	if (PackageLeafNode* packageNode = _ActivePackageNode())
+	if (PackageLeafNode* packageNode = fPackageNodes.Head())
 		return packageNode->Read(request);
 	return EBADF;
 }
@@ -269,7 +273,7 @@ UnpackingLeafNode::ReadSymlink(void* buffer, size_t* bufferSize)
 	if (HasVFSInitError())
 		return B_ERROR;
 
-	PackageLeafNode* packageNode = _ActivePackageNode();
+	PackageLeafNode* packageNode = fPackageNodes.Head();
 	if (packageNode == NULL)
 		return B_BAD_VALUE;
 
@@ -296,7 +300,7 @@ UnpackingLeafNode::OpenAttributeDirectory(AttributeDirectoryCookie*& _cookie)
 	if (HasVFSInitError())
 		return B_ERROR;
 
-	return UnpackingAttributeDirectoryCookie::Open(_ActivePackageNode(),
+	return UnpackingAttributeDirectoryCookie::Open(fPackageNodes.Head(),
 		_cookie);
 }
 
@@ -308,7 +312,7 @@ UnpackingLeafNode::OpenAttribute(const StringKey& name, int openMode,
 	if (HasVFSInitError())
 		return B_ERROR;
 
-	return UnpackingAttributeCookie::Open(_ActivePackageNode(), name, openMode,
+	return UnpackingAttributeCookie::Open(fPackageNodes.Head(), name, openMode,
 		_cookie);
 }
 
@@ -316,7 +320,7 @@ UnpackingLeafNode::OpenAttribute(const StringKey& name, int openMode,
 status_t
 UnpackingLeafNode::IndexAttribute(AttributeIndexer* indexer)
 {
-	return UnpackingAttributeCookie::IndexAttribute(_ActivePackageNode(),
+	return UnpackingAttributeCookie::IndexAttribute(fPackageNodes.Head(),
 		indexer);
 }
 
@@ -324,16 +328,7 @@ UnpackingLeafNode::IndexAttribute(AttributeIndexer* indexer)
 void*
 UnpackingLeafNode::IndexCookieForAttribute(const StringKey& name) const
 {
-	if (PackageLeafNode* packageNode = _ActivePackageNode())
+	if (PackageLeafNode* packageNode = fPackageNodes.Head())
 		return packageNode->IndexCookieForAttribute(name);
 	return NULL;
-}
-
-
-PackageLeafNode*
-UnpackingLeafNode::_ActivePackageNode() const
-{
-	if (PackageLeafNode* packageNode = fPackageNodes.Head())
-		return packageNode;
-	return fFinalPackageNode;
 }

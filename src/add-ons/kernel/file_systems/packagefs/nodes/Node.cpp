@@ -1,5 +1,6 @@
 /*
  * Copyright 2009, Ingo Weinhold, ingo_weinhold@gmx.de.
+ * Copyright 2024-2026, Haiku, Inc. All rights reserved.
  * Distributed under the terms of the MIT License.
  */
 
@@ -35,6 +36,7 @@ Node::Node(ino_t id)
 
 Node::~Node()
 {
+	ASSERT((fFlags & NODE_FLAG_KNOWN_TO_VFS) == 0);
 }
 
 

@@ -27,8 +27,10 @@ class PackageNode;
 
 // internal node flags
 enum {
-	NODE_FLAG_KNOWN_TO_VFS		= 0x01,
-	NODE_FLAG_VFS_INIT_ERROR	= 0x02,
+	NODE_FLAG_KNOWN_TO_VFS		= (1 << 0),
+
+	NODE_FLAG_VFS_INIT_ERROR	= (1 << 1),
+	NODE_FLAG_PREPARED_FOR_REMOVAL = (1 << 2),
 		// used by subclasses
 };
 
