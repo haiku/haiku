@@ -108,10 +108,6 @@ static const char* const PREF_CURSOR_BACK_COLOR = "Cursor";
 static const char* const PREF_SELECT_FORE_COLOR = "Selected text";
 static const char* const PREF_SELECT_BACK_COLOR = "Selected background";
 
-static const char* const PREF_IM_FORE_COLOR = "IM foreground color";
-static const char* const PREF_IM_BACK_COLOR = "IM background color";
-static const char* const PREF_IM_SELECT_COLOR = "IM selection color";
-
 static const char* const PREF_ANSI_BLACK_COLOR = "ANSI black color";
 static const char* const PREF_ANSI_RED_COLOR = "ANSI red color";
 static const char* const PREF_ANSI_GREEN_COLOR = "ANSI green color";

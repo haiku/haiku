@@ -59,10 +59,6 @@ static const pref_defaults kTermDefaults[] = {
 	{ PREF_SELECT_FORE_COLOR,	"255, 255, 255" },
 	{ PREF_SELECT_BACK_COLOR,	"  0,   0,   0" },
 
-	{ PREF_IM_FORE_COLOR,		"  0,   0,   0" },
-	{ PREF_IM_BACK_COLOR,		"152, 203, 255" },
-	{ PREF_IM_SELECT_COLOR,		"255, 152, 152" },
-
 	{ PREF_ANSI_BLACK_COLOR,	" 40,  40,  40" },
 	{ PREF_ANSI_RED_COLOR,		"204,   0,   0" },
 	{ PREF_ANSI_GREEN_COLOR,	" 78, 154,   6" },
