@@ -667,6 +667,8 @@ scheduler_set_cpu_enabled(int32 cpuID, bool enabled)
 		CPUSet temporaryMask;
 		temporaryMask.SetBit(cpuID);
 		scheduler_set_thread_affinity(thread, temporaryMask);
+
+		ASSERT(smp_get_current_cpu() == cpuID);
 	}
 
 	InterruptsLocker interruptsLocker;
@@ -700,7 +702,6 @@ scheduler_set_cpu_enabled(int32 cpuID, bool enabled)
 		ASSERT(smp_get_current_cpu() == cpuID);
 
 		SpinLocker schedulerLocker(thread->scheduler_lock);
-		gCPU[cpuID].disabled = !enabled;
 		scheduler_reschedule(B_THREAD_READY);
 
 		ASSERT(thread_is_idle_thread(gCPU[cpuID].running_thread));
