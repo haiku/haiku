@@ -7078,6 +7078,9 @@ attr_read(struct file_descriptor* descriptor, off_t pos, void* buffer,
 	FUNCTION(("attr_read: buf %p, pos %" B_PRIdOFF ", len %p = %ld\n", buffer,
 		pos, length, *length));
 
+	if ((descriptor->open_mode & O_RWMASK) == O_WRONLY)
+		return B_BAD_VALUE;
+
 	if (!HAS_FS_CALL(vnode, read_attr))
 		return B_UNSUPPORTED;
 
@@ -7093,6 +7096,9 @@ attr_write(struct file_descriptor* descriptor, off_t pos, const void* buffer,
 
 	FUNCTION(("attr_write: buf %p, pos %" B_PRIdOFF ", len %p\n", buffer, pos,
 		length));
+
+	if ((descriptor->open_mode & O_RWMASK) == O_RDONLY)
+		return B_BAD_VALUE;
 
 	if (!HAS_FS_CALL(vnode, write_attr))
 		return B_UNSUPPORTED;
@@ -7151,6 +7157,9 @@ attr_read_stat(struct file_descriptor* descriptor, struct stat* stat)
 
 	FUNCTION(("attr_read_stat: stat 0x%p\n", stat));
 
+	if ((descriptor->open_mode & O_RWMASK) == O_WRONLY)
+		return B_BAD_VALUE;
+
 	if (!HAS_FS_CALL(vnode, read_attr_stat))
 		return B_UNSUPPORTED;
 
@@ -7167,6 +7176,8 @@ attr_write_stat(struct file_descriptor* descriptor, const struct stat* stat,
 	FUNCTION(("attr_write_stat: stat = %p, statMask %d\n", stat, statMask));
 
 	if ((statMask & B_STAT_SIZE) != 0) {
+		if ((descriptor->open_mode & O_RWMASK) == O_RDONLY)
+			return B_BAD_VALUE;
 		if (stat->st_size < 0)
 			return B_BAD_VALUE;
 	}
@@ -7191,6 +7202,9 @@ attr_remove(int fd, const char* name, bool kernel)
 	FileDescriptorPutter descriptor(get_fd_and_vnode(fd, &vnode, kernel));
 	if (!descriptor.IsSet())
 		return B_FILE_ERROR;
+
+	if ((descriptor->open_mode & O_RWMASK) == O_RDONLY)
+		return B_BAD_VALUE;
 
 	status_t status;
 	if (HAS_FS_CALL(vnode, remove_attr))
@@ -7222,6 +7236,10 @@ attr_rename(int fromFD, const char* fromName, int toFD, const char* toName,
 	FileDescriptorPutter toDescriptor(get_fd_and_vnode(toFD, &toVnode, kernel));
 	if (!toDescriptor.IsSet())
 		return B_FILE_ERROR;
+
+	if ((fromDescriptor->open_mode & O_RWMASK) == O_RDONLY
+			|| (toDescriptor->open_mode & O_RWMASK) == O_RDONLY)
+		return B_BAD_VALUE;
 
 	// are the files on the same volume?
 	if (fromVnode->device != toVnode->device)
