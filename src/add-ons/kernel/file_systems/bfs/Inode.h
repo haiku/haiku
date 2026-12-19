@@ -151,7 +151,7 @@ public:
 
 			status_t			ReadAt(off_t pos, uint8* buffer, size_t* length);
 			status_t			WriteAt(Transaction& transaction, off_t pos,
-									const uint8* buffer, size_t* length);
+									const uint8* buffer, size_t* length, uint32 flags = 0);
 			status_t			FillGapWithZeros(off_t oldSize, off_t newSize);
 
 			status_t			SetFileSize(Transaction& transaction,

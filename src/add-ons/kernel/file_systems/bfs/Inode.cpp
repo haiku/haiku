@@ -1764,7 +1764,7 @@ Inode::ReadAt(off_t pos, uint8* buffer, size_t* _length)
 
 status_t
 Inode::WriteAt(Transaction& transaction, off_t pos, const uint8* buffer,
-	size_t* _length)
+	size_t* _length, uint32 flags)
 {
 	InodeReadLocker locker(this);
 
@@ -1779,6 +1779,11 @@ Inode::WriteAt(Transaction& transaction, off_t pos, const uint8* buffer,
 	size_t length = *_length;
 	bool changeSize = (uint64)pos + (uint64)length > (uint64)Size();
 
+	if ((flags & O_APPEND) != 0) {
+		pos = 0;
+		changeSize = true;
+	}
+
 	// set/check boundaries for pos/length
 	if (pos < 0)
 		return B_BAD_VALUE;
@@ -1790,6 +1795,9 @@ Inode::WriteAt(Transaction& transaction, off_t pos, const uint8* buffer,
 		transaction.Start(fVolume, BlockNumber());
 
 	WriteLocker writeLocker(fLock);
+
+	if ((flags & O_APPEND) != 0)
+		pos = Size();
 
 	// Work around possible race condition: Someone might have shrunken the file
 	// while we had no lock.
