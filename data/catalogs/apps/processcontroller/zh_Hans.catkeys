@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-ProcessController	3402929872
+1	english	x-vnd.Haiku-ProcessController	3503705742
 Error saving file	ProcessController		保存文件错误
 Display priority	ProcessController		显示优先级
 That's no Fun!	ProcessController		不好玩的！
@@ -15,6 +15,7 @@ Low priority	ProcessController		低优先级
 Urgent display priority	ProcessController		紧急现实优先级
 Memory usage	ProcessController		内存使用
 Ok!	ProcessController		确定！
+%appname% is already installed in Deskbar.	ProcessController		%appname% 已安装到 桌面栏 中。
 Normal priority	ProcessController		常规优先级
 Restart Deskbar	ProcessController		重启桌面栏
 Usage: %s [-deskbar]\n	ProcessController		用法: %s [-deskbar]\n
@@ -31,6 +32,7 @@ Kill this thread!	ProcessController		杀死该线程！
 This team is already gone…	ProcessController		该组已经结束...
 About %appname%…	ProcessController		关于 %appname%…
 Gone teams…	ProcessController		已退出的组...
+You can run %appname% in a window or install it in the Deskbar.	ProcessController		你可以在窗口中运行 %appname%，也可以将其安装到 桌面栏 中。
 Quit an application	ProcessController		退出程序
 Cancel	ProcessController		取消
 Install in Deskbar	ProcessController		安装到桌面栏

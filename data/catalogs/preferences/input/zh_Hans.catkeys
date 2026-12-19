@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-Input	516187501
+1	english	x-vnd.Haiku-Input	3371770123
 Defaults	InputMouse		默认
 Scrolling	TouchpadPrefView		滚动
 Long	KeyboardView		长
@@ -6,6 +6,8 @@ Cancel	TouchpadPrefView		取消
 Slow	TouchpadPrefView		慢
 Device List	InputWindow		设备列表
 Double-click speed	SettingsView		双击速度
+On tap-drag only	TouchpadPrefView		仅用于点按拖动
+Edge motion:	TouchpadPrefView		边缘移动：
 5-Button	SettingsView		5键
 Typing test area	KeyboardView		输入测试区
 Fast	KeyboardView		快

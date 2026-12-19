@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-Terminal	3127241236
+1	english	x-vnd.Haiku-Terminal	4032803398
 Close other tabs	Terminal TermWindow		关闭其他标签
 Insert path	Terminal TermView		插入路径  
 Text encoding	Terminal TermWindow		文字编码
@@ -12,12 +12,14 @@ Color scheme:	Terminal ThemeView		配色方案：
 \t%d\t-\tThe current working directory of the active process in the\n\t\t\tcurrent tab. Optionally the maximum number of path components\n\t\t\tcan be specified. E.g. '%2d' for at most two components.\n\t%T\t-\tThe Terminal application name for the current locale.\n\t%e\t-\tThe encoding of the current tab. Not shown for UTF-8.\n\t%i\t-\tThe index of the window.\n\t%p\t-\tThe name of the active process in the current tab.\n\t%t\t-\tThe title of the current tab.	Terminal ToolTips		\t%d\t-\tThe current working directory of the active process in the\n\t\t\tcurrent tab. Optionally the maximum number of path components\n\t\t\tcan be specified. E.g. '%2d' for at most two components.\n\t%T\t-\tThe Terminal application name for the current locale.\n\t%e\t-\tThe encoding of the current tab. Not shown for UTF-8.\n\t%i\t-\tThe index of the window.\n\t%p\t-\tThe name of the active process in the current tab.\n\t%t\t-\tThe title of the current tab.
 Copy	Terminal TermWindow		复制
 Edit tab title…	Terminal TermWindow		编辑标签标题...
+Bold attribute brightens ANSI colors	Terminal AppearancePrefView		粗体属性会增亮 ANSI 颜色
 Print	Terminal TermWindow		打印
 Settings	Terminal TermWindow		设置
 %app% settings	Terminal PrefWindow	window title	%app% 设置
 ANSI bright black color	Terminal ThemeView		ANSI 亮黑色
 \t%d\t-\tThe current working directory of the active process.\n\t\t\tOptionally the maximum number of path components can be\n\t\t\tspecified. E.g. '%2d' for at most two components.\n\t%i\t-\tThe index of the tab.\n\t%e\t-\tThe encoding of the current tab. Not shown for UTF-8.\n\t%p\t-\tThe name of the active process.	Terminal ToolTips		\t%d\t-\t当前活动进程的工作目录.\n\t\t\t可选配置指定最大数量的路径组件。\n\t\t\t 例如 '%2d' 用于最多2个组件\n\t%i\t-\t标签索引.\n\t%e\t-\t当前标签编码。对于 UTF-8 则不显示。\n\t%p\t-\t活动进程名称。
 Use default	Terminal SetTitleWindow		使用默认
+Bold text:	Terminal AppearancePrefView		加粗文本：
 Close tab	Terminal TermWindow		关闭标签
 Error!	Terminal getString		错误！
 Colors…	Terminal TermWindow		配色…
@@ -34,6 +36,7 @@ Cancel	Terminal TermView		取消
 Defaults	Terminal PrefWindow		默认主题
 black	Terminal ThemeView		黑
 Revert	Terminal PrefWindow		恢复
+The following processes are still running:\n\n\t%1\n\nIf you close %appname%, the processes will be killed.	Terminal TermWindow		以下进程仍在运行：\n\n\t%1\n\n如果关闭 %appname%，这些进程将被强制终止。
 Use selection	Terminal FindWindow		使用选择
 Find next	Terminal TermWindow		查找下一个
 Copy link location	Terminal TermView		复制链接位置
@@ -71,6 +74,7 @@ Copy absolute path	Terminal TermView		复制绝对路径
 Cancel	Terminal TermWindow		取消
 ANSI cyan color	Terminal ThemeView		ANSI 青
 The process \"%1\" is still running.\nIf you close the tab, the process will be killed.	Terminal TermWindow		\"%1\" 进程仍在运行。\n如果关闭该标签，该进程将被杀死。
+Simulate by overstriking text	Terminal AppearancePrefView		通过叠打文本进行模拟
 Full screen	Terminal TermWindow		全屏
 Shell 	Terminal TermWindow		Shell
 Revert	Terminal ThemeWindow		恢复
@@ -84,6 +88,7 @@ Switch Terminals	Terminal TermWindow	'Terminals' being this application's name	�
 Window size:	Terminal AppearancePrefView		窗口大小:
 Decrease	Terminal TermWindow		缩小
 Settings…	Terminal TermWindow		设置…
+The process \"%1\" is still running.\nIf you close %appname%, the process will be killed.	Terminal TermWindow		进程 \"%1\" 仍在运行。\n如果关闭 %appname%，该进程将被强制终止。
 Cancel	Terminal SetTitleWindow		取消
 Blinking cursor	Terminal AppearancePrefView		闪烁游标
 The pattern specifying the window title. The following placeholders\ncan be used:\n	Terminal TermWindow		该图案指定了窗口标题。可以使用下述的\n占位符：\n
@@ -91,6 +96,7 @@ Use text:	Terminal FindWindow		使用文本：
 Close active tab	Terminal TermWindow		关闭活动标签
 Selected background	Terminal ThemeView		所选背景
 Save as default	Terminal TermWindow		默认保存
+Use bold font	Terminal AppearancePrefView		使用加粗字体
 Nothing is selected.	Terminal TermWindow		未选中任何文件。
 ANSI bright red color	Terminal ThemeView		ANSI 亮红
 Use left Option as Meta key	Terminal AppearancePrefView		将左 Option 键设为 Meta 键
@@ -103,12 +109,14 @@ The pattern specifying the window titles. The following placeholders\ncan be use
 ANSI bright magenta color	Terminal ThemeView		ANSI 亮洋红色
 Copy here	Terminal TermView		复制到此  
 Use default shell	Terminal Shell		使用默认shell
+%appname% couldn't start the shell. Sorry.	Terminal TermApp		%appname% 无法启动 shell。抱歉。
 red	Terminal ThemeView		红
 white	Terminal ThemeView		白色
 Open link	Terminal TermView		打开链接
 Text	Terminal ThemeView		文本
 ANSI bright yellow color	Terminal ThemeView		ANSI 亮黄色
 Not found.	Terminal TermWindow		未找到。  
+None	Terminal AppearancePrefView		无
 ANSI black color	Terminal ThemeView		ANSI 黑色
 Find…	Terminal TermWindow		查找…
 No search string was entered.	Terminal TermWindow		未输入任何字符。
@@ -124,6 +132,7 @@ Text under cursor	Terminal ThemeView		光标下的文本
 ANSI bright white color	Terminal ThemeView		ANSI 亮白色
 Close window	Terminal TermWindow		关闭窗口
 ANSI magenta color	Terminal ThemeView		ANSI 洋红色
+New %appname%	Terminal TermWindow		新建 %appname%
 Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n	Terminal TermApp		Haiku 终端\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\n用法：%s [选项] [SHELL]\n
 cyan	Terminal ThemeView		青色
 Clear all	Terminal TermWindow		清空

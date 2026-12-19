@@ -1,4 +1,5 @@
-1	english	x-vnd.Haiku-Network	3807978621
+1	english	x-vnd.Haiku-Network	3044115400
+no link	IntefaceView		无链接
 Ethernet device	InterfaceListItem		以太网设备
 Link speed:	IntefaceView		连接速度：
 WPA	WPA protected network		WPA
@@ -10,6 +11,7 @@ Other	NetworkWindow		其他
 Sent:	IntefaceView		已发送：
 Gateway:	IntefaceAddressView		网关：
 The netmask defines your local network	IntefaceAddressView		子网掩码定义您的本地网络
+unknown	IntefaceView		未知
 Your IP address	IntefaceAddressView		您的 IP 地址
 DHCP	IntefaceAddressView		DHCP
 IP address:	IntefaceAddressView		IP 地址：
@@ -27,12 +29,14 @@ Apply	IntefaceAddressView		应用
 Disable	ServiceView		禁用
 WPA2	WPA2 protected network		WPA2
 Show network status in Deskbar	NetworkWindow		在桌面栏显示网络状态
+no stateful configuration	IntefaceView		无有状态配置
 Mode:	IntefaceAddressView		模式：
 connected	InterfaceListItem		已连接
 OK	NetworkWindow		确定
 Static	IntefaceAddressView		静态
 launch error	NetworkWindow		启动错误
 Renegotiate	IntefaceView		重新协商
+configuring	IntefaceView		配置中
 MAC address:	IntefaceView		MAC 地址：
 %name% (%authenticationMode%)	WirelessNetworkMenuItem		%name% (%authenticationMode%)
 disabled	InterfaceListItem		已禁用

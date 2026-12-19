@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-Repositories	1003035766
+1	english	x-vnd.Haiku-Repositories	2642736029
 This is not a valid URL.	AddRepoWindow	Add URL error message	这是一个无效的 URL。
 Repository URL:	AddRepoWindow	Text box label	仓库 URL 地址：
 There was an error refreshing the repository cache for %name%	TaskLooper	Error message, do not translate %name%	为 %name% 刷新仓库缓存时发生错误
@@ -21,6 +21,7 @@ Status	RepositoriesView	Column title	状态
 Name	RepositoriesView	Column title	名称
 Add	AddRepoWindow	Button label	添加
 Enable all	RepositoriesView	Button label	全部启用
+%prefname% could not retrieve the names of the currently enabled repositories.	RepositoriesView	Alert error message	%prefname% 无法获取当前已启用软件仓库的名称。
 Aborted	TaskLooper	Aborted task status message	已终止
 URL	RepositoriesView	Column title	URL
 Enable	RepositoriesView	Button label	启用

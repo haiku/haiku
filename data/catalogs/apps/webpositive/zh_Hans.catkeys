@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-WebPositive	2402977561
+1	english	x-vnd.Haiku-WebPositive	3459776802
 Authentication required	Authentication Panel		需要认证
 Previous	WebPositive Window		上一个
 Copy	Console Window		复制
@@ -89,6 +89,7 @@ New tab	WebPositive Window		新建标签
 Increase size	WebPositive Window		增加大小
 Today	WebPositive Window		今天
 Open location	WebPositive Window		打开位置
+There are still downloads in progress, do you really want to quit %appname% now?	WebPositive		仍有下载正在进行，你确实要现在退出 %appname% 吗？
 New browser window	Download Window		新建浏览窗口
 Open	Download Window		打开
 New window	WebPositive Window		新建窗口
@@ -108,6 +109,7 @@ Apply	Settings Window		应用
 There was an error trying to show the Bookmarks folder.\n\nError: %error	WebPositive Window	Don't translate variable %error	尝试显示书签目录发生错误。\n\n错误：%error
 Revert	Settings Window		恢复
 Copy	WebPositive Window		复制
+Your CPU is too old and does not support the SSE2 extensions, without which %appname% cannot run. We recommend installing NetSurf instead.	WebPositive		你的 CPU 太旧，不支持 SSE2 扩展，缺少该扩展时 %appname% 无法运行。我们建议改为安装 NetSurf。
 {0, plural,one{Last line repeated # time.}other{Last line repeated # times.}}	Console Window		{0, plural,one{最后一行重复了 # 次。}other{最后一行重复了 # 次。}}
 Default standard font size:	Settings Window		默认标准字体大小：
 Custom	Settings Window		自定义
@@ -151,6 +153,7 @@ Proxy server address:	Settings Window		代理服务器地址:
 Search page:	Settings Window		搜索页:
 Settings	WebPositive Window		设置
 Show in Tracker	BookmarkBar		在 Tracker 中显示
+(%currentSize% received, %rate%/s)	Download Window		（已接收 %currentSize%，%rate%/秒）
 Clear	URL Bar		清除
 Loading %url	WebPositive Window		正在加载 %url
 The quick brown fox jumps over the lazy dog.	Font Selection view	Don't translate this literally ! Use a phrase showing all chars from A to Z.	敏捷的棕色狐狸跳过了懒狗。

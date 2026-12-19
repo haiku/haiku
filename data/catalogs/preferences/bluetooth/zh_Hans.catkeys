@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-BluetoothPrefs	4067685561
+1	english	x-vnd.Haiku-BluetoothPrefs	530464078
 Cancel	Remote devices		取消
 Laptop	Settings view		便携电脑
 Only from trusted devices	Settings view		仅从信任设备
@@ -29,6 +29,7 @@ Start bluetooth services…	Window		启动蓝牙服务...
 Cancel	Inquiry panel		取消
 Launch now	main		立即打开
 Bluetooth	System name		蓝牙
+Retrieving name of '%1'	Inquiry panel		正在获取“%1”的名称
 Remove	Remote devices		删除
 Pick device…	Settings view		选择设备…
 Always ask	Settings view		总是询问
@@ -37,13 +38,16 @@ Help	Window		帮助
 Pair…	Remote devices		校核...
 Incoming connections policy:	Settings view		传入连接策略：
 Retrieving names…	Inquiry panel		正在获取名字...
+Canceling scan…	Inquiry panel		正在取消扫描…
 Show name	Extended local device view		显示名称
 Add device to list	Inquiry panel		添加设备到列表
+Scanning progress:	Inquiry panel		扫描进度：
 The Bluetooth services are not currently running on this system.	main		Bluetooth 服务未启动
 Discoverable	Extended local device view		显示
 Authenticate	Extended local device view		验证
 Smart phone	Settings view		智能手机
 Default inquiry time:	Settings view		默认查询时间：
+Friendly name:	Settings view		友好名称：
 Server	Settings view		服务器
 Handheld	Settings view		手持设备
  packets: 	Device View		数据包：

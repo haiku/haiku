@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-HaikuDepot	3232196058
+1	english	x-vnd.Haiku-HaikuDepot	468765170
 Usage conditions download problem	ToLatestUserUsageConditionsWindow		使用条款下载出错
 User ratings loading…	PackageInfoView		正在加载用户评分…
 Available packages	MainWindow		可用软件包
@@ -15,6 +15,7 @@ It was not possible to extract necessary captcha information from the data sent 
 Install %PackageTitle%	PackageAction		安装 %PackageTitle%
 An error occurred while obtaining the package list: %message%	LocalPkgDataLoadProcess		获取包列表时发生错误：%message%
 Update usage conditions	ToLatestUserUsageConditionsWindow		更新使用条款
+Details: %Details%	PackageKitUtils		详情：%Details%
 No usage conditions	UserUsageConditions		无使用条款
 Active	PackageListView		激活
 Login or Create account	MainWindow		登录或创建新账号
@@ -31,7 +32,9 @@ An unexpected error '%Message%' has arisen with property '%Property%'	UserLoginW
 A requested object or an object involved in the request was not found on the server.	ServerHelper		在服务器上未找到请求内容或请求中涉及的内容。
 Logout	ToLatestUserUsageConditionsWindow		注销
 Password requirements	UserLoginWindow		密码要求
+Transaction Result: %TxnResultFullErrorMessage%	PackageKitUtils		事务结果：%TxnResultFullErrorMessage%
 The following additional package changes have to be made:	PackageResult		以下附加软件包将发生改动：
+%Appname% communicates with a server component called HaikuDepotServer. These are the usage conditions that the user '%Nickname%' agreed to at %AgreedToTimestamp% in relation to the use of the HaikuDepotServer service.	UserUsageConditions		%Appname% 与名为 HaikuDepotServer 的服务器组件通信。以下是用户“%Nickname%”在 %AgreedToTimestamp% 时针对 HaikuDepotServer 服务的使用所同意接受的使用条款。
 No changelog available.	PackageInfoView		未发现更新记录。
 The current usage conditions have been agreed to.	ToLatestUserUsageConditionsWindow		已经同意当前使用条款。
 Cancel	PackageProblem		取消
@@ -42,24 +45,29 @@ Available	PackageListView		可用
 Click a package to view information	PackageInfoView		点击软件包查看信息
 Cancel	UserLoginWindow		取消
 Rating not possible	MainWindow		无法评价
+Install failure	InstallPackageProcess		安装失败
 Package update error	MainWindow		软件包更新错误
 Click here	FeaturedPackagesView	Appears in the sentence 'Click here to search all packages.'	点击此处
 No screenshot available.	PackageInfoView		暂无屏幕截图。
+Try installing anyway	MainWindow		仍要尝试安装
 %FIRST_PROCESS_DESCRIPTION% +{0, plural, one{# process} other{# processes}}	ProcessCoordinator		%FIRST_PROCESS_DESCRIPTION% +{0, plural, one{# 个进程} other{# 个进程}}
 Fetching user ratings for package	PopulatePkgUserRatingsFromServerProcess		获取软件包的用户评分
 Reboot required	PackageManager		需要重启
 All packages	PackageListView		全部软件包
 Checking server information	ServerRuntimeInformationVerifierProcess		正在检查服务器信息
 Send	RatePackageWindow		发送
+Creating package list…	FeaturedPackagesView		创建软件包列表…
 Start package daemon	App		启动软件包管理后台
 Changelog loading…	PackageInfoView		正在加载更新日志…
 There are problems in the supplied data:	UserLoginWindow		提供的数据存在问题：
+Desktop and non-desktop packages	MainWindow		桌面和非桌面软件包
 The user '%Nickname%' has not agreed to any usage conditions.	UserUsageConditions		用户 '%Nickname%' 未同意任何使用条款。
 Usage conditions download problem	UserLoginWindow		使用条款下载问题
 install package %s from repository %s\n	PackageResult	Don't change '%s' variables	安装软件包 %s ，来自仓库 %s \n
 Package daemon problem	App		软件包守护进程问题
 No	MainWindow		否
 Repository	PackageListView		仓库
+%appname% needs the package daemon to function, and it appears to be not running.\nWould you like to start it now?	App		%appname% 需要软件包守护进程才能正常工作，而该进程似乎未在运行。\n要现在启动它吗？
 Close	RatePackageWindow		关闭
 Close	UserLoginWindow		关闭
 The email is malformed.	UserLoginWindow		电子邮件格式错误。
@@ -70,8 +78,10 @@ Usage conditions agreed	ToLatestUserUsageConditionsWindow		使用条款已同意
 Size	PackageListView		大小
 All categories	FilterView		所有分类
 Your rating was updated.	RatePackageWindow		您的评价已被更新。
+Downloading and installing \"%MainPackageName%\"	InstallPackageProcess		正在下载并安装 \"%MainPackageName\"
 ignore problem for now	PackageProblem		暂时忽略问题
 n/a	PackageInfoView		不适用
+Error: %Errstr% (%Errno%)	PackageKitUtils		错误： %Errstr% (%Errno%)
 Checking user details	UserDetailVerifierProcess		检查用户详情中
 Cancel	MainWindow		取消
 Refresh repositories	MainWindow		刷新仓库
@@ -80,6 +90,7 @@ Continue	App		继续
 A password is required.	UserLoginWindow		需要密码。
 Language	RatePackageWindow		语言
 Open %DeskbarLink%	PackageAction		打开 %DeskbarLink%
+Login disabled	MainWindow		登录已禁用
 Status	PackageListView		状态
 Network transport error	ServerHelper		网络传输错误
 Cancel	PackageResult		取消
@@ -105,6 +116,7 @@ Search terms:	FilterView		搜索项目：
 Quit	App		退出
 The nickname is malformed. The nickname may only contain digits and lower case latin characters. The nickname must be between four and sixteen characters in length.	UserLoginWindow		昵称格式不正确。昵称只能包含数字和小写拉丁字符。昵称的长度必须在4到16个字符之间。
 Authentication failed	UserLoginWindow		认证失败
+Downloading and installing \"%MainPackageName%\" + %CountOtherPackages% other(s)	InstallPackageProcess		正在下载并安装 \"%MainPackageName%\" 和 %CountOtherPackages% 及其他
 Captcha error	UserLoginWindow		验证码错误
 Manage repositories…	MainWindow		管理仓库…
 The nickname must be unique, but the supplied nickname is already taken. Choose a different nickname.	UserLoginWindow		昵称不能重复，您所提供的昵称已被占用。请选择一个不同的昵称。
@@ -122,6 +134,7 @@ User Created	UserLoginWindow		用户已创建
 Check for updates…	MainWindow		检查更新…
 Uninstalled	PackageListView		已卸载
 I agree to the usage conditions	ToLatestUserUsageConditionsWindow		我同意使用条款
+Uninstall %PackageTitle%	PackageAction		卸载 %PackageTitle%
 OK	App		确定
 Develop packages	MainWindow		开发软件包
 Starting the package daemon failed:\n\n%Error%	App		包管理服务启动失败:\n\n%Error%
@@ -133,7 +146,9 @@ An error has arisen downloading the password requirements required to create a n
 A network transport error has arisen communicating with the server system: %s	ServerHelper		与服务器系统通信时出现网络传输错误：%s
 Rating	PackageListView		评级
 Synchronizing icons	ServerIconExportUpdateProcess		正在同步图标
+No, quit	App		不，退出
 Show	MainWindow		显示
+Timestamp discrepancy	ServerRuntimeInformationVerifierProcess		时间戳不一致
 No contents available.	PackageInfoView		空空如也。
 This application writes and reads some working files on your computer in order to function. It appears that there are problems writing a test file at [%TestFilePath%]. Check that there are no issues with your local disk or permissions that might prevent this application from writing files into that directory location. You may choose to acknowledge this problem and continue, but some functionality may be disabled.	App		此应用程序在您的计算机上写入和读取一些工作文件，以便正常工作。似乎在写入测试文件 [%TestFilePath%] 时出现问题。请检查您的本地磁盘或权限是否存在可能阻止此应用程序将文件写入该目录位置的问题。您可以选择忽略此问题并继续，但某些功能可能会被禁用。
 Settings…	MainWindow		设置…
@@ -161,6 +176,7 @@ Share anonymous usage data with HaikuDepotServer	SettingsWindow		与 Haiku 仓�
 Close	PackageManager		关闭
 Changelog	PackageInfoView		更新记录
  to search all packages.	FeaturedPackagesView	Appears in the sentence 'Click here to search all packages.'	 搜索所有软件包。
+Prepare installation for \"%MainPackageName%\"	InstallPackageProcess		准备安装 \"%MainPackageName%\"
 About	PackageInfoView		关于
 Password requirements download problem	UserLoginWindow		下载密码要求出错
 Password:	UserLoginWindow		密码：
@@ -187,6 +203,7 @@ Login issue	MainWindow		登陆问题
 Your rating:	RatePackageWindow		您的评分:
 The user %Nickname% has been successfully created in the HaikuDepotServer system. You can administer your user details by using the web interface. You are now logged-in as this new user.	UserLoginWindow		已在Haiku仓库服务器中成功创建用户%Nickname%。您可以使用web界面管理用户信息。您现在以新用户身份登录。
 Repositories	MainWindow		仓库
+Uninstall failure	UninstallPackageAction		卸载失败
 While updating package data, a problem has arisen that may cause data to be outdated or missing from the application's display. Additional details regarding this problem may be able to be obtained from the application logs.\nInformation about how to view the logs is available in the HaikuDepot section of the Haiku User Guide.	MainWindow		更新包数据时，出现了一个问题，可能会导致数据过时或显示应用程序丢失。可以从应用程序日志中获取有关此问题的其他详细信息。\n有关如何查看日志的信息，请参阅《Haiku用户指南》的“Haiku库”部分。
 This rating is visible to other users	RatePackageWindow		此分级对其他用户可见
 An error has arisen downloading the usage conditions. Check the log for details and try again. \nInformation about how to view the logs is available in the HaikuDepot section of the Haiku User Guide.	UserUsageConditions		下载使用条款时出现错误。请查看日志以获取详细信息，并重试。\n有关如何查看日志的信息可以在 Haiku 用户指南的 HaikuDepot 部分找到。
@@ -203,10 +220,12 @@ Comment language:	RatePackageWindow		评论语言:
 The password has been incorrectly repeated.	UserLoginWindow		错误的重复密码。
 The password previously supplied for the user [%Nickname%] is not currently valid. The user will be logged-out of this application and you should login again with your updated password.	MainWindow		之前为用户 [%Nickname%] 提供的密码目前无效。该用户将从本应用程序登出，请您使用更新后的密码重新登录。
 View the usage conditions	ToLatestUserUsageConditionsWindow		查看使用条款
+To install package %PackageName% requires %PackageBytesDescription% of free disk space, but only %FreeBytesDescription% is available. The installation may fail.	MainWindow		安装软件包 %PackageName% 需要 %PackageBytesDescription% 的可用磁盘空间，但目前仅有 %FreeBytesDescription% 可用。安装可能会失败。
 OK	ServerHelper		确定
 Reading repository data	LocalPkgDataLoadProcess		正在读取仓库数据
 Native desktop packages only	MainWindow		仅展示原生桌面软件
 A validation error has occurred	ServerHelper		检验发生问题
+%Appname% communicates with a server component called HaikuDepotServer. These are the latest usage conditions for use of the HaikuDepotServer service.	UserUsageConditions		%Appname% 与名为 HaikuDepotServer 的服务器组件通信。以下是 HaikuDepotServer 服务的最新使用条款。
 The nickname is required.	UserLoginWindow		请填写昵称。
 -	no package size		-
 Apply changes	PackageResult		应用修改
@@ -230,5 +249,6 @@ No results? 	FeaturedPackagesView		没有结果?
 User creation error	UserLoginWindow		用户创建出错
 You need to be logged into an account before you can rate packages.	MainWindow		您需要登陆账号，才能进行软件包评分。
 Cleaning up…	ShuttingDownWindow		清理中…
+Insufficient storage capacity	MainWindow		存储容量不足
 %appname% is stopping or completing running operations before quitting.	ShuttingDownWindow		%appname% 即将退出，正在处理未完成的操作。
 Repeat password:	UserLoginWindow		重新输入密码：

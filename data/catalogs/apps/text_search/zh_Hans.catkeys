@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku.TextSearch	3828209684
+1	english	x-vnd.Haiku.TextSearch	1246455114
 Please select the files you wish to have selected for you in Tracker.	GrepWindow		请选择需要在文件浏览器中显示的文件。
 %appname% : %path%	GrepWindow		%appname% : %path%
 Failed to start xargs program!	Grepper		启动 xargs 程序失败！
@@ -12,12 +12,14 @@ OK	GrepWindow		确定
 %appname% : %path% : %searchtext%	GrepWindow		%appname% : %path% : %searchtext%
 Close	GrepWindow		关闭
 Look in sub-folders	GrepWindow		在子目录中搜索
+File filter:	GrepWindow		文件过滤器
 Text files only	GrepWindow		仅文本文件
 Follow symbolic links	GrepWindow		对符号链接有效
 Regular expression	GrepWindow		正则表达式
 Quit	GrepWindow		退出
 Show files in Tracker	GrepWindow		在文件浏览器中显示文件
 Please select the files you wish to keep searching.	GrepWindow		请您选择需要进一步搜索的文件。
+Only search files matching the given pattern, e.g. \"*.h\".	GrepWindow		仅搜索与给定模式匹配的文件，例如 \"*.h\"。
 Trim to selection	GrepWindow		缩减选中内容
 Set target…	GrepWindow		设置目标...
 Failed to open input pipe!	Grepper		打开输入管道失败！

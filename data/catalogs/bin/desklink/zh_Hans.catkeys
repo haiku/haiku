@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-desklink	3527381371
+1	english	x-vnd.Haiku-desklink	378743223
 desklink	MediaReplicant	Title of an alert box	桌面栏链接
 Mute	MediaReplicant		静音
 Muted	MediaReplicant		已静音
@@ -10,4 +10,5 @@ Volume	VolumeControl		音量
 Media preferences…	MediaReplicant		多媒体首选项...
 Beep	MediaReplicant		蜂鸣
 Open %name	DeskButton	Don't translate variable %name	打开 %name
+Remove replicant	VolumeControl		移除克隆控件
 No media server running	VolumeControl		无媒体服务器运行

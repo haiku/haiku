@@ -1,4 +1,4 @@
-1	english	x-vnd.Be-MAIL	236508096
+1	english	x-vnd.Be-MAIL	1977644174
 Your main text contains %ld unencodable characters. Perhaps a different character set would work better? Hit Send to send it anyway (a substitute character will be used in place of the unencodable ones), or choose Cancel to go back and try fixing it up.	Mail		您的正文中包含的 %ld 属于无法识别的编码类型。 可能改变编码类型之后会更好的运行？ 点击“发送”继续(系统将会选择一种合适的类型来代替无法编码的类型)，或者点击“取消”，进行修复。
 Text wrapping:	Mail		文本加密：
 Show icons & labels	Mail		显示图标和标签
@@ -26,17 +26,20 @@ Save changes to this signature?	Mail		保存此样式?
 Save attachment…	Mail		保存附件…
 Paste	Mail		粘贴
 E-mail draft could not be saved!	Mail		邮件草稿无法保存!
+Next message, keep status	Mail		下一条消息，保持状态
 Don't send	Mail		不发送
 sent	B_USER_DIRECTORY/mail/sent		已发送
 Only files can be added as attachments.	Mail		只有文件可以作为附件发送。
 Close	Mail		关闭
 Untitled	Mail		未命名
+%appname% couldn't find its dictionary.	Mail		%appname% 找不到它的词典。
 Removing attachments from a forwarded mail is not yet implemented!\nIt will not yet work correctly.	Mail		从邮件中删除附件的功能暂时还未实现！\n可能无法正常运行！
 Same recipient	Mail		相同收件人
 Previous message	Mail		上一个
 (Address unavailable)	Mail		（地址不可用）
 Mail	System name		电子邮件
 Copy link location	Mail		复制链接
+%appname% settings	Mail		%appname% 设置
 Add attachment…	Mail		添加附件…
 Next	Mail		下一个
 Attachments:	Mail		附件：
@@ -44,6 +47,7 @@ Show icons only	Mail		只显示图标
 Subject:	Mail		主题：
 OK	Mail		确定
 UTF-8	Mail	This string is used as a key to set default message compose encoding. It must be correct IANA name from http://cgit.haiku-os.org/haiku/tree/src/kits/textencoding/character_sets.cpp Translate it only if you want to change default message compose encoding for your locale. If you don't know what is it and why it may needs changing, just leave \"UTF-8\".	UTF-8
+All people	AddressTextControl		所有人
 Quit	Mail		退出
 Title:	Mail		标题：
 Account from mail	Mail		邮件账户
@@ -68,6 +72,7 @@ Cancel	Mail		取消
 Off	Mail		关闭
 Signature:	Mail		样式：
 Forward without attachments	Mail		不添加附件，继续
+None	Settings		无
 queries	B_USER_DIRECTORY/mail/queries		查询
 View	Mail		查看
 Signatures	Mail		署名
@@ -88,13 +93,16 @@ Open draft	Mail		打开草稿
 Random	Mail		随机
 Leave as 'New'	Mail	Do not translate New - this is non-localizable e-mail status	保留标记为 '新邮件'
 Attach attributes:	Mail		附加属性：
+Remove label	Mail		移除标签
 Find again	Mail		重新搜索
 Size:	Mail		大小：
+New label:	LabelWindow		新建标签：
 To:	Mail		收件人：
 Need Tracker to move items to trash	Mail		你需要使用 Tracker 将其移入废件箱
 The mail_daemon could not be started:\n\t	Mail		 mail_daemon 无法启动：\n\t
 <no account found>	Mail		<未发现账户>
 helpful message	Mail		帮助消息
+Label as…	Mail		标签置为…
  Read 	Mail		阅读
 Font:	Mail		字体：
 Accounts…	Mail		账户…
@@ -102,6 +110,7 @@ Previous	Mail		前一封
 Include file attributes in attachments	Mail		在附件中包含文件属性
 Start now	Mail		开始
 (Name unavailable)	Mail		（名称不可用）
+Cancel	LabelWindow		取消
 Move to trash	Mail		移入废件箱
 <none>	Mail		<无>
 %d - Date	Mail		%d - 日期
@@ -129,6 +138,7 @@ Hide	Mail		隐藏
 From:	Mail		发件人:
 No file attributes, just plain data	Mail		文件属性为无，属于简单数据
 Add	Mail		添加
+Same label	Mail		相同标签
 out	B_USER_DIRECTORY/mail/out		发件箱
 Send this message before closing?	Mail		关闭前是否发送消息？
 in	B_USER_DIRECTORY/mail/in		收件箱
@@ -151,12 +161,16 @@ Remove attachment	Mail		删除附件
 Edit	Mail		编辑
 Page setup…	Mail		页面设置…
 An error occurred trying to save this signature.	Mail		保存标签发生错误。
+Set label	Mail		设置标签
 Beginner	Mail		新手
+Previous message, keep status	Mail		上一条消息，保持状态
 Send message	Mail		发送邮件
 Delete	Mail		删除
 Put your favorite e-mail queries and query templates in this folder.	Mail		放置您最喜爱的邮件查询和查询模板到该文件夹。
+Manage labels…	Mail		管理标签…
 Spam	Mail		垃圾邮件
 Couldn't open this signature. Sorry.	Mail		署名无法打开，对不起。
+OK	LabelWindow		确定
 Revert	Mail		恢复
 Unknown	Mail		未知
 Increase quote level	Mail		增加引用级别

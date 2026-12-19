@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-DriveSetup	2483690365
+1	english	x-vnd.Haiku-DriveSetup	2351839435
 Could not unmount partition %s.	MainWindow		无法卸载分区 %s。
 Register disk image…	MainWindow		注册磁盘镜像…
 Mount all	MainWindow		挂载所有磁盘
@@ -29,6 +29,7 @@ Error:	MainWindow	in any error alert	错误：
 Mounted at	PartitionList		挂载于
 Disk system %s not found!	MainWindow		找不到磁盘系统 %s！
 Create…	MainWindow		创建…
+Failed to register file disk device: %s	MainWindow		注册文件磁盘设备失败：%s
 Write changes	MainWindow		写入修改
 Validation of the given creation parameters failed.	MainWindow		给定创建参数验证失败。
 Initialization of the partition %s failed. (Nothing has been written to disk.)	MainWindow		初始化分区 %s 失败。(修改未写入磁盘。)
@@ -41,8 +42,10 @@ The panel could not return successfully.	MainWindow		面板无法成功返回。
 Failed to change the parameters of the partition. No changes have been written to disk.	MainWindow		修改分区参数失败。修改未写入磁盘。
 Partition %ld	DiskView		分区 %ld
 There's no space on the partition where a child partition could be created.	MainWindow		所选分区没有足够的空间创建子分区。
+%s does not refer to a file disk device.	MainWindow		%s 未指向文件磁盘设备。
 No disk devices have been recognized.	DiskView		无可识别的磁盘。
 Attributes	PartitionList		属性
+'%s' is not a regular file.	MainWindow		“%s”不是常规文件。
 Failed to delete the partition. No changes have been written to disk.	MainWindow		删除分区失败。所作修改未写入磁盘。
 Change parameters…	MainWindow		修改参数…
 Format	InitializeParametersPanel		格式化
@@ -64,10 +67,12 @@ Failed to create the partition. No changes have been written to disk.	MainWindow
 MIMEs	PartitionList		MIMEs
 Shared	PartitionList		共享
 BitLocker encrypted	Encryption utils		BitLocker 加密
+Cannot init target volume.	MainWindow		无法初始化目标卷。
 You need to select a partition entry from the list.	MainWindow		您需要从列表中选择一个分区。
 Offset: %s	Support		偏移量：%s
 SafeBoot encrypted	Encryption utils		SafeBoot 加密
 Volume name	PartitionList		卷标
+Disk image	MainWindow		磁盘镜像
 Save image…	MainWindow		保存映像…
 Are you sure you want to write the changes back to disk now?\n\nAll data on the partition will be irretrievably lost if you do so!	MainWindow		您确定将所做修改写入磁盘吗？\n\n如果执行该操作，分区中的所有数据将丢失，无法恢复！
 Change	ChangeParametersPanel		修改
@@ -80,17 +85,22 @@ Format	MainWindow		格式化
 OK	MainWindow		确定
 Cannot init target file.	MainWindow		无法初始化目标文件。
 Disk image successfully created.	MainWindow		已成功创建磁盘映像。
+Unregister disk image	MainWindow		取消注册磁盘镜像
+The target partition is smaller than the image file.	MainWindow		目标分区小于镜像文件。
 Empty space	DiskView		空白
 Could not delete the selected partition.	MainWindow		无法删除所选分区。
+Failed to get information about '%s'.	MainWindow		获取“%s”的信息失败。
 Open with DiskProbe	MainWindow		使用 DiskProbe 打开
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		您是否确定初始化选中磁盘？所有数据将会丢失。在磁盘写入修改之前，您将需要再次确认。\n
 There was an error preparing the disk for modifications.	MainWindow		准备对磁盘写入修改时出现错误。
 The disk has been successfully initialized.\n	MainWindow		磁盘已成功完成初始化。\n
 Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		是否强制卸载？\n\n注意：如果目前应用正在写入卷，强制卸载可能会导致数据丢失。\n
 Disk image has been removed.	MainWindow		磁盘映像已被移除。
+No file disk device found with the given ID, trying file '%s'.	MainWindow		未找到具有给定 ID 的文件磁盘设备，正在尝试文件“%s”。
 Cancel	MainWindow		取消
 Free space	PartitionList		未分配空间
 Queries	PartitionList		查询
+Register	MainWindow		注册
 Force unmount	MainWindow		强制卸载
 Change parameters	MainWindow		修改参数
 Partition	MainWindow		分区
@@ -109,7 +119,9 @@ Could not mount partition %s.	MainWindow		无法挂载分区 %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		您是否确定格式化该分区？在磁盘写入修改前，您将需要再次确认。
 %appname% error	MainWindow		%appname% 出现错误
 The selected disk is read-only.	MainWindow		所选磁盘是只读的。
+Failed to unregister file disk device %s.	MainWindow		取消注册文件磁盘设备 %s 失败。
 The partition %s is already unmounted.	MainWindow		分区 %s 已经卸载。  
+Target volume is read only.	MainWindow		目标卷为只读。
 Are you sure you want to change parameters of the selected partition?\n\nThe partition may no longer be recognized by other operating systems anymore!	MainWindow		是否确定修改所选分区参数？\n\n该分区以后可能无法被其他操作系统所识别！
 Cannot init source volume.	MainWindow		无法初始化源卷。
 Boot	PartitionList		启动
@@ -122,8 +134,10 @@ Are you sure you want to write the changes back to disk now?\n\nAll data on the 
 Select a partition from the list below.	DiskView		请从以下列表选择一个分区。
 Active	PartitionList		活动
 Are you sure you want to delete the selected partition?\n\nAll data on the partition will be irretrievably lost if you do so!	MainWindow		您确定删除所选分区吗？\n\n如果执行该操作，分区中的所有数据将丢失，无法恢复！
+Failed to unregister file disk device.	MainWindow		取消注册文件磁盘设备失败。
 Writing image to disk	MainWindow		正在将映像写入磁盘
 The partition %s has been successfully formatted.\n	MainWindow		分区 %s 已完成初始化。\n
+%appname%: Register disk image	MainWindow		%appname%：注册磁盘镜像
 Write image…	MainWindow		写入映像…
 The partition %s is already mounted.	MainWindow		分区 %s 已经挂载。
 Size	PartitionList		大小

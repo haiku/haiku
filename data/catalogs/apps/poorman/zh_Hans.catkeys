@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-PoorMan	2667626017
+1	english	x-vnd.Haiku-PoorMan	3080340918
 Select web folder	PoorMan		选择 web 目录
 Console logging	PoorMan		控制台日志
 Create Log File	PoorMan		创建日志文件
@@ -9,6 +9,7 @@ Shutting down.	PoorMan		关闭.
 Web folder:	PoorMan		Web 目录：
 Log To Console	PoorMan		控制台日志
 File Name	PoorMan		文件名称
+Error folder	PoorMan		错误文件夹
 Starting up... 	PoorMan		启动...
 Select	PoorMan		选择
 Logging view	PoorMan		日志视图
@@ -18,11 +19,13 @@ Cancel	PoorMan		取消
 Directory: 	PoorMan		目录：
 Hits: %lu	PoorMan		访问： %lu
 Hits: 0	PoorMan		访问：0
+%appname% settings	PoorMan		%appname% 设置
 Shutting down.\n	PoorMan		关闭。\n
 Select all	PoorMan		全选
 Send file listing if there's no start page	PoorMan		如果没有起始页，则发送文件列表。
 Max. simultaneous connections:	PoorMan		最大同步连接：
 Done	PoorMan		完成
+Please choose the folder to publish on the web.\n\nYou can have %appname% create a default \"public_html\" in your home folder.\nOr you select one of your own folders instead.	PoorMan		请选择要在 Web 上发布的文件夹。\n\n你可以让 %appname% 在你的主目录中创建一个默认的 \"public_html\"。\n或者，你也可以改选自己的某个文件夹。
 Site	PoorMan		站点
 Cannot start the server	PoorMan		无法启动服务器
 Create log file	PoorMan		创建日志文件
@@ -31,10 +34,12 @@ Clear hit counter	PoorMan		清空访问统计
 Status: Stopped	PoorMan		状态：停止
 File	PoorMan		文件
 Settings…	PoorMan		设置...
+Create %appname% log	PoorMan		创建 %appname% 日志
 Log To File	PoorMan		文件日志
 Connections	PoorMan		连接
 Controls	PoorMan		控制
 Log to console	PoorMan		输出日志到控制台
+Error server	PoorMan		错误服务器
 Advanced	PoorMan		高级
 Copy	PoorMan		复制
 Logging	PoorMan		登录

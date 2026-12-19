@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-Keymap	2616657510
+1	english	x-vnd.Haiku-Keymap	2110477243
 Key	Modifier keys window	As in a computer keyboard key	按键
 Japanese	KeymapNames		日语
 US	KeymapNames		美国
@@ -8,6 +8,7 @@ Brazilian	KeymapNames		巴西
 ThinkPad (US)	KeyboardLayoutNames		ThinkPad (美国)
 Right Option	Keyboard Layout View		右 Option
 X-Bows Nature	KeyboardLayoutNames		X-Bows Nature
+Apple Magic Extended International	KeyboardLayoutNames		Apple Magic 扩展国际版
 Dvorak	KeymapNames		德沃夏克
 Option:	Modifier keys window	Option key role name	选项：
 Cancel	Modifier keys window		取消
@@ -24,6 +25,7 @@ Serbian (Cyrillic)	KeymapNames		塞尔维亚 (西里尔)
 Belgian (point)	KeymapNames		比利时 (point)
 Finnish	KeymapNames		芬兰
 Switch shortcut keys to Windows/Linux mode	Keymap window		切换快捷键为 Windows/Linux 模式
+Apple Magic (US)	KeyboardLayoutNames		Apple Magic (US)
 Spanish (Dvorak)	KeymapNames		西班牙(德沃夏克)
 Option	Keyboard Layout View	Option key	选项
 US-International	KeymapNames		美国-国际
@@ -65,6 +67,7 @@ Left Option	Keyboard Layout View		左 Option
 Save as…	Keymap window		保存为...
 Lithuanian (Standard)	KeymapNames		立陶宛语(标准)
 Error: duplicate keys	Modifier keys window		错误：重复按键
+Apple Magic	KeyboardLayoutNames		Apple Magic
 NUM	Keyboard Layout View	Very short for 'num lock'	NUM
 Bulgarian (Phonetic)	KeymapNames		保加利亚 (拼音)
 Kinesis Advantage	KeyboardLayoutNames		Kinesis Advantage 键盘
@@ -150,6 +153,8 @@ Norwegian	KeymapNames		挪威语
 Font	Keymap window		字体
 Danish	KeymapNames		丹麦语
 Generic 104-key	KeyboardLayoutNames		通用 104 键
+Apple Magic Extended (US)	KeyboardLayoutNames		Apple Magic 扩展 (US)
+Apple Magic International	KeyboardLayoutNames		Apple Magic 国际版
 Shift key	Modifier keys window	Label of key above Ctrl, usually Shift	Shift 键
 Russian	KeymapNames		俄语
 PAUSE	Keyboard Layout View		PAUSE

@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-Pairs	3059673093
+1	english	x-vnd.Haiku-Pairs	156463394
 Pairs	System name		对对碰
 Quit	PairsWindow		退出
 Medium	PairsWindow		中图标
@@ -14,4 +14,5 @@ Quit game	PairsWindow		退出游戏
 Large	PairsWindow		大图标
 Beginner (4x4)	PairsWindow		菜鸟级 (4x4)
 Intermediate (6x6)	PairsWindow		高手级 (6x6)
+%s did not find enough vector icons to start; it needs at least %zu, found %zu.\n	Pairs	Don't translate \"%s\" and \"%zu\", but make sure to keep them.	%s 未找到足够的矢量图标来启动；至少需要 %zu 个，实际只找到 %zu 个。\n
 New game	PairsWindow		新游戏

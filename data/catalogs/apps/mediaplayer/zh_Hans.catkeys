@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-MediaPlayer	334504768
+1	english	x-vnd.Haiku-MediaPlayer	3337408711
 Remove Entry into Trash	MediaPlayer-RemovePLItemsCmd		将条目移入废件箱
 Close	MediaPlayer-PlaylistWindow		关闭
 Volume of background clips	MediaPlayer-SettingsWindow		背景剪辑音量
@@ -24,6 +24,7 @@ Resume:	MediaPlayer-SettingsWindow		恢复:
 Duration	MediaPlayer-InfoWin		时长
 Import Entries	MediaPlayer-ImportPLItemsCmd		导入条目
 Open network stream	MediaPlayer-Main		打开网络流
+%appname% settings	MediaPlayer-SettingsWindow		%appname% 设置
 Open file…	MediaPlayer-Main		打开文件…
 Scale controls in full screen mode	MediaPlayer-SettingsWindow		全屏模式拉伸控件
 View options	MediaPlayer-SettingsWindow		视图选项
@@ -45,6 +46,7 @@ Save error	MediaPlayer-PlaylistWindow		保存错误
 Attributes	MediaPlayer-Main		属性
 Bottom of screen	MediaPlayer-SettingsWindow		屏幕底部
 Copyright	MediaPlayer-InfoWin		版权
+%appname%: %title%	MediaPlayer-Main		%appname%： %title%
 Invalid URL inserted!	MediaPlayer-NetworkStream		无效的 URL 地址！
 Aspect ratio	MediaPlayer-Main		长宽比
 Eject device	MediaPlayer-Main		弹出设备

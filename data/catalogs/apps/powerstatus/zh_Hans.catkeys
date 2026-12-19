@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-PowerStatus	2492872530
+1	english	x-vnd.Haiku-PowerStatus	4069361317
 Run in window	PowerStatus		在窗口中运行
 Extended battery info	PowerStatus		附加电池信息
 Show status icon	PowerStatus		显示状态图标
@@ -14,6 +14,7 @@ Quit	PowerStatus		退出
 Battery not charging	PowerStatus		电池不在充电状态
 Battery low	PowerStatus		电池电量低
 Model number: 	PowerStatus		型号：
+You can run %appname% in a window or install it in the Deskbar.	PowerStatus		你可以在窗口中运行 %appname%，也可以将其安装到 桌面栏 中。
 Battery unused	PowerStatus		未使用电池
 Type: 	PowerStatus		输入：
 Damaged or missing battery	PowerStatus		电池损坏或缺失

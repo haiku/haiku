@@ -1,4 +1,4 @@
-1	english	x-vnd.Haiku-Shortcuts	171515608
+1	english	x-vnd.Haiku-Shortcuts	641209832
 *MouseUp	ShortcutsWindow		*MouseUp
 Application	ShortcutsWindow		应用程序
 Option	ShortcutsSpec	Name for modifier on keyboard	选项
@@ -6,10 +6,12 @@ Save changes before closing?	ShortcutsWindow		关闭前是否保存修改？
 Revert to saved	ShortcutsWindow		取消保存  
 Don't save	ShortcutsWindow		不保存
 *MouseDown	ShortcutsWindow		*MouseDown
+%prefname% wasn't able to save your keyset.	ShortcutsWindow		%prefname% 无法保存你的按键集。
 *Beep	ShortcutsWindow		*提示音
 Save	ShortcutsWindow		保存
 Either	ShortcutsSpec		任意一个
 Oh no	ShortcutsWindow		哦，不
+%prefname% was unable to save your KeySet file!	ShortcutsWindow		%prefname% 无法保存你的 KeySet 文件！
 Key	ShortcutsWindow		按键
 *SendMessage application/x-vnd.Be-TRAK 'Tfnd'	ShortcutsWindow		*SendMessage 应用程序/x-vnd.Be-TARK 'Tfnd'
 Select	ShortcutsWindow		选择
@@ -41,4 +43,5 @@ Shift	ShortcutsSpec	Name for modifier on keyboard	Shift
 Open KeySet…	ShortcutsWindow		打开按键设置...  
 File	ShortcutsWindow		文件
 *LaunchHandler text/html	ShortcutsWindow		*LaunchHandler text/html
+%prefname% was unable to parse your KeySet file!	ShortcutsWindow		%prefname% 无法解析你的 KeySet 文件！
 *MoveMouseTo 50% 50%	ShortcutsWindow		*MoveMouseTo 50% 5o%

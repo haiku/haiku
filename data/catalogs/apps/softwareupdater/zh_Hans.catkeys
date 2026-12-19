@@ -1,4 +1,4 @@
-1	english	x-vnd.haiku-softwareupdater	1377379822
+1	english	x-vnd.haiku-softwareupdater	2012285635
 Updating version	SoftwareUpdaterWindow	List item text	更新版本
 Click here to install {0, plural, one{# updated package} other{# updated packages}}.	CheckManager		点击安装  {0, plural, one{# 个更新包} other{# 个更新包}} 。
 Packages to be uninstalled	SoftwareUpdaterWindow	List super item label	将要卸载的软件包
@@ -8,6 +8,7 @@ There were no updates found.	CheckManager		未找到更新。
 Updates have not been completed, are you sure you want to quit?	SoftwareUpdaterWindow		更新未完成, 确定要退出吗?
 Updates found	SoftwareUpdaterWindow		找到可用更新
 Update now	SoftwareUpdaterWindow		立即更新
+Settings	SoftwareUpdaterWindow		设置
 For some reason, we could not reboot your computer.	SoftwareUpdaterWindow		因为某些原因, 我们无法重启您的电脑.
 OK	UpdateManager		确定
 Unrecognized argument	SoftwareUpdaterApp	Error message	无法识别的参数
@@ -16,7 +17,9 @@ No updates available	UpdateAction		无可用更新
 New packages to be installed	SoftwareUpdaterWindow	List super item label	将要安装的新软件包
 Packages to be updated	SoftwareUpdaterWindow	List super item label	即将更新的软件包
 to	SoftwareUpdaterWindow	List item text	到
+Click here to run %appname%. Some updates will require a problem solution to be selected.	CheckManager		点击此处运行 %appname%。某些更新需要先选择一个解决方案。
 Attempting to cancel the updates…	SoftwareUpdaterWindow		正在尝试取消更新…
+Automatically clean up old install states	SoftwareUpdaterWindow		自动清理旧的安装状态
 Contacting software repositories to check for package updates.	CheckManager		连接软件仓库，检查软件包更新。
 Available updates found	CheckManager		发现可用更新
 from repository	SoftwareUpdaterWindow	List item text	从仓库
@@ -54,6 +57,7 @@ Update	SoftwareUpdaterWindow	Alert button label	更新
 Updates did not complete	UpdateAction		更新未能完成
 Open Repositories	SoftwareUpdaterWindow	Alert button label	打开仓库
 Invalid update type, cannot continue with updates	UpdateAction		无效更新类型，无法继续执行更新
+Settings…	SoftwareUpdaterWindow		设置…
 Uninstalling version	SoftwareUpdaterWindow	List item text	卸载版本
 %i of %i	UpdateManager	Do not translate %i	%i / %i
 Quit	SoftwareUpdaterWindow		退出
