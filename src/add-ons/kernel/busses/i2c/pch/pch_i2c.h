@@ -67,12 +67,12 @@ enum pch_version {
 	PCH_EMAG,
 	PCH_HASWELL,
 	PCH_ATOM,
-	PCH_SPT,
-	PCH_CNL,
-	PCH_APL,
-	PCH_BXT,
-	PCH_GLK,
-	PCH_EHL
+	PCH_SPT, /* Sunrisepoint/Skylake */
+	PCH_CNL, /* Cannon Lake */
+	PCH_APL, /* Apollo Lake */
+	PCH_BXT, /* Broxton */
+	PCH_GLK, /* Gemini Lake */
+	PCH_EHL  /* Elkhart Lake */
 };
 
 

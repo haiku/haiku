@@ -495,6 +495,7 @@ init_device(device_node* node, void** device_cookie)
 				bus->info.sda_hold_time = 4;
 				break;
 			default:
+				TRACE_ALWAYS("unknown platform %" B_PRId32 "\n", bus->info.version);
 				break;
 		}
 	}
