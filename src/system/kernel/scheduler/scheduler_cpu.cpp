@@ -611,6 +611,8 @@ CoreEntry::_UnassignThread(Thread* thread, void* data)
 {
 	CoreEntry* core = static_cast<CoreEntry*>(data);
 	ThreadData* threadData = thread->scheduler_data;
+	if (threadData == NULL)
+		return;
 
 	if (!threadData->IsEnqueued() && threadData->Core() == core && thread->pinned_to_cpu == 0)
 		threadData->UnassignCore();
