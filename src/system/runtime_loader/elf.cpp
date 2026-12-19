@@ -52,6 +52,8 @@ image_t* gProgramImage;
 static image_t** sPreloadedAddons = NULL;
 static uint32 sPreloadedAddonCount = 0;
 
+static bool gDisposingImages = false;
+
 static recursive_lock sLock = RECURSIVE_LOCK_INITIALIZER(kLockName);
 
 
@@ -755,6 +757,14 @@ unload_library(void* handle, image_id imageID, bool addOn)
 		put_image(image);
 	}
 
+	if (gDisposingImages) {
+		// We've been called recursively, likely through term functions
+		// or atexit hooks. Don't dispose any images here, but let the
+		// previous recursion take care of that.
+		return B_OK;
+	}
+	gDisposingImages = true;
+
 	while ((image = get_disposable_images().head) != NULL) {
 		dequeue_disposable_image(image);
 
@@ -791,6 +801,8 @@ unload_library(void* handle, image_id imageID, bool addOn)
 
 		delete_image(image);
 	}
+
+	gDisposingImages = false;
 
 	return B_OK;
 }
