@@ -717,11 +717,8 @@ Inode::NotifyBytesRead(bool wasFull, size_t bytes)
 	// notify writer, if something can be written now
 	size_t writable = fBuffer.Writable();
 	if (bytes > 0) {
-		// notify select()ors only, if nothing was writable before
-		if (wasFull) {
-			if (fWriteSelectSyncPool != NULL)
-				notify_select_event_pool(fWriteSelectSyncPool, B_SELECT_WRITE);
-		}
+		if (fWriteSelectSyncPool != NULL)
+			notify_select_event_pool(fWriteSelectSyncPool, B_SELECT_WRITE);
 
 		// If any of the waiting writers has a minimal write count that has
 		// now become satisfied, we notify all of them (condition variables
@@ -757,7 +754,7 @@ void
 Inode::NotifyBytesWritten(bool wasEmpty)
 {
 	// notify reader, if something can be read now
-	if (wasEmpty && fBuffer.Readable() > 0) {
+	if (fBuffer.Readable() > 0) {
 		if (fReadSelectSyncPool != NULL)
 			notify_select_event_pool(fReadSelectSyncPool, B_SELECT_READ);
 
