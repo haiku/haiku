@@ -263,6 +263,16 @@ delete_image(image_t* image)
 	if (image == NULL)
 		return;
 
+	// If the image wasn't fully loaded, its NEEDED may be incomplete.
+	if (image->needed == NULL)
+		image->num_needed = 0;
+
+	for (size_t i = 0; i < image->num_needed; i++) {
+		if (image->needed[i] == NULL)
+			continue;
+		put_image(image->needed[i]);
+	}
+
 	_kern_unregister_image(image->id);
 		// registered in load_container()
 
@@ -273,23 +283,13 @@ delete_image(image_t* image)
 void
 put_image(image_t* image)
 {
-	// If all references to the image are gone, add it to the disposable list
-	// and remove all dependencies
+	if (atomic_add(&image->ref_count, -1) != 1)
+		return;
 
-	if (atomic_add(&image->ref_count, -1) == 1) {
-		dequeue_image(&sLoadedImages, image);
-		enqueue_image(&sDisposableImages, image);
-		sLoadedImageCount--;
-
-		// If the image wasn't fully loaded, its NEEDED may be incomplete.
-		if (image->needed == NULL)
-			image->num_needed = 0;
-		for (size_t i = 0; i < image->num_needed; i++) {
-			if (image->needed[i] == NULL)
-				continue;
-			put_image(image->needed[i]);
-		}
-	}
+	// If all references to the image are gone, add it to the disposable list.
+	dequeue_image(&sLoadedImages, image);
+	enqueue_image(&sDisposableImages, image);
+	sLoadedImageCount--;
 }
 
 
