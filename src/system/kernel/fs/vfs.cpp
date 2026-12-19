@@ -6825,9 +6825,11 @@ common_write_stat(struct file_descriptor* descriptor, const struct stat* stat,
 	FUNCTION(("common_write_stat(vnode = %p, stat = %p, statMask = %d)\n",
 		vnode, stat, statMask));
 
-	if ((descriptor->open_mode & O_RWMASK) == O_RDONLY
-		&& (statMask & B_STAT_SIZE) != 0) {
-		return B_BAD_VALUE;
+	if ((statMask & B_STAT_SIZE) != 0) {
+		if ((descriptor->open_mode & O_RWMASK) == O_RDONLY)
+			return B_BAD_VALUE;
+		if (stat->st_size < 0)
+			return B_BAD_VALUE;
 	}
 
 	if (!HAS_FS_CALL(vnode, write_stat))
@@ -6868,6 +6870,9 @@ common_path_write_stat(int fd, char* path, bool traverseLeafLink,
 		NULL, kernel);
 	if (status != B_OK)
 		return status;
+
+	if ((statMask & B_STAT_SIZE) != 0 && stat->st_size < 0)
+		return B_BAD_VALUE;
 
 	if (HAS_FS_CALL(vnode, write_stat))
 		status = FS_CALL(vnode.Get(), write_stat, stat, statMask);
@@ -7160,6 +7165,11 @@ attr_write_stat(struct file_descriptor* descriptor, const struct stat* stat,
 	struct vnode* vnode = descriptor->u.vnode;
 
 	FUNCTION(("attr_write_stat: stat = %p, statMask %d\n", stat, statMask));
+
+	if ((statMask & B_STAT_SIZE) != 0) {
+		if (stat->st_size < 0)
+			return B_BAD_VALUE;
+	}
 
 	if (!HAS_FS_CALL(vnode, write_attr_stat))
 		return B_READ_ONLY_DEVICE;
