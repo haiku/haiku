@@ -105,12 +105,24 @@ get_geometry(das_handle* handle, device_geometry* geometry)
 	geometry->device_type = B_DISK;
 	geometry->removable = info->removable;
 
-	// TBD: for all but CD-ROMs, read mode sense - medium type
+	// for all but CD-ROMs, read mode sense - medium type
 	// (bit 7 of block device specific parameter for Optical Memory Block Device)
-	// (same for Direct-Access Block Devices)
-	// (same for write-once block devices)
-	// (same for optical memory block devices)
-	geometry->read_only = false;
+	scsi_cmd_mode_sense_6 cmd;
+	scsi_mode_param_header_6 header;
+	memset(&cmd, 0, sizeof(scsi_cmd_mode_sense_6));
+	cmd.opcode = SCSI_OP_MODE_SENSE_6;
+	cmd.disable_block_desc = 1;
+	cmd.page_code = SCSI_MODEPAGE_ALL;
+	cmd.allocation_length = sizeof(header);
+
+	status = sSCSIPeripheral->simple_exec(info->scsi_periph_device, &cmd,
+		sizeof(cmd), &header, sizeof(header), SCSI_DIR_IN);
+
+	if (status == B_OK) {
+		geometry->read_only
+			= (header.dev_spec_parameter & SCSI_DEVICE_SPECIFIC_WRITE_PROTECT) != 0;
+	} else
+		geometry->read_only = false;
 	geometry->write_once = false;
 
 	TRACE("scsi_disk: get_geometry(): %" B_PRId32 ", %" B_PRId32 ", %" B_PRId32
