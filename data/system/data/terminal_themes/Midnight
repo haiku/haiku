@@ -1,7 +1,7 @@
 "Theme name", "Midnight"
 "Text", "255, 255, 255"
 "Background", "0, 0, 0"
-"Text under Cursor", "0, 0, 0"
+"Text under cursor", "0, 0, 0"
 "Cursor", "255, 255, 255"
 "Selected text", "0, 0, 0"
 "Selected background", "255, 255, 255"

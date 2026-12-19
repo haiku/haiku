@@ -1,7 +1,7 @@
 "Theme name", "Default"
 "Text", "0, 0, 0"
 "Background", "255, 255, 255"
-"Text under Cursor", "255, 255, 255"
+"Text under cursor", "255, 255, 255"
 "Cursor", "0, 0, 0"
 "Selected text", "255, 255, 255"
 "Selected background", "0, 0, 0"

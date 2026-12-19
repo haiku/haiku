@@ -1,7 +1,7 @@
 "Theme name", "Slate"
 "Text", "255, 255, 255"
 "Background", "20, 20, 28"
-"Text under Cursor", "70, 70, 70"
+"Text under cursor", "70, 70, 70"
 "Cursor", "255, 200, 0"
 "Selected text", "255, 255, 255"
 "Selected background", "70, 70, 70"

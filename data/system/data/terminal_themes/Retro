@@ -1,7 +1,7 @@
 "Theme name", "Retro"
 "Text", "0, 255, 0"
 "Background", "0, 0, 0"
-"Text under Cursor", "0, 0, 0"
+"Text under cursor", "0, 0, 0"
 "Cursor", "0, 255, 0"
 "Selected text", "0, 0, 0"
 "Selected background", "0, 255, 0"
