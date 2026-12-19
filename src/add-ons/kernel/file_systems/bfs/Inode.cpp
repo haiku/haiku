@@ -761,7 +761,7 @@ Inode::_MakeSpaceForSmallData(Transaction& transaction, bfs_inode* node,
 		}
 
 		if (item->IsLast(node) || (int32)item->Size() < bytes || max == NULL)
-			return B_ERROR;
+			return B_DEVICE_FULL;
 
 		bytes -= max->Size();
 
@@ -940,9 +940,9 @@ Inode::_AddSmallData(Transaction& transaction, NodeGetter& nodeGetter,
 					(uint32)((uint8*)node + fVolume->InodeSize()
 						- (uint8*)last);
 
-				if (_MakeSpaceForSmallData(transaction, node, name, needed)
-						!= B_OK)
-					return B_ERROR;
+				status = _MakeSpaceForSmallData(transaction, node, name, needed);
+				if (status != B_OK)
+					return status;
 
 				// reset our pointers
 				item = node->SmallDataStart();
@@ -1005,8 +1005,9 @@ Inode::_AddSmallData(Transaction& transaction, NodeGetter& nodeGetter,
 			return B_DEVICE_FULL;
 
 		// make room for the new attribute
-		if (_MakeSpaceForSmallData(transaction, node, name, spaceNeeded) < B_OK)
-			return B_ERROR;
+		status = _MakeSpaceForSmallData(transaction, node, name, spaceNeeded);
+		if (status != B_OK)
+			return status;
 
 		// get new last item!
 		item = node->SmallDataStart();
@@ -1033,9 +1034,8 @@ Inode::_AddSmallData(Transaction& transaction, NodeGetter& nodeGetter,
 	// update all current iterators
 	SinglyLinkedList<AttributeIterator>::ConstIterator iterator
 		= fIterators.GetIterator();
-	while (iterator.HasNext()) {
+	while (iterator.HasNext())
 		iterator.Next()->Update(index, 1);
-	}
 
 	return B_OK;
 }
