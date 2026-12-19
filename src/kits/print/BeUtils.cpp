@@ -46,30 +46,6 @@
 #include "BeUtils.h"
 
 
-// ---------------------------------------------------------------
-// TestForAddonExistence
-//
-// [Method Description]
-//
-// Parameters:
-//
-// Returns:
-// ---------------------------------------------------------------
-status_t TestForAddonExistence(const char* name, directory_which which, const char* section, BPath& outPath)
-{
-	status_t err = B_OK;
-
-	if ((err=find_directory(which, &outPath)) == B_OK &&
-		(err=outPath.Append(section)) == B_OK &&
-		(err=outPath.Append(name)) == B_OK)
-	{
-		struct stat buf;
-		err = stat(outPath.Path(), &buf);
-	}
-
-	return err;
-}
-
 // Implementation of Object
 
 Object::~Object() {

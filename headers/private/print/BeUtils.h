@@ -39,16 +39,12 @@
 #ifndef _BE_UTILS_H
 #define _BE_UTILS_H
 
-#include <FindDirectory.h>
-#include <Path.h>
 #include <SupportDefs.h>
 #include <Picture.h>
 #include <PictureButton.h>
 #include <TranslatorFormats.h>
 #include <TranslationUtils.h>
 
-status_t TestForAddonExistence(const char* name, directory_which which,
-							   const char* section, BPath& outPath);
 
 // Reference counted object
 class Object {

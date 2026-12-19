@@ -1,11 +1,11 @@
 /*
- * Copyright 2001-2010, Haiku.
+ * Copyright 2001-2026, Haiku.
  * Distributed under the terms of the MIT License.
  *
  * Authors:
  *		Michael Pfeiffer
+ *		Philippe Houdoin
  */
-
 
 #include "PrinterListView.h"
 
@@ -14,15 +14,20 @@
 #include <Catalog.h>
 #include <ControlLook.h>
 #include <Directory.h>
+#include <FindDirectory.h>
 #include <IconUtils.h>
 #include <Locale.h>
 #include <Mime.h>
+#include <Node.h>
 #include <NodeInfo.h>
+#include <Path.h>
 #include <Resources.h>
 #include <String.h>
 #include <StringFormat.h>
 
+#include "PrinterDriverAddOn.h"
 #include "pr_server.h"
+
 #include "Messages.h"
 #include "Globals.h"
 #include "PrintersWindow.h"
@@ -190,6 +195,7 @@ PrinterListView::AttributeChanged(node_ref* node)
 
 // private methods
 
+
 void
 PrinterListView::_AddPrinter(BDirectory& printer, bool calculateLayout)
 {
@@ -257,61 +263,60 @@ PrinterListView::_FindItem(node_ref* node) const
 // #pragma mark -- PrinterItem
 
 
-BBitmap* PrinterItem::sIcon = NULL;
-BBitmap* PrinterItem::sSelectedIcon = NULL;
+BBitmap* PrinterItem::sDefaultIcon = NULL;
+BBitmap* PrinterItem::sSelectedOverlayIcon = NULL;
+
+const char* kDefaultPrinterText = B_TRANSLATE("(Default)");
 
 
 PrinterItem::PrinterItem(PrintersWindow* window, const BDirectory& node,
 		PrinterListLayoutData& layoutData)
-	: BListItem(0, false),
+	:
+	BListItem(0, false),
 	fFolder(NULL),
 	fNode(node),
-	fLayoutData(layoutData)
+	fLayoutData(layoutData),
+	fIcon(NULL)
 {
-	BRect rect(BPoint(0, 0), be_control_look->ComposeIconSize(B_LARGE_ICON));
-	if (sIcon == NULL) {
-		sIcon = new BBitmap(rect, B_RGBA32);
-		BMimeType type(PSRV_PRINTER_FILETYPE);
-		type.GetIcon(sIcon, (icon_size)(rect.IntegerHeight() + 1));
-	}
-
-	if (sIcon && sIcon->IsValid() && sSelectedIcon == NULL) {
-		const float checkMarkIconSize = be_control_look->ComposeIconSize(20).Height();
-		BBitmap *checkMark = _LoadVectorIcon("check_mark_icon",
-			checkMarkIconSize);
-		if (checkMark && checkMark->IsValid()) {
-			sSelectedIcon = new BBitmap(rect, B_RGBA32, true);
-			if (sSelectedIcon && sSelectedIcon->IsValid()) {
-				// draw check mark at bottom left over printer icon
-				BView *view = new BView(rect, "offscreen", B_FOLLOW_ALL,
-					B_WILL_DRAW);
-				float y = rect.Height() - checkMark->Bounds().Height();
-				sSelectedIcon->Lock();
-				sSelectedIcon->AddChild(view);
-				view->DrawBitmap(sIcon);
-				view->SetDrawingMode(B_OP_ALPHA);
-				view->DrawBitmap(checkMark, BPoint(0, y));
-				view->Sync();
-				view->RemoveSelf();
-				sSelectedIcon->Unlock();
-				delete view;
-			}
-		}
-		delete checkMark;
-	}
-
-	// Get Name of printer
+	// Get printer properties
 	_GetStringProperty(PSRV_PRINTER_ATTR_PRT_NAME, fName);
 	_GetStringProperty(PSRV_PRINTER_ATTR_COMMENTS, fComments);
 	_GetStringProperty(PSRV_PRINTER_ATTR_TRANSPORT, fTransport);
 	_GetStringProperty(PSRV_PRINTER_ATTR_TRANSPORT_ADDR, fTransportAddress);
 	_GetStringProperty(PSRV_PRINTER_ATTR_DRV_NAME, fDriverName);
 
+	// Default icon and overlay icon
+	BRect iconRect(BPoint(0, 0), be_control_look->ComposeIconSize(B_LARGE_ICON));
+	if (sDefaultIcon == NULL) {
+		sDefaultIcon = new BBitmap(iconRect, B_RGBA32);
+		BMimeType type(PSRV_PRINTER_FILETYPE);
+		type.GetIcon(sDefaultIcon, (icon_size)(iconRect.IntegerHeight() + 1));
+	}
+
+	if (sDefaultIcon && sDefaultIcon->IsValid() && sSelectedOverlayIcon == NULL) {
+		sSelectedOverlayIcon
+			= _LoadVectorIcon("check_mark_icon", be_control_look->ComposeIconSize(14).Height());
+	}
+
+	fIcon = sDefaultIcon;
+
+	// Use, if any, custom icon from driver add-on
+
+	BPath driverPath;
+	if (PrinterDriverAddOn::FindPathToDriver(fDriverName.String(), &driverPath) == B_OK) {
+		BBitmap* bitmap = new BBitmap(iconRect, B_RGBA32);
+		BNode driverNode(driverPath.Path());
+		if (BIconUtils::GetVectorIcon(&driverNode, "BEOS:ICON", bitmap) == B_OK)
+			fIcon = bitmap;
+		else
+			delete bitmap;
+	}
+
+	// Setup spool folder
 	BPath path;
 	if (find_directory(B_USER_PRINTERS_DIRECTORY, &path) != B_OK)
 		return;
 
-	// Setup spool folder
 	path.Append(fName.String());
 	BDirectory dir(path.Path());
 	if (dir.InitCheck() == B_OK) {
@@ -324,6 +329,9 @@ PrinterItem::PrinterItem(PrintersWindow* window, const BDirectory& node,
 PrinterItem::~PrinterItem()
 {
 	delete fFolder;
+
+	if (fIcon != sDefaultIcon)
+		delete fIcon;
 }
 
 
@@ -334,6 +342,8 @@ PrinterItem::GetColumnWidth(BView* view, float& leftColumn, float& rightColumn)
 	view->GetFont(&font);
 
 	leftColumn = font.StringWidth(fName.String());
+	if (IsActivePrinter())
+		leftColumn += font.StringWidth(kDefaultPrinterText) + 4 * font.StringWidth(" ");
 	leftColumn = MAX(leftColumn, font.StringWidth(fDriverName.String()));
 
 	rightColumn = font.StringWidth(fPendingJobs.String());
@@ -343,9 +353,9 @@ PrinterItem::GetColumnWidth(BView* view, float& leftColumn, float& rightColumn)
 
 
 void
-PrinterItem::Update(BView *owner, const BFont *font)
+PrinterItem::Update(BView* owner, const BFont* font)
 {
-	BListItem::Update(owner,font);
+	BListItem::Update(owner, font);
 
 	font_height height;
 	font->GetHeight(&height);
@@ -386,29 +396,23 @@ PrinterItem::DrawItem(BView *owner, BRect /*bounds*/, bool complete)
 
 	BRect bounds = list->ItemFrame(list->IndexOf(this));
 
-	rgb_color color = owner->ViewColor();
+	rgb_color backgroundColor = owner->ViewColor();
 	rgb_color oldLowColor = owner->LowColor();
-	rgb_color oldHighColor = owner->HighColor();
 
 	if (IsSelected())
-		color = ui_color(B_LIST_SELECTED_BACKGROUND_COLOR);
+		backgroundColor = ui_color(B_LIST_SELECTED_BACKGROUND_COLOR);
 
-	owner->SetLowColor(color);
-	owner->SetHighColor(color);
-
-	owner->FillRect(bounds);
-
+	owner->SetLowColor(backgroundColor);
+	owner->FillRect(bounds, B_SOLID_LOW);
 	owner->SetLowColor(oldLowColor);
-	owner->SetHighColor(oldHighColor);
 
 	float iconColumnWidth = B_LARGE_ICON + 8.0;
-	if (sIcon)
-		iconColumnWidth = sIcon->Bounds().Height() + 8.0;
+	if (fIcon)
+		iconColumnWidth = fIcon->Bounds().Height() + 8.0;
 	float x = iconColumnWidth;
 	BPoint iconPt(bounds.LeftTop() + BPoint(2.0, 2.0));
 	BPoint namePt(iconPt + BPoint(x, fntheight));
 	BPoint driverPt(iconPt + BPoint(x, fntheight * 2.0));
-	BPoint defaultPt(iconPt + BPoint(x, fntheight * 3.0));
 	BPoint transportPt(iconPt + BPoint(x, fntheight * 3.0));
 
 	float totalWidth = bounds.Width() - iconColumnWidth;
@@ -432,14 +436,12 @@ PrinterItem::DrawItem(BView *owner, BRect /*bounds*/, bool complete)
 #else
 	owner->SetDrawingMode(B_OP_OVER);
 #endif
-	if (IsActivePrinter()) {
-		if (sSelectedIcon && sSelectedIcon->IsValid())
-			owner->DrawBitmap(sSelectedIcon, iconPt);
-		else
-			owner->DrawString(B_TRANSLATE("Default Printer"), defaultPt);
-	} else {
-		if (sIcon && sIcon->IsValid())
-			owner->DrawBitmap(sIcon, iconPt);
+	if (fIcon && fIcon->IsValid()) {
+		owner->DrawBitmapAsync(fIcon, iconPt);
+		if (IsActivePrinter() && sSelectedOverlayIcon && sSelectedOverlayIcon->IsValid()) {
+			iconPt.x += fIcon->Bounds().Width() - sSelectedOverlayIcon->Bounds().Width();
+			owner->DrawBitmap(sSelectedOverlayIcon, iconPt);
+		}
 	}
 
 	owner->SetDrawingMode(B_OP_OVER);
@@ -451,11 +453,18 @@ PrinterItem::DrawItem(BView *owner, BRect /*bounds*/, bool complete)
 	owner->DrawString(s.String(), s.Length(), namePt);
 	owner->SetFont(&font);
 
+	if (IsActivePrinter()) {
+		rgb_color oldHighColor = owner->HighColor();
+		owner->SetHighColor(disable_color(oldHighColor, backgroundColor));
+		owner->DrawString("  ");
+		owner->DrawString(kDefaultPrinterText);
+		owner->SetHighColor(oldHighColor);
+	}
+
 	s = B_TRANSLATE("Driver: %driver%");
 	s.ReplaceFirst("%driver%", fDriverName);
 	owner->TruncateString(&s, B_TRUNCATE_END, commentPt.x - driverPt.x);
 	owner->DrawString(s.String(), s.Length(), driverPt);
-
 
 	if (fTransport.Length() > 0) {
 		s = B_TRANSLATE("Transport: %transport% %transport_address%");
@@ -535,18 +544,16 @@ PrinterItem::_LoadVectorIcon(const char* resourceName, float iconSize)
 {
 	size_t dataSize;
 	BResources* resources = BApplication::AppResources();
-	const void* data = resources->LoadResource(B_VECTOR_ICON_TYPE,
-		resourceName, &dataSize);
+	const void* data = resources->LoadResource(B_VECTOR_ICON_TYPE, resourceName, &dataSize);
 
-	if (data != NULL){
-		BBitmap *iconBitmap = new BBitmap(BRect(0, 0, iconSize - 1,
-			iconSize - 1), 0, B_RGBA32);
-		if (BIconUtils::GetVectorIcon(
-				reinterpret_cast<const uint8*>(data),
-				dataSize, iconBitmap) == B_OK)
+	if (data != NULL) {
+		BBitmap* iconBitmap = new BBitmap(BRect(0, 0, iconSize - 1, iconSize - 1), 0, B_RGBA32);
+		if (BIconUtils::GetVectorIcon(reinterpret_cast<const uint8*>(data), dataSize, iconBitmap)
+			== B_OK) {
 			return iconBitmap;
-		else
-			delete iconBitmap;
+		}
+
+		delete iconBitmap;
 	};
 	return NULL;
 }

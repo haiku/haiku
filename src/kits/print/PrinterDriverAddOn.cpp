@@ -1,16 +1,22 @@
 /*
- * Copyright 2001-2010, Haiku, Inc. All rights reserved.
+ * Copyright 2001-2026, Haiku, Inc. All rights reserved.
  * Distributed under the terms of the MIT License.
  *
  * Authors:
  *		Ithamar R. Adema
  *		Michael Pfeiffer
+ *		Philippe Houdoin
  */
+
 #include "PrinterDriverAddOn.h"
 
+#include <Directory.h>
+#include <Entry.h>
 #include <File.h>
+#include <FindDirectory.h>
+#include <Message.h>
+#include <Path.h>
 
-#include "BeUtils.h"
 #include "pr_server.h"
 
 
@@ -155,28 +161,35 @@ PrinterDriverAddOn::TakeJob(const char* spoolFile, BDirectory* spoolFolder)
 }
 
 
-status_t
+/* static */ status_t
 PrinterDriverAddOn::FindPathToDriver(const char* driver, BPath* path)
 {
-	status_t result;
-	result = ::TestForAddonExistence(driver,
-		B_USER_NONPACKAGED_ADDONS_DIRECTORY, kPrinterDriverFolderName, *path);
-	if (result == B_OK)
-		return B_OK;
+	const directory_which paths[] = {
+		B_USER_NONPACKAGED_ADDONS_DIRECTORY,
+		B_USER_ADDONS_DIRECTORY,
+		B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY,
+		B_SYSTEM_ADDONS_DIRECTORY,
+	};
 
-	result = ::TestForAddonExistence(driver, B_USER_ADDONS_DIRECTORY,
-		kPrinterDriverFolderName, *path);
-	if (result == B_OK)
-		return B_OK;
+	if (path == NULL)
+		return B_BAD_VALUE;
 
-	result = ::TestForAddonExistence(driver,
-		B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY, kPrinterDriverFolderName, *path);
-	if (result == B_OK)
-		return B_OK;
+	BEntry entry;
+	for (uint32 i = 0; i < sizeof(paths) / sizeof(paths[0]); ++i) {
+		if (find_directory(paths[i], path) != B_OK)
+			continue;
+		path->Append(kPrinterDriverFolderName);
+		path->Append(driver);
 
-	result = ::TestForAddonExistence(driver, B_SYSTEM_ADDONS_DIRECTORY,
-		kPrinterDriverFolderName, *path);
-	return result;
+		entry.SetTo(path->Path(), true);
+		if (entry.IsFile()) {
+			// driver file found
+			return B_OK;
+		}
+	}
+
+	path->Unset();
+	return B_ENTRY_NOT_FOUND;
 }
 
 
