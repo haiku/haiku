@@ -56,9 +56,11 @@ kevent(int kq,
 {
 	BStackOrHeapArray<event_wait_info, 16> waitInfos(max_c(nchanges, nevents));
 	BStackOrHeapArray<int32, 16> requestedEvents(nchanges);
+	BStackOrHeapArray<int32, 16> deleteEvents(nchanges);
 
 	event_wait_info* waitInfo = waitInfos;
 	int32* requestedEvent = requestedEvents;
+	int32* deleteEvent = deleteEvents;
 	int changedInfos = 0, receiptCount = 0;
 
 	for (int i = 0; i < nchanges; i++) {
@@ -67,6 +69,7 @@ kevent(int kq,
 		waitInfo->user_data = changelist[i].udata;
 
 		int32 events = 0, behavior = 0;
+		*deleteEvent = 0;
 		switch (changelist[i].filter) {
 			case EVFILT_READ:
 				waitInfo->type = B_OBJECT_TYPE_FD;
@@ -143,6 +146,7 @@ kevent(int kq,
 					waitInfo->events |= otherEvents;
 				} else if ((changelist[j].flags & EV_DELETE) != 0) {
 					waitInfo->events &= ~otherEvents;
+					*deleteEvent |= otherEvents;
 				}
 			} else {
 				// It is not in the list. See if it's already set.
@@ -161,6 +165,7 @@ kevent(int kq,
 			waitInfo->events |= events;
 		} else if ((changelist[i].flags & EV_DELETE) != 0) {
 			waitInfo->events &= ~events;
+			*deleteEvent |= events;
 		}
 
 		if (waitInfo->events != 0)
@@ -178,6 +183,7 @@ kevent(int kq,
 		changedInfos++;
 		waitInfo++;
 		requestedEvent++;
+		deleteEvent++;
 
 		if (receiptCount >= nevents)
 			break;
@@ -194,7 +200,7 @@ kevent(int kq,
 		int errors = 0;
 		for (int i = 0; i < changedInfos; i++) {
 			int64_t data = waitInfos[i].events;
-			if (data == 0)
+			if (data == 0 && requestedEvents[i] == 0)
 				continue;
 			if (data > 0) {
 				if (requestedEvents[i] > 0)
@@ -210,12 +216,13 @@ kevent(int kq,
 			}
 
 			short filter = filter_from_info(waitInfos[i]);
-			if ((requestedEvents[i] & (B_EVENT_READ | B_EVENT_WRITE))
+			if (((requestedEvents[i] | deleteEvents[i]) & (B_EVENT_READ | B_EVENT_WRITE))
 					== (B_EVENT_READ | B_EVENT_WRITE)) {
 				// We need to generate two errors for this case.
 				filter = EVFILT_READ;
 				int64_t readData = data;
-				if (data == 0 && (waitInfos[i].events & B_EVENT_READ) == 0)
+				if (data == 0 && (waitInfos[i].events & B_EVENT_READ)
+						!= (requestedEvents[i] & B_EVENT_READ))
 					readData = -1;
 
 				EV_SET(eventlist, waitInfos[i].object,
@@ -225,7 +232,8 @@ kevent(int kq,
 				errors++;
 
 				filter = EVFILT_WRITE;
-				if (data == 0 && (waitInfos[i].events & B_EVENT_WRITE) == 0)
+				if (data == 0 && (waitInfos[i].events & B_EVENT_WRITE)
+						!= (requestedEvents[i] & B_EVENT_WRITE))
 					data = -1;
 			}
 
