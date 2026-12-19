@@ -548,7 +548,7 @@ BRegion::_SetSize(int32 newSize)
 			fData = (clipping_rect*)malloc(newSize * sizeof(clipping_rect));
 			if (fData != NULL)
 				fData[0] = fBounds;
-		} else if (fData) {
+		} else if (fData != NULL) {
 			clipping_rect* resizedData = (clipping_rect*)realloc(fData,
 				newSize * sizeof(clipping_rect));
 			if (!resizedData) {
@@ -566,7 +566,7 @@ BRegion::_SetSize(int32 newSize)
 		return true;
 	}
 
-	if (!fData) {
+	if (fData == NULL) {
 		// allocation actually failed
 		fDataSize = 0;
 		MakeEmpty();

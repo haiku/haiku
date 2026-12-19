@@ -118,13 +118,12 @@ using std::nothrow;
 /*
  *   Check to see if there is enough memory in the present region.
  */
+/*! Haiku: adjusted to use _SetSize, & avoid allocation for the 1-rect case */
 #define MEMCHECK(reg, rect, firstrect){\
-        if ((reg)->fCount >= ((reg)->fDataSize - 1)){\
-          (firstrect) = (clipping_rect *) realloc \
-          ((char *)(firstrect), (unsigned) (2 * (sizeof(clipping_rect)) * ((reg)->fDataSize)));\
-          if ((firstrect) == 0)\
+        if ((reg)->fCount == (reg)->fDataSize){\
+          if (!(reg)->_SetSize(2 * (reg)->fDataSize)) \
             return(0);\
-          (reg)->fDataSize *= 2;\
+          (firstrect) = (reg)->fData;\
           (rect) = &(firstrect)[(reg)->fCount];\
          }\
        }
@@ -1524,20 +1523,13 @@ int
 BRegion::Support::XXorRegion(const BRegion* sra, const BRegion* srb,
 	BRegion* dr)
 {
-    BRegion* tra = NULL;
-    BRegion* trb = NULL;
+    /*! Haiku: allocate inline for better performance. */
+    BRegion tra;
+    BRegion trb;
 
-    if ((! (tra = CreateRegion())) || (! (trb = CreateRegion())))
-    {
-        DestroyRegion(tra);
-        DestroyRegion(trb);
-		return 0;
-    }
-    (void) XSubtractRegion(sra,srb,tra);
-    (void) XSubtractRegion(srb,sra,trb);
-    (void) XUnionRegion(tra,trb,dr);
-    DestroyRegion(tra);
-    DestroyRegion(trb);
+    (void) XSubtractRegion(sra,srb,&tra);
+    (void) XSubtractRegion(srb,sra,&trb);
+    (void) XUnionRegion(&tra,&trb,dr);
     return 0;
 }
 
