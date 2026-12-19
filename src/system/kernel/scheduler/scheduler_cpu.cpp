@@ -472,8 +472,6 @@ CoreEntry::AddCPU(CPUEntry* cpu)
 	fIdleCPUCount++;
 	if (fCPUCount++ == 0) {
 		// core has been reenabled
-		fLoad = 0;
-		fCurrentLoad = 0;
 		fHighLoad = false;
 		gCoreLoadHeap.Insert(this, 0);
 
