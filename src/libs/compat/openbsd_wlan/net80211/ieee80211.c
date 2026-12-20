@@ -1430,7 +1430,7 @@ ieee80211_rate2media(struct ieee80211com *ic, int rate,
 		/* NB: OFDM72 doesn't really exist so we don't handle it */
 	};
 	uint64_t mask;
-	int i;
+	int i, mcs;
 
 	mask = rate & IEEE80211_RATE_VAL;
 	switch (mode) {
@@ -1453,8 +1453,7 @@ ieee80211_rate2media(struct ieee80211com *ic, int rate,
 		break;
 	case IEEE80211_MODE_11N:
 	case IEEE80211_MODE_11AC:
-	case IEEE80211_MODE_11AX:
-		/* 11n/11ac/11ax uses MCS, not rates. */
+		/* 11n/11ac uses MCS, not rates. */
 		panic("%s: unexpected mode %d", __func__, mode);
 		break;
 	}

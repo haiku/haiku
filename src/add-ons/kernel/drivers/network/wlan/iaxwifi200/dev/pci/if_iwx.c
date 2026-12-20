@@ -11708,6 +11708,8 @@ static const struct pci_matchid iwx_devices[] = {
 #define	PCI_PRODUCT_INTEL_WL_22500_15	0x7f70		/* Wi-Fi 6 AX211 */
 #define	PCI_PRODUCT_INTEL_WL_22500_16	0x54f0		/* Wi-Fi 6 AX211 */
 #define	PCI_PRODUCT_INTEL_WL_22500_17	0x51f1		/* Wi-Fi 6 AX211 */
+#define	PCI_PRODUCT_INTEL_WL_22500_18	0x7740		/* Wi-Fi 6 AX211 */
+#define	PCI_PRODUCT_INTEL_WL_22500_19	0x4d40		/* Wi-Fi 6 AX211 */
 #endif
 	{ PCI_VENDOR_INTEL, PCI_PRODUCT_INTEL_WL_22500_1 },
 	{ PCI_VENDOR_INTEL, PCI_PRODUCT_INTEL_WL_22500_2 },
@@ -11727,6 +11729,7 @@ static const struct pci_matchid iwx_devices[] = {
 	{ PCI_VENDOR_INTEL, PCI_PRODUCT_INTEL_WL_22500_16,},
 	{ PCI_VENDOR_INTEL, PCI_PRODUCT_INTEL_WL_22500_17,},
 	{ PCI_VENDOR_INTEL, PCI_PRODUCT_INTEL_WL_22500_18,},
+	{ PCI_VENDOR_INTEL, PCI_PRODUCT_INTEL_WL_22500_19,},
 };
 
 #ifdef __FreeBSD_version
@@ -11758,7 +11761,8 @@ iwx_match(struct device *parent, iwx_match_t match __unused, void *aux)
 	if (!pci_matchbyid(pa, iwx_devices, nitems(iwx_devices)))
 		return 0;
 
-	if (PCI_PRODUCT(pa->pa_id) != PCI_PRODUCT_INTEL_WL_22500_18)
+	if (PCI_PRODUCT(pa->pa_id) != PCI_PRODUCT_INTEL_WL_22500_18
+		&& PCI_PRODUCT(pa->pa_id) != PCI_PRODUCT_INTEL_WL_22500_19)
 		return 1;
 
 	/*
@@ -12616,6 +12620,7 @@ iwx_attach(struct device *parent, struct device *self, void *aux)
 		sc->sc_uhb_supported = 1;
 		break;
 	case PCI_PRODUCT_INTEL_WL_22500_18:
+	case PCI_PRODUCT_INTEL_WL_22500_19:
 		sc->sc_fwname = IWX_BZ_B_GF_A_FW;
 		sc->sc_pnvm_name = IWX_BZ_B_GF_A_PNVM;
 		sc->sc_device_family = IWX_DEVICE_FAMILY_BZ;

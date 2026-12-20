@@ -302,6 +302,10 @@ uint64_t	ifmedia_baudrate(int);
 #define	IFM_IEEE80211_MCS	24	/* HT MCS rate */
 #define	IFM_IEEE80211_VHT	25	/* VHT MCS rate */
 
+#ifdef __HAIKU__
+#define IFM_IEEE80211_HE_MCS0	106	/* 11ax MCS 0 */
+#endif
+
 #define	IFM_IEEE80211_ADHOC	0x00000100	/* Operate in Adhoc mode */
 #define	IFM_IEEE80211_HOSTAP	0x00000200	/* Operate in Host AP mode */
 #define	IFM_IEEE80211_IBSS	0x00000400	/* Operate in IBSS mode */
@@ -319,6 +323,10 @@ uint64_t	ifmedia_baudrate(int);
 #define	IFM_IEEE80211_11NG	0x00060000	/* 2Ghz, HT mode */
 #define	IFM_IEEE80211_VHT5G	0x00070000	/* 5Ghz, VHT mode */
 #define	IFM_IEEE80211_VHT2G	0x00080000	/* 2Ghz, VHT mode */
+
+#ifdef __HAIKU__
+#define IFM_IEEE80211_11AX	0x00090000	/* 11ax/HE 2GHz/5GHz */
+#endif
 
 /*
  * ATM
