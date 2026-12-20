@@ -74,6 +74,8 @@ rule DefineDefaultBuildProfiles
 
 	# test profiles
 	DefineBuildProfile test-raw : image : "haiku-test.image" ;
+	DefineBuildProfile test-mmc : haiku-mmc-image : "haiku-test.mmc" ;
+	DefineBuildProfile test-vmware : vmware-image : "haiku-test.vmdk" ;
 
 	switch $(HAIKU_BUILD_PROFILE) {
 		case "release-*" : {
