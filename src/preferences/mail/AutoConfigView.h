@@ -24,6 +24,7 @@ const int32	kNameChangedMsg			=	'?nch';
 const int32	kEMailChangedMsg		=	'?ech';
 const int32 kProtokollChangedMsg	=	'?pch';
 const int32 kServerChangedMsg		=	'?sch';
+const int32 kShowPasswordMsg		=	'?psw';
 
 
 enum protocol_type {
@@ -71,6 +72,7 @@ private:
 			BTextControl*		fEmailView;
 			BTextControl*		fLoginNameView;
 			BTextControl*		fPasswordView;
+			BButton* 			fShowPasswordButton;
 
 			// ref to the parent autoconfig so you only ones read the database
 			AutoConfig&			fAutoConfig;

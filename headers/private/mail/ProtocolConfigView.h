@@ -17,6 +17,7 @@
 #include <MailSettingsView.h>
 
 
+class BButton;
 class BCheckBox;
 class BGridLayout;
 class BMenuField;
@@ -92,6 +93,7 @@ private:
 			BTextControl*		fHostControl;
 			BTextControl*		fUserControl;
 			BTextControl*		fPasswordControl;
+			BButton* 			fShowPasswordButton;
 			BMenuField*			fFlavorField;
 			BMenuField*			fAuthenticationField;
 			BCheckBox*			fLeaveOnServerCheckBox;

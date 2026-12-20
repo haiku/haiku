@@ -28,6 +28,9 @@
 #define B_TRANSLATION_CONTEXT "E-Mail"
 
 
+static const char* kEyeSymbol = "\xf0\x9f\x91\x81";
+
+
 AutoConfigView::AutoConfigView(AutoConfig &config)
 	:
 	BBox("auto config"),
@@ -48,6 +51,12 @@ AutoConfigView::AutoConfigView(AutoConfig &config)
 		"", NULL);
 	fPasswordView->TextView()->HideTyping(true);
 
+	fShowPasswordButton = new BButton(kEyeSymbol, new BMessage(kShowPasswordMsg));
+	fShowPasswordButton->SetToolTip(B_TRANSLATE("Show password"));
+	fShowPasswordButton->SetBehavior(BButton::B_TOGGLE_BEHAVIOR);
+	const float height = fPasswordView->Bounds().Height();
+	fShowPasswordButton->SetExplicitSize(BSize(height, height));
+
 	fAccountNameView = new BTextControl("account", B_TRANSLATE("Account name:"),
 		"", NULL);
 
@@ -62,22 +71,23 @@ AutoConfigView::AutoConfigView(AutoConfig &config)
 		.SetSpacing(B_USE_HALF_ITEM_SPACING, B_USE_HALF_ITEM_SPACING)
 
 		.Add(fInProtocolsField->CreateLabelLayoutItem(), 0, 0)
-		.Add(fInProtocolsField->CreateMenuBarLayoutItem(), 1, 0)
+		.Add(fInProtocolsField->CreateMenuBarLayoutItem(), 1, 0, 2, 1)
 
 		.Add(fEmailView->CreateLabelLayoutItem(), 0, 1)
-		.Add(fEmailView->CreateTextViewLayoutItem(), 1, 1)
+		.Add(fEmailView->CreateTextViewLayoutItem(), 1, 1, 2, 1)
 
 		.Add(fLoginNameView->CreateLabelLayoutItem(), 0, 2)
-		.Add(fLoginNameView->CreateTextViewLayoutItem(), 1, 2)
+		.Add(fLoginNameView->CreateTextViewLayoutItem(), 1, 2, 2, 1)
 
 		.Add(fPasswordView->CreateLabelLayoutItem(), 0, 3)
 		.Add(fPasswordView->CreateTextViewLayoutItem(), 1, 3)
+		.Add(fShowPasswordButton, 2, 3)
 
 		.Add(fAccountNameView->CreateLabelLayoutItem(), 0, 4)
-		.Add(fAccountNameView->CreateTextViewLayoutItem(), 1, 4)
+		.Add(fAccountNameView->CreateTextViewLayoutItem(), 1, 4, 2, 1)
 
 		.Add(fNameView->CreateLabelLayoutItem(), 0, 5)
-		.Add(fNameView->CreateTextViewLayoutItem(), 1, 5)
+		.Add(fNameView->CreateTextViewLayoutItem(), 1, 5, 2, 1)
 		.View());
 }
 
@@ -92,6 +102,7 @@ AutoConfigView::AttachedToWindow()
 	ResizeTo(rect.Width(), newHeight);
 
 	AdoptParentColors();
+	fShowPasswordButton->SetTarget(this);
 	fEmailView->SetTarget(this);
 	fEmailView->MakeFocus(true);
 }
@@ -112,6 +123,22 @@ AutoConfigView::MessageReceived(BMessage *msg)
 			text = fAccountNameView->Text();
 			if (text == "")
 				fAccountNameView->SetText(fEmailView->Text());
+			break;
+		}
+		case kShowPasswordMsg:
+		{
+			// HideTyping() will clear the text, so we save and restore it and caret position
+			bool state = msg->GetInt32("be:value", 1) == B_CONTROL_OFF;
+			int32 start;
+			int32 end;
+			BString temp = fPasswordView->Text();
+			fPasswordView->TextView()->GetSelection(&start, &end);
+			fPasswordView->TextView()->HideTyping(state);
+			fPasswordView->SetText(temp);
+			fPasswordView->TextView()->Select(start, end);
+
+			fShowPasswordButton->SetToolTip(
+				state ? B_TRANSLATE("Show password") : B_TRANSLATE("Hide password"));
 			break;
 		}
 		default:

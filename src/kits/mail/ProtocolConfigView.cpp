@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <Button.h>
 #include <Catalog.h>
 #include <CheckBox.h>
 #include <ControlLook.h>
@@ -33,10 +34,12 @@
 
 
 static const char* kPartialDownloadLimit = "partial_download_limit";
+static const char* kEyeSymbol = "\xf0\x9f\x91\x81";
 
 static const uint32 kMsgLeaveOnServer = 'lmos';
 static const uint32 kMsgNoPassword = 'none';
 static const uint32 kMsgNeedPassword = 'some';
+static const uint32 kMsgShowPassword = 'pswd';
 
 
 namespace BPrivate {
@@ -119,6 +122,7 @@ MailProtocolConfigView::MailProtocolConfigView(uint32 optionsMask)
 	fHostControl(NULL),
 	fUserControl(NULL),
 	fPasswordControl(NULL),
+	fShowPasswordButton(NULL),
 	fFlavorField(NULL),
 	fAuthenticationField(NULL),
 	fLeaveOnServerCheckBox(NULL),
@@ -140,9 +144,25 @@ MailProtocolConfigView::MailProtocolConfigView(uint32 optionsMask)
 	}
 
 	if ((optionsMask & B_MAIL_PROTOCOL_HAS_PASSWORD) != 0) {
-		fPasswordControl = _AddTextControl(layout, "pass",
-			B_TRANSLATE("Password:"));
+		fPasswordControl = new BTextControl("pass", B_TRANSLATE("Password:"), B_EMPTY_STRING, NULL);
 		fPasswordControl->TextView()->HideTyping(true);
+
+		fShowPasswordButton = new BButton(kEyeSymbol, new BMessage(kMsgShowPassword));
+		fShowPasswordButton->SetToolTip(B_TRANSLATE("Show password"));
+		fShowPasswordButton->SetBehavior(BButton::B_TOGGLE_BEHAVIOR);
+		const float height = fPasswordControl->Bounds().Height();
+		fShowPasswordButton->SetExplicitSize(BSize(height, height));
+
+		BView* passwordView = BLayoutBuilder::Group<>(B_HORIZONTAL, 0)
+			.Add(fPasswordControl->CreateTextViewLayoutItem())
+			.Add(fShowPasswordButton)
+			.View();
+
+		BStringView* label = new BStringView("label", B_TRANSLATE("Passwort:"));
+		label->SetExplicitAlignment(BAlignment(B_ALIGN_RIGHT, B_ALIGN_MIDDLE));
+		int32 row = layout->CountRows();
+		layout->AddView(label, 0, row);
+		layout->AddView(passwordView, 1, row);
 	}
 
 	if ((optionsMask & B_MAIL_PROTOCOL_HAS_FLAVORS) != 0) {
@@ -320,11 +340,16 @@ MailProtocolConfigView::SaveInto(BMailAddOnSettings& settings) const
 void
 MailProtocolConfigView::AttachedToWindow()
 {
+	printf("AttachedToWindow(): %s\n", Name());
+
 	if (fAuthenticationField != NULL)
 		fAuthenticationField->Menu()->SetTargetForItems(this);
 
 	if (fLeaveOnServerCheckBox != NULL)
 		fLeaveOnServerCheckBox->SetTarget(this);
+
+	if (fShowPasswordButton != NULL)
+		fShowPasswordButton->SetTarget(this);
 }
 
 
@@ -338,7 +363,22 @@ MailProtocolConfigView::MessageReceived(BMessage* message)
 		case kMsgNoPassword:
 			_SetCredentialsEnabled(false);
 			break;
+		case kMsgShowPassword:
+		{
+			// HideTyping() will clear the text, so we save and restore it and caret position
+			bool state = message->GetInt32("be:value", 1) == B_CONTROL_OFF;
+			int32 start;
+			int32 end;
+			BString temp = fPasswordControl->Text();
+			fPasswordControl->TextView()->GetSelection(&start, &end);
+			fPasswordControl->TextView()->HideTyping(state);
+			fPasswordControl->SetText(temp);
+			fPasswordControl->TextView()->Select(start, end);
 
+			fShowPasswordButton->SetToolTip(
+				state ? B_TRANSLATE("Show password") : B_TRANSLATE("Hide password"));
+			break;
+		}
 		case kMsgLeaveOnServer:
 			fRemoveFromServerCheckBox->SetEnabled(
 				message->FindInt32("be:value") == B_CONTROL_ON);
