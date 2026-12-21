@@ -1,6 +1,6 @@
 /*
  * Copyright 2015, Hamish Morrison, hamishm53@gmail.com.
- * Copyright 2023, Haiku, Inc. All rights reserved.
+ * Copyright 2023-2026, Haiku, Inc. All rights reserved.
  * Distributed under the terms of the MIT License.
  */
 
@@ -28,8 +28,7 @@
 
 
 enum {
-	B_EVENT_QUEUED			= (1 << 28),
-	B_EVENT_SELECTING		= (1 << 29),
+	B_EVENT_QUEUED			= (1 << 29),
 	B_EVENT_DELETING		= (1 << 30),
 	/* (signed) */
 	B_EVENT_PRIVATE_MASK	= (0xf0000000)
@@ -107,46 +106,33 @@ public:
 							int32 flags, bigtime_t timeout);
 
 private:
+	status_t			_SelectLocked(int32 object, uint16 type, int32* events, void* userData);
+	status_t			_DeselectLocked(int32 object, uint16 type);
+
 	void				_Notify(select_event* event, uint16 events);
 	status_t			_DeselectEvent(select_event* event);
 
 	ssize_t				_DequeueEvents(event_wait_info* infos, int numInfos);
 
-	select_event*		_GetEvent(int32 object, uint16 type);
+	select_event*		_GetEventLocked(int32 object, uint16 type);
 
 private:
 	typedef AVLTree<EventQueueTreeDefinition> EventTree;
 	typedef DoublyLinkedList<select_event> EventList;
 
+	//! "Outer" lock: Held while performing any operations on the object,
+	//! including dequeueing events.
+	mutex				fLock;
+
 	bool				fKernel;
 	bool				fClosing;
 
-	/*
-	 * This flag is set in _DequeueEvents when we have to drop the lock to
-	 * deselect an object to prevent another _DequeueEvents call concurrently
-	 * modifying the list.
-	 */
-	bool				fDequeueing;
-
+	spinlock			fEventsLock;
 	EventList			fEventList;
 	EventTree			fEventTree;
 
-	/*
-	 * Protects the queue. We cannot call select or deselect while holding
-	 * this, because it will invert the locking order with EventQueue::Notify.
-	 */
-	mutex				fQueueLock;
-
-	/*
-	 * Notified when events are available on the queue.
-	 */
+	//! Notified when events are available on the queue.
 	ConditionVariable	fQueueCondition;
-
-	/*
-	 * Used to wait on a changing select_event while the queue lock is dropped
-	 * during a call to select/deselect.
-	 */
-	ConditionVariable	fEventCondition;
 };
 
 
@@ -154,33 +140,37 @@ EventQueue::EventQueue(bool kernel)
 	:
 	fKernel(kernel),
 	fClosing(false),
-	fDequeueing(false)
+	fEventsLock(B_SPINLOCK_INITIALIZER)
 {
-	mutex_init(&fQueueLock, "event_queue lock");
+	mutex_init(&fLock, "event_queue lock");
 	fQueueCondition.Init(this, "evtq wait");
-	fEventCondition.Init(this, "event_queue event change wait");
 }
 
 
 EventQueue::~EventQueue()
 {
-	mutex_lock(&fQueueLock);
-	ASSERT(fClosing && !fDequeueing);
+	mutex_lock(&fLock);
+	ASSERT(fClosing);
 
-	EventTree::Iterator iter = fEventTree.GetIterator();
-	while (iter.HasNext()) {
-		select_event* event = iter.Next();
-		event->events |= B_EVENT_DELETING;
+	InterruptsSpinLocker eventsLock(fEventsLock);
+	while (select_event* event = fEventTree.RootNode()) {
+		atomic_or(&event->events, B_EVENT_DELETING);
+		eventsLock.Unlock();
 
-		mutex_unlock(&fQueueLock);
 		_DeselectEvent(event);
-		mutex_lock(&fQueueLock);
 
-		iter.Remove();
+		eventsLock.Lock();
+		if ((event->events & B_EVENT_INVALID) != 0)
+			fEventTree.Remove(event);
 		if ((event->events & B_EVENT_QUEUED) != 0)
 			fEventList.Remove(event);
+
+		eventsLock.Unlock();
 		delete event;
+		eventsLock.Lock();
 	}
+	ASSERT(fEventTree.IsEmpty());
+	eventsLock.Unlock();
 
 	EventList::Iterator listIter = fEventList.GetIterator();
 	while (listIter.HasNext()) {
@@ -191,14 +181,14 @@ EventQueue::~EventQueue()
 		delete event;
 	}
 
-	mutex_destroy(&fQueueLock);
+	mutex_destroy(&fLock);
 }
 
 
 void
 EventQueue::Closed()
 {
-	MutexLocker locker(&fQueueLock);
+	MutexLocker locker(fLock);
 
 	fClosing = true;
 	locker.Unlock();
@@ -211,11 +201,19 @@ EventQueue::Closed()
 status_t
 EventQueue::Select(int32 object, uint16 type, int32* _events, void* userData)
 {
-	MutexLocker locker(&fQueueLock);
+	MutexLocker locker(fLock);
+	return _SelectLocked(object, type, _events, userData);
+}
+
+
+status_t
+EventQueue::_SelectLocked(int32 object, uint16 type, int32* _events, void* userData)
+{
+	ASSERT_LOCKED_MUTEX(&fLock);
 
 	const uint32 events = *_events;
 
-	select_event* event = _GetEvent(object, type);
+	select_event* event = _GetEventLocked(object, type);
 	if (event != NULL) {
 		if ((event->selected_events | event->behavior)
 				== (USER_EVENTS(events) | B_EVENT_NON_MASKABLE))
@@ -223,16 +221,9 @@ EventQueue::Select(int32 object, uint16 type, int32* _events, void* userData)
 
 		// Rather than try to reuse the event object, which would be complicated
 		// and error-prone, perform a full de-selection and then re-selection.
-		locker.Unlock();
-		status_t status = Deselect(object, type);
+		status_t status = _DeselectLocked(object, type);
 		if (status != B_OK)
 			return status;
-		locker.Lock();
-
-		// Make sure nothing else re-selected before we reacquired the lock.
-		event = _GetEvent(object, type);
-		if (event != NULL)
-			return EEXIST;
 	}
 
 	event = new(std::nothrow) select_event;
@@ -247,35 +238,28 @@ EventQueue::Select(int32 object, uint16 type, int32* _events, void* userData)
 	event->user_data = userData;
 	event->events = 0;
 
+	InterruptsSpinLocker eventsLocker(fEventsLock);
 	status_t result = fEventTree.Insert(event);
 	if (result != B_OK)
 		return result;
 
-	// We drop the lock before calling select() to avoid inverting the
-	// locking order with Notify(). Setting the B_EVENT_SELECTING flag prevents
-	// the event from being used or even deleted before it is ready.
-	event->events |= B_EVENT_SELECTING;
+	eventsLocker.Unlock();
 	event->selected_events = USER_EVENTS(events) | B_EVENT_NON_MASKABLE;
-
-	locker.Unlock();
-
 	status_t status = select_object(event->type, event->object, event, fKernel);
+	eventsLocker.Lock();
+
 	if (status < 0) {
-		locker.Lock();
 		if ((event->events & B_EVENT_INVALID) == 0)
 			fEventTree.Remove(event);
 		if ((event->events & B_EVENT_QUEUED) != 0)
 			fEventList.Remove(event);
-		fEventCondition.NotifyAll();
+		eventsLocker.Unlock();
 		return status;
 	}
 
 	eventDeleter.Detach();
 
 	*_events &= event->selected_events | event->behavior;
-	atomic_and(&event->events, ~B_EVENT_SELECTING);
-	fEventCondition.NotifyAll();
-
 	return B_OK;
 }
 
@@ -283,9 +267,9 @@ EventQueue::Select(int32 object, uint16 type, int32* _events, void* userData)
 status_t
 EventQueue::Query(int32 object, uint16 type, uint32* selectedEvents, void** userData)
 {
-	MutexLocker locker(&fQueueLock);
+	MutexLocker locker(fLock);
 
-	select_event* event = _GetEvent(object, type);
+	select_event* event = _GetEventLocked(object, type);
 	if (event == NULL)
 		return B_ENTRY_NOT_FOUND;
 
@@ -299,28 +283,33 @@ EventQueue::Query(int32 object, uint16 type, uint32* selectedEvents, void** user
 status_t
 EventQueue::Deselect(int32 object, uint16 type)
 {
-	MutexLocker locker(&fQueueLock);
+	MutexLocker locker(fLock);
+	return _DeselectLocked(object, type);
+}
 
-	select_event* event = _GetEvent(object, type);
+
+status_t
+EventQueue::_DeselectLocked(int32 object, uint16 type)
+{
+	ASSERT_LOCKED_MUTEX(&fLock);
+
+	select_event* event = _GetEventLocked(object, type);
 	if (event == NULL)
 		return B_ENTRY_NOT_FOUND;
 
-	if ((atomic_or(&event->events, B_EVENT_DELETING) & B_EVENT_DELETING) != 0)
-		return B_OK;
+	ASSERT((event->events & B_EVENT_DELETING) == 0);
+	atomic_or(&event->events, B_EVENT_DELETING);
 
-	locker.Unlock();
 	_DeselectEvent(event);
-	locker.Lock();
 
+	InterruptsSpinLocker eventsLocker(fEventsLock);
 	if ((event->events & B_EVENT_INVALID) == 0)
 		fEventTree.Remove(event);
 	if ((event->events & B_EVENT_QUEUED) != 0)
 		fEventList.Remove(event);
+	eventsLocker.Unlock();
 
 	delete event;
-
-	locker.Unlock();
-	fEventCondition.NotifyAll();
 	return B_OK;
 }
 
@@ -358,26 +347,24 @@ EventQueue::_Notify(select_event* event, uint16 events)
 	if ((previousEvents & B_EVENT_QUEUED) != 0 && (events & B_EVENT_INVALID) == 0)
 		return;
 
-	{
-		MutexLocker _(&fQueueLock);
+	InterruptsSpinLocker locker(fEventsLock);
 
-		// We need to recheck B_EVENT_DELETING now we have the lock.
-		if ((event->events & B_EVENT_DELETING) != 0)
-			return;
+	// We need to recheck B_EVENT_DELETING now we have the lock.
+	if ((event->events & B_EVENT_DELETING) != 0)
+		return;
 
-		// If we get B_EVENT_INVALID it means the object we were monitoring was
-		// deleted. The object's ID may now be reused, so we must remove it
-		// from the event tree.
-		if ((events & B_EVENT_INVALID) != 0) {
-			atomic_or(&event->events, B_EVENT_INVALID);
-			fEventTree.Remove(event);
-		}
+	// If we get B_EVENT_INVALID it means the object we were monitoring was
+	// deleted. The object's ID may now be reused, so we must remove it
+	// from the event tree.
+	if ((events & B_EVENT_INVALID) != 0) {
+		atomic_or(&event->events, B_EVENT_INVALID);
+		fEventTree.Remove(event);
+	}
 
-		// If it's not already queued, it's our responsibility to queue it.
-		if ((atomic_or(&event->events, B_EVENT_QUEUED) & B_EVENT_QUEUED) == 0) {
-			fEventList.Add(event);
-			fQueueCondition.NotifyAll();
-		}
+	// If it's not already queued, it's our responsibility to queue it.
+	if ((atomic_or(&event->events, B_EVENT_QUEUED) & B_EVENT_QUEUED) == 0) {
+		fEventList.Add(event);
+		fQueueCondition.NotifyAll();
 	}
 }
 
@@ -389,27 +376,34 @@ EventQueue::Wait(event_wait_info* infos, int numInfos,
 	ASSERT((flags & B_ABSOLUTE_TIMEOUT) != 0
 		|| (timeout == B_INFINITE_TIMEOUT || timeout == 0));
 
-	MutexLocker queueLocker(&fQueueLock);
+	MutexLocker locker(&fLock);
 
 	ssize_t count = 0;
 	while (timeout == 0 || (system_time() < timeout)) {
-		while ((fDequeueing || fEventList.IsEmpty()) && !fClosing) {
-			status_t status = fQueueCondition.Wait(queueLocker.Get(),
-				flags | B_CAN_INTERRUPT, timeout);
+		while (fEventList.IsEmpty() && !fClosing) {
+			ConditionVariableEntry entry;
+			fQueueCondition.Add(&entry);
+
+			// We checked fEventList above without the lock, but we're in
+			// the critical section here, so we must check it with a lock.
+			InterruptsSpinLocker eventsLocker(fEventsLock);
+			if (!fEventList.IsEmpty())
+				break;
+			eventsLocker.Unlock();
+
+			locker.Unlock();
+			status_t status = entry.Wait(flags | B_CAN_INTERRUPT, timeout);
+			locker.Lock();
 			if (status != B_OK)
 				return status;
 		}
 
 		if (fClosing)
 			return B_FILE_ERROR;
-
 		if (numInfos == 0)
 			return B_OK;
 
-		fDequeueing = true;
 		count = _DequeueEvents(infos, numInfos);
-		fDequeueing = false;
-
 		if (count != 0)
 			break;
 
@@ -424,11 +418,15 @@ EventQueue::Wait(event_wait_info* infos, int numInfos,
 ssize_t
 EventQueue::_DequeueEvents(event_wait_info* infos, int numInfos)
 {
+	ASSERT_LOCKED_MUTEX(&fLock);
+
 	ssize_t count = 0;
 
 	const int32 kMaxToDeselect = 8;
 	select_event* deselect[kMaxToDeselect];
 	int32 deselectCount = 0;
+
+	InterruptsSpinLocker eventsLocker(fEventsLock);
 
 	// Add a marker element, so we don't loop forever after unlocking the list.
 	// (There is only one invocation of _DequeueEvents() at a time.)
@@ -436,15 +434,16 @@ EventQueue::_DequeueEvents(event_wait_info* infos, int numInfos)
 	fEventList.Add(&marker);
 
 	for (select_event* event = NULL; count < numInfos; ) {
+		if (!eventsLocker.IsLocked())
+			eventsLocker.Lock();
+
 		if (fEventList.Head() == NULL || fEventList.Head() == &marker)
 			break;
 
 		event = fEventList.RemoveHead();
 		int32 events = atomic_and(&event->events,
 			~(event->selected_events | B_EVENT_QUEUED));
-
-		if ((events & B_EVENT_DELETING) != 0)
-			continue;
+		eventsLocker.Unlock();
 
 		if ((events & B_EVENT_INVALID) == 0
 				&& (event->behavior & B_EVENT_LEVEL_TRIGGERED) != 0) {
@@ -452,24 +451,31 @@ EventQueue::_DequeueEvents(event_wait_info* infos, int numInfos)
 			// as its state may have changed since we were notified.
 			const select_event tmp = *event;
 
-			mutex_unlock(&fQueueLock);
-			status_t status = Deselect(tmp.object, tmp.type);
+			status_t status = _DeselectLocked(tmp.object, tmp.type);
 			if (status == B_OK) {
 				event = NULL;
 				int32 tmpEvents = tmp.selected_events | tmp.behavior;
-				status = Select(tmp.object, tmp.type, &tmpEvents, tmp.user_data);
+				status = _SelectLocked(tmp.object, tmp.type, &tmpEvents, tmp.user_data);
 			}
-			mutex_lock(&fQueueLock);
 
 			if (status == B_OK) {
 				// Is the event still queued?
-				event = _GetEvent(tmp.object, tmp.type);
-				if (event == NULL)
+				event = _GetEventLocked(tmp.object, tmp.type);
+				ASSERT(event != NULL);
+
+				eventsLocker.Lock();
+				events = atomic_and(&event->events,
+					~(event->selected_events | B_EVENT_QUEUED));
+				if ((events & B_EVENT_QUEUED) == 0) {
+					// In case we raced with _Notify, put back whatever bits we did get.
+					atomic_or(&event->events, events);
 					continue;
-				events = atomic_get(&event->events);
-				if ((events & B_EVENT_QUEUED) == 0)
-					continue;
+				}
+				fEventList.Remove(event);
+				eventsLocker.Unlock();
 			} else if (event == NULL) {
+				// TODO: Object must've become invalid before we re-selected.
+				// We should report that as B_EVENT_INVALID.
 				continue;
 			}
 		}
@@ -484,17 +490,20 @@ EventQueue::_DequeueEvents(event_wait_info* infos, int numInfos)
 		if ((events & B_EVENT_INVALID) == 0 && (event->behavior & B_EVENT_ONE_SHOT) == 0)
 			continue;
 
+		eventsLocker.Lock();
+
 		// Check if the event was requeued.
 		if ((atomic_and(&event->events, ~B_EVENT_QUEUED) & B_EVENT_QUEUED) != 0)
 			fEventList.Remove(event);
 
 		if ((events & B_EVENT_INVALID) != 0) {
 			// The event will already have been removed from the tree.
+			eventsLocker.Unlock();
 			delete event;
 		} else if ((event->behavior & B_EVENT_ONE_SHOT) != 0) {
 			// We already checked B_EVENT_INVALID above, so we don't need to again.
 			fEventTree.Remove(event);
-			event->events = B_EVENT_DELETING;
+			atomic_set(&event->events, B_EVENT_DELETING);
 
 			deselect[deselectCount++] = event;
 			if (deselectCount == kMaxToDeselect)
@@ -502,49 +511,40 @@ EventQueue::_DequeueEvents(event_wait_info* infos, int numInfos)
 		}
 	}
 
+	if (!eventsLocker.IsLocked())
+		eventsLocker.Lock();
 	fEventList.Remove(&marker);
+	eventsLocker.Unlock();
 
 	if (deselectCount != 0) {
-		mutex_unlock(&fQueueLock);
 		for (int32 i = 0; i < deselectCount; i++) {
 			select_event* event = deselect[i];
 
 			_DeselectEvent(event);
 			delete event;
 		}
-		mutex_lock(&fQueueLock);
 
-		// We don't need to notify waiters, as we removed the events
-		// from anywhere they could be found before dropping the lock.
+		// We don't need to notify waiters here.
 	}
 
 	return count;
 }
 
 
-/*
- * Get the select_event for the given object and type. Must be called with the
- * queue lock held. This method will sleep if the event is undergoing selection
- * or deletion.
- */
 select_event*
-EventQueue::_GetEvent(int32 object, uint16 type)
+EventQueue::_GetEventLocked(int32 object, uint16 type)
 {
+	ASSERT_LOCKED_MUTEX(&fLock);
+
+	InterruptsSpinLocker eventsLocker(fEventsLock);
+
 	EventQueueTreeDefinition::Key key = { object, type };
+	select_event* event = fEventTree.Find(key);
+	if (event == NULL)
+		return NULL;
 
-	while (true) {
-		select_event* event = fEventTree.Find(key);
-		if (event == NULL)
-			return NULL;
-
-		if ((event->events & (B_EVENT_SELECTING | B_EVENT_DELETING)) == 0)
-			return event;
-
-		fEventCondition.Wait(&fQueueLock);
-
-		// At this point the select_event might have been deleted, so we
-		// need to refetch it.
-	}
+	ASSERT((event->events & B_EVENT_DELETING) == 0);
+	return event;
 }
 
 
