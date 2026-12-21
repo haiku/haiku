@@ -4,11 +4,13 @@
 	Distributed under the terms of the MIT license.
 */
 
+#include <stdlib.h>
+#include <string.h>
+
 #include <ether_driver.h>
 #include <net/if_media.h>
 #include <sys/sockio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <kernel.h>
 
 #include "RNDISDevice.h"
 #include "Driver.h"
@@ -459,27 +461,30 @@ RNDISDevice::Control(uint32 op, void *buffer, size_t length)
 			return B_OK;
 
 		case ETHER_GETADDR:
-			memcpy(buffer, &fMACAddress, sizeof(fMACAddress));
-			return B_OK;
+			return user_memcpy(buffer, &fMACAddress, sizeof(fMACAddress));
 
 		case ETHER_GETFRAMESIZE:
-			*(uint32 *)buffer = fMaxSegmentSize;
-			return B_OK;
+		{
+			uint32 frameSize = fMaxSegmentSize;
+			return user_memcpy(buffer, &frameSize, sizeof(frameSize));
+		}
 
 		case ETHER_SET_LINK_STATE_SEM:
+			if (IS_USER_ADDRESS(buffer))
+				return B_NOT_ALLOWED;
 			fLinkStateChangeSem = *(sem_id *)buffer;
 			return B_OK;
 
 		case ETHER_GET_LINK_STATE:
 		{
-			ether_link_state *state = (ether_link_state *)buffer;
+			ether_link_state state = {};
 			// FIXME get media duplex state from OID_GEN_LINK_STATE if supported
-			state->media = IFM_ETHER | IFM_FULL_DUPLEX;
+			state.media = IFM_ETHER | IFM_FULL_DUPLEX;
 			if (fMediaConnectState != MEDIA_STATE_DISCONNECTED)
-				state->media |= IFM_ACTIVE;
-			state->quality = 1000;
-			state->speed = fDownstreamSpeed * 100;
-			return B_OK;
+				state.media |= IFM_ACTIVE;
+			state.quality = 1000;
+			state.speed = fDownstreamSpeed * 100;
+			return user_memcpy(buffer, &state, sizeof(ether_link_state));
 		}
 
 		case ETHER_SEND_NET_BUFFER:

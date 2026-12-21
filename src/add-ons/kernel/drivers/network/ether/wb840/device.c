@@ -285,8 +285,9 @@ wb840_control (void* cookie, uint32 op, void* arg, size_t len)
 		
 		case ETHER_GETADDR:
 			LOG(("%s: ETHER_GETADDR\n", data->deviceName));
-			user_memcpy(arg, &data->MAC_Address, sizeof(data->MAC_Address));
-			print_address(arg);
+			if (user_memcpy(arg, &data->MAC_Address, sizeof(data->MAC_Address)) != B_OK)
+				return B_BAD_ADDRESS;
+			print_address(&data->MAC_Address);
 			return B_OK;
 			
 		case ETHER_NONBLOCK:

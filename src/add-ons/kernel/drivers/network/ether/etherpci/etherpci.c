@@ -1704,8 +1704,7 @@ control_hook(void *_data, uint32 msg, void *buf, size_t len)
 				return B_ERROR;
 
 			ETHER_DEBUG(FUNCTION, data->debug, kDevName ": control: GET_ADDR \n");
-			memcpy(buf, &data->myaddr, sizeof(data->myaddr));
-			return B_OK;
+			return user_memcpy(buf, &data->myaddr, sizeof(data->myaddr));
 
 		case ETHER_NONBLOCK:
 			if (IS_USER_ADDRESS(buf))
