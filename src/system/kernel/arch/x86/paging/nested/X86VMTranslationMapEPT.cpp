@@ -167,6 +167,8 @@ X86VMTranslationMapEPT::Flush()
 
 	if (fFlushCallback != NULL && *fFlushCallback != NULL)
 		(*fFlushCallback)(fFlushCallbackArg);
+
+	 fInvalidPagesCount = 0;
 }
 
 
