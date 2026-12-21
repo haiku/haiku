@@ -1328,7 +1328,7 @@ socket_send(net_socket* socket, msghdr* header, const void* data, size_t length,
 	else if (address == NULL)
 		return B_BAD_VALUE;
 
-	if (socket->peer.ss_len != 0) {
+	if (socket->peer.ss_len != 0 && socket->peer.ss_family != AF_UNSPEC) {
 		if (address != NULL)
 			return EISCONN;
 
