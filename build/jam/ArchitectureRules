@@ -785,6 +785,7 @@ rule ArchitectureSetupWarnings architecture
 	EnableWerror src bin package_repo ;
 	EnableWerror src bin pkgman ;
 	EnableWerror src bin writembr ;
+	EnableWerror src bin listdev ;
 	EnableWerror src libs bsd ;
 	EnableWerror src apps ;
 	EnableWerror src kits ;
