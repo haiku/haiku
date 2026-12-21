@@ -390,7 +390,7 @@ PageWriteTransfer::SetStatus(status_t status, size_t transferred)
 	// only succeed if all pages up to the last one have been written fully
 	// and the last page has at least been written partially
 	if (status == B_OK && transferred <= (fPageCount - 1) * B_PAGE_SIZE)
-		status = B_ERROR;
+		status = B_PARTIAL_WRITE;
 
 	fStatus = status;
 }
