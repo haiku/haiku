@@ -537,6 +537,7 @@ X86VMTranslationMap64Bit::Protect(addr_t start, addr_t end, uint32 attributes,
 	if (start >= end)
 		return B_OK;
 
+	ASSERT_LOCKED_RECURSIVE(&fLock);
 	TRACE("X86VMTranslationMap64Bit::Protect(%#" B_PRIxADDR ", %#" B_PRIxADDR
 		", %#" B_PRIx32 ")\n", start, end, attributes);
 
