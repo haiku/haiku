@@ -1665,7 +1665,7 @@ prepend_data(net_buffer* buffer, const void* data, size_t size)
 		} else
 			memcpy(contiguousBuffer, data, size);
 	} else
-		write_data(buffer, 0, data, size);
+		return write_data(buffer, 0, data, size);
 
 	//dprintf(" prepend result:\n");
 	//dump_buffer(buffer);
@@ -1789,7 +1789,7 @@ append_data(net_buffer* buffer, const void* data, size_t size)
 		} else
 			memcpy(contiguousBuffer, data, size);
 	} else
-		write_data(buffer, used, data, size);
+		return write_data(buffer, used, data, size);
 
 	return B_OK;
 }
