@@ -1267,10 +1267,10 @@ BUrl::_DoUrlEncodeChunk(const BString& chunk, bool strict, bool directory)
 				result << '+';
 					// In non-strict mode, spaces are encoded by a plus sign
 			} else {
-				char hexString[5];
-				snprintf(hexString, 5, "%X", chunk[i]);
+				char hexString[4];
+				snprintf(hexString, 4, "%%%02X", (unsigned char)chunk[i]);
 
-				result << '%' << hexString;
+				result << hexString;
 			}
 		}
 	}
