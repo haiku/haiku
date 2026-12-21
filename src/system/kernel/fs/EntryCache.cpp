@@ -112,7 +112,8 @@ EntryCache::Add(ino_t dirID, const char* name, ino_t nodeID, bool missing)
 	EntryCacheKey key(dirID, name);
 
 	const size_t nameLen = strlen(name);
-	EntryCacheEntry* entry = (EntryCacheEntry*)malloc(sizeof(EntryCacheEntry) + nameLen);
+	EntryCacheEntry* entry = (EntryCacheEntry*)
+		malloc(offsetof(EntryCacheEntry, name) + nameLen + 1);
 
 	if (entry == NULL)
 		return B_NO_MEMORY;
