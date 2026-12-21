@@ -116,27 +116,19 @@ BatteryInfoView::_GetTextForLine(size_t line)
 				string = B_TRANSLATE("Battery unused");
 			break;
 		}
-		case 1:
-			string = B_TRANSLATE("Capacity: ");
-			string << fBatteryInfo.capacity;
-			string << powerUnit;
-			break;
-		case 2:
-			string = B_TRANSLATE("Last full charge: ");
-			string << fBatteryInfo.full_capacity;
-			string << powerUnit;
-			break;
-		case 3:
-			string = B_TRANSLATE("Current rate: ");
-			string << fBatteryInfo.current_rate;
-			string << rateUnit;
-			break;
+
+#define FORMAT_POWER_VALUE(STRING, FIELD) \
+	if ((int32)FIELD > 0) {\
+		string = B_TRANSLATE(STRING); \
+		string << FIELD; \
+		string << powerUnit; \
+	}
+
+		case 1: FORMAT_POWER_VALUE("Capacity: ", fBatteryInfo.capacity); break;
+		case 2: FORMAT_POWER_VALUE("Last full charge: ", fBatteryInfo.full_capacity); break;
+		case 3: FORMAT_POWER_VALUE("Current rate: ", fBatteryInfo.current_rate); break;
 		// case 4 missed intentionally
-		case 5:
-			string = B_TRANSLATE("Design capacity: ");
-			string << fBatteryExtendedInfo.design_capacity;
-			string << powerUnit;
-			break;
+		case 5: FORMAT_POWER_VALUE("Design capacity: ", fBatteryExtendedInfo.design_capacity); break;
 		case 6:
 			string = B_TRANSLATE("Technology: ");
 			if (fBatteryExtendedInfo.technology == 0)
@@ -147,30 +139,20 @@ BatteryInfoView::_GetTextForLine(size_t line)
 				string << "?";
 			break;
 		case 7:
-			string = B_TRANSLATE("Design voltage: ");
-			string << fBatteryExtendedInfo.design_voltage;
-			string << B_TRANSLATE(" mV");
+			if ((int32)fBatteryExtendedInfo.design_voltage > 0) {
+				string = B_TRANSLATE("Design voltage: ");
+				string << fBatteryExtendedInfo.design_voltage;
+				string << B_TRANSLATE(" mV");
+			}
 			break;
-		case 8:
-			string = B_TRANSLATE("Design capacity warning: ");
-			string << fBatteryExtendedInfo.design_capacity_warning;
-			string << powerUnit;
-			break;
-		case 9:
-			string = B_TRANSLATE("Design capacity low warning: ");
-			string << fBatteryExtendedInfo.design_capacity_low;
-			string << powerUnit;
-			break;
-		case 10:
-			string = B_TRANSLATE("Capacity granularity 1: ");
-			string << fBatteryExtendedInfo.capacity_granularity_1;
-			string << powerUnit;
-			break;
-		case 11:
-			string = B_TRANSLATE("Capacity granularity 2: ");
-			string << fBatteryExtendedInfo.capacity_granularity_2;
-			string << powerUnit;
-			break;
+		case 8: FORMAT_POWER_VALUE("Design capacity warning: ",
+			fBatteryExtendedInfo.design_capacity_warning); break;
+		case 9: FORMAT_POWER_VALUE("Design capacity low warning: ",
+			fBatteryExtendedInfo.design_capacity_low); break;
+		case 10: FORMAT_POWER_VALUE("Capacity granularity 1: ",
+			fBatteryExtendedInfo.capacity_granularity_1); break;
+		case 11: FORMAT_POWER_VALUE("Capacity granularity 2: ",
+			fBatteryExtendedInfo.capacity_granularity_2); break;
 		case 12:
 			string = B_TRANSLATE("Model number: ");
 			string << fBatteryExtendedInfo.model_number;

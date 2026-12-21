@@ -94,7 +94,7 @@ Battery::UpdateBatteryInfo()
 
 	if ((fExtendedBatteryInfo.last_full_charge > 0
 			&& info.capacity > fExtendedBatteryInfo.last_full_charge)
-		|| info.capacity < 0)
+		|| (int32)info.capacity < 0)
 		return B_BAD_DATA;
 
 	if ((fCachedInfo.capacity == 0 && info.capacity > 0)
