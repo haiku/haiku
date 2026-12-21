@@ -792,8 +792,10 @@ TCPEndpoint::Shutdown(int direction)
 	TRACE("Shutdown(%i)", direction);
 	T(APICall(this, "shutdown"));
 
-	if (direction == SHUT_RD || direction == SHUT_RDWR)
+	if (direction == SHUT_RD || direction == SHUT_RDWR) {
 		fFlags |= FLAG_NO_RECEIVE;
+		_NotifyReader();
+	}
 
 	if (direction == SHUT_WR || direction == SHUT_RDWR) {
 		// TODO: That's not correct. After read/write shutting down the socket
@@ -1258,11 +1260,11 @@ TCPEndpoint::_MarkEstablished()
 status_t
 TCPEndpoint::_WaitForEstablished(MutexLocker &locker, bigtime_t timeout)
 {
-	// TODO: Checking for CLOSED seems correct, but breaks several neon tests.
-	// When investigating this, also have a look at _Close() and _HandleReset().
-	while (fState < ESTABLISHED/* && fState != CLOSED*/) {
+	while (fState < ESTABLISHED) {
 		if (socket->error != B_OK)
 			return socket->error;
+		if (fState == CLOSED)
+			return ENOTCONN;
 
 		status_t status = _WaitForCondition(fSendCondition, locker, timeout);
 		if (status < B_OK)
@@ -1433,10 +1435,14 @@ TCPEndpoint::_AvailableData() const
 
 	ssize_t availableData = fReceiveQueue.Available();
 
-	if (availableData == 0 && !_ShouldReceive() && (fFlags & FLAG_CAN_NOTIFY) != 0)
-		return ENOTCONN;
-	if (availableData == 0 && (fState == FINISH_RECEIVED || fState == WAIT_FOR_FINISH_ACKNOWLEDGE))
-		return ESHUTDOWN;
+	if (availableData == 0) {
+		if ((fFlags & FLAG_NO_RECEIVE) != 0)
+			return ESHUTDOWN;
+		if (!_ShouldReceive() && (fFlags & FLAG_CAN_NOTIFY) != 0)
+			return ENOTCONN;
+		if (fState == FINISH_RECEIVED || fState == WAIT_FOR_FINISH_ACKNOWLEDGE)
+			return ESHUTDOWN;
+	}
 	return availableData;
 }
 
@@ -2283,7 +2289,7 @@ TCPEndpoint::_ShouldSendSegment(tcp_segment_header& segment, uint32 length,
 status_t
 TCPEndpoint::_SendAcknowledge(bool force)
 {
-	if (fRoute == NULL || fState == LISTEN)
+	if (fRoute == NULL || fState == LISTEN || fState == CLOSED)
 		return B_ERROR;
 
 	tcp_segment_header segment = _PrepareSendSegment();
