@@ -40,13 +40,12 @@ struct EntryCacheKey {
 
 
 struct EntryCacheEntry {
-	EntryCacheEntry*	hash_link;
 	ino_t				node_id;
 	ino_t				dir_id;
+	EntryCacheEntry*	hash_link;
 	uint32				hash;
 	int32				generation;
 	int32				index;
-	bool				missing;
 	char				name[1];
 };
 
@@ -105,12 +104,12 @@ public:
 			status_t			Init();
 
 			status_t			Add(ino_t dirID, const char* name,
-									ino_t nodeID, bool missing);
+									ino_t nodeID);
 
 			status_t			Remove(ino_t dirID, const char* name);
 
 			bool				Lookup(ino_t dirID, const char* name,
-									ino_t& nodeID, bool& missing);
+									ino_t& nodeID);
 
 			const char*			DebugReverseLookup(ino_t nodeID, ino_t& _dirID);
 

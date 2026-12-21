@@ -2160,11 +2160,14 @@ static status_t
 lookup_dir_entry(struct vnode* dir, const char* name, struct vnode** _vnode)
 {
 	ino_t id;
-	bool missing;
 
-	if (dir->mount->entry_cache.Lookup(dir->id, name, id, missing)) {
-		return missing ? B_ENTRY_NOT_FOUND
-			: get_vnode(dir->device, id, _vnode, true, false);
+	if (dir->mount->entry_cache.Lookup(dir->id, name, id)) {
+		if (id < 0)
+			return B_ENTRY_NOT_FOUND;
+		if (get_vnode(dir->device, id, _vnode, true, false) == B_OK)
+			return B_OK;
+
+		// If getting the cached node failed, fall back to a regular lookup.
 	}
 
 	status_t status = FS_CALL(dir, lookup, name, &id);
@@ -4175,7 +4178,10 @@ entry_cache_add(dev_t mountID, ino_t dirID, const char* name, ino_t nodeID)
 		return B_BAD_VALUE;
 	locker.Unlock();
 
-	return mount->entry_cache.Add(dirID, name, nodeID, false);
+	// Missing nodes should only be added via add_missing.
+	ASSERT(nodeID >= 0);
+
+	return mount->entry_cache.Add(dirID, name, nodeID);
 }
 
 
@@ -4190,7 +4196,7 @@ entry_cache_add_missing(dev_t mountID, ino_t dirID, const char* name)
 		return B_BAD_VALUE;
 	locker.Unlock();
 
-	return mount->entry_cache.Add(dirID, name, -1, true);
+	return mount->entry_cache.Add(dirID, name, -1);
 }
 
 
