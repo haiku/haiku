@@ -45,6 +45,7 @@ extern int gSJISGroundTable[];		/* Shift-JIS Ground table */
 extern int gEscTable[];				/* ESC */
 extern int gCsiTable[];				/* ESC [ */
 extern int gDecTable[];				/* ESC [ ? */
+extern int gGtTable[];				/* ESC [ > */
 extern int gScrTable[];				/* ESC # */
 extern int gIgnoreTable[];			/* ignore table */
 extern int gIesTable[];				/* ignore ESC table */
@@ -1008,33 +1009,46 @@ TermParse::EscParse()
 				}
 
 				case CASE_CPR:
-				// Q & D hack by Y.Hayakawa (hida@sawada.riec.tohoku.ac.jp)
-				// 21-JUL-99
-				_DeviceStatusReport(param[0]);
-				parsestate = groundtable;
-				break;
+					// Q & D hack by Y.Hayakawa (hida@sawada.riec.tohoku.ac.jp)
+					// 21-JUL-99
+					_DeviceStatusReport(param[0]);
+					parsestate = groundtable;
+					break;
+
+				case CASE_GT_STATE:
+					parsestate = gGtTable;
+					break;
 
 				case CASE_DA1:
-				// DA - report device attributes
-				if (param[0] < 1) {
-					// claim to be a VT102
-					write(fFd, "\033[?6c", 5);
-				}
-				parsestate = groundtable;
-				break;
+					// DA1 - report device attributes
+					if (param[0] < 1) {
+						// claim to be a VT102
+						write(fFd, "\033[?6c", 5);
+					}
+					parsestate = groundtable;
+					break;
+
+				case CASE_DA2:
+					// DA2 - report secondary device attributes
+					if (param[0] < 1) {
+						// VT100-class; dummy ROM version; no cartridge
+						write(fFd, "\033[>0;10;0c", 10);
+					}
+					parsestate = groundtable;
+					break;
 
 				case CASE_DECSTBM:
-				/* DECSTBM - set scrolling region */
+					/* DECSTBM - set scrolling region */
 
-				if ((top = param[0]) < 1)
-					top = 1;
+					if ((top = param[0]) < 1)
+						top = 1;
 
-				if (nparam < 2)
-					bottom = fBuffer->Height();
-				else
-					bottom = param[1];
+					if (nparam < 2)
+						bottom = fBuffer->Height();
+					else
+						bottom = param[1];
 
-				top--;
+					top--;
 					bottom--;
 
 					if (bottom > top)
