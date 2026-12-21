@@ -2208,7 +2208,7 @@ devfs_unpublish_device(const char* path, bool disconnect)
 status_t
 devfs_publish_device(const char* path, BaseDevice* device)
 {
-	mode_t mode = 0644;
+	mode_t mode = 0666;
 	// disk devices can only be opened by root
 	if (strncmp(path, "disk/", 5) == 0)
 		mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP;
