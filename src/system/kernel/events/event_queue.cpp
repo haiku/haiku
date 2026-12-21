@@ -463,16 +463,10 @@ EventQueue::_DequeueEvents(event_wait_info* infos, int numInfos)
 				event = _GetEventLocked(tmp.object, tmp.type);
 				ASSERT(event != NULL);
 
-				eventsLocker.Lock();
-				events = atomic_and(&event->events,
-					~(event->selected_events | B_EVENT_QUEUED));
-				if ((events & B_EVENT_QUEUED) == 0) {
-					// In case we raced with _Notify, put back whatever bits we did get.
-					atomic_or(&event->events, events);
+				events = atomic_get(&event->events);
+				if ((events & B_EVENT_QUEUED) == 0)
 					continue;
-				}
-				fEventList.Remove(event);
-				eventsLocker.Unlock();
+				// Don't actually dequeue the event, as it's level-triggered.
 			} else if (event == NULL) {
 				// TODO: Object must've become invalid before we re-selected.
 				// We should report that as B_EVENT_INVALID.
