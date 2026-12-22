@@ -116,6 +116,8 @@ BFilePanel::Show()
 			fWindow->MoveTo(fWindow->AlertPosition(BScreen(fWindow).Frame()));
 	}
 
+	fWindow->MoveOnScreen(B_MOVE_IF_PARTIALLY_OFFSCREEN);
+
 	if (!IsShowing())
 		fWindow->Show();
 
