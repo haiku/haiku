@@ -369,8 +369,6 @@ tunnel_uninit(net_device* _device)
 	tunnel_device* device = (tunnel_device*)_device;
 
 	MutexLocker devicesLocker(gDevicesLock);
-	if (atomic_get(&device->open_count) != 0)
-		return EBUSY;
 
 	for (size_t i = 0; i < B_COUNT_OF(gDevices); i++) {
 		if (gDevices[i] != device)
@@ -379,9 +377,20 @@ tunnel_uninit(net_device* _device)
 		gDevices[i] = NULL;
 		break;
 	}
-	status_t status = devfs_unpublish_device(device->name, false);
+
+	status_t status = devfs_unpublish_device(device->name, true);
 	if (status != B_OK)
 		panic("devfs_unpublish_device failed: %" B_PRId32, status);
+
+	delete_sem(device->send_queue.notify);
+	device->send_queue.notify = -1;
+	delete_sem(device->receive_queue.notify);
+	device->send_queue.notify = -1;
+
+	// The device has been unpublished and FDs disconnected; we just need
+	// to wait for any remaining readers or writers to return.
+	while (atomic_get(&device->open_count) != 0)
+		snooze(1000);
 
 	gStackModule->uninit_fifo(&device->send_queue);
 	gStackModule->uninit_fifo(&device->receive_queue);
