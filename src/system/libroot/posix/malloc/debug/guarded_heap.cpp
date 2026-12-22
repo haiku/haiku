@@ -195,10 +195,7 @@ struct guarded_heap {
 };
 
 
-static guarded_heap sGuardedHeap = {
-	RW_LOCK_INITIALIZER("guarded heap lock"),
-	0, 0, 0, true, NULL
-};
+static guarded_heap sGuardedHeap;
 
 
 static void dump_guarded_heap_page(void* address, bool doPanic = false);
@@ -1151,6 +1148,9 @@ init_after_fork()
 static status_t
 guarded_heap_init(void)
 {
+	rw_lock_init(&sGuardedHeap.lock, "guarded heap lock");
+	sGuardedHeap.reuse_memory = true;
+
 	if (!guarded_heap_area_create(sGuardedHeap, GUARDED_HEAP_INITIAL_SIZE))
 		return B_ERROR;
 
