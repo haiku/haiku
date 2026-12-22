@@ -465,8 +465,9 @@ ResizeVisitor::_UpdateIndexReferences(Transaction& transaction, Inode* inode,
 
 	status_t status;
 	Index index(GetVolume());
+	CachedNode cached;
 
-	while (iterator.GetNext(attributeName, &nameLength, &attributeType,
+	while (iterator.GetNext(cached, attributeName, &nameLength, &attributeType,
 			&attributeID) == B_OK) {
 		// ignore attribute if not in index
 		if (index.SetTo(attributeName) != B_OK)
@@ -563,12 +564,13 @@ ResizeVisitor::_UpdateChildren(Transaction& transaction, Inode* inode,
 		return B_ERROR;
 
 	TreeIterator iterator(tree);
+	CachedNode cached;
 	while (true) {
 		char name[B_FILE_NAME_LENGTH];
 		uint16 length;
 		ino_t id;
 
-		status_t status = iterator.GetNextEntry(name, &length,
+		status_t status = iterator.GetNextEntry(cached, name, &length,
 			B_FILE_NAME_LENGTH, &id);
 		if (status == B_ENTRY_NOT_FOUND)
 			break;

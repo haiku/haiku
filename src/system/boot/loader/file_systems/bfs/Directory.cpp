@@ -25,6 +25,9 @@ using std::nothrow;
 namespace BFS {
 
 
+static CachedNode sCachedDirectoryNode;
+
+
 Directory::Directory(Volume &volume, block_run run)
 	:
 	fStream(volume, run),
@@ -51,6 +54,7 @@ Directory::Directory(const Stream &stream)
 
 Directory::~Directory()
 {
+	sCachedDirectoryNode.Unset();
 }
 
 
@@ -102,7 +106,7 @@ Directory::GetNextEntry(void *cookie, char *name, size_t size)
 	uint16 length;
 	off_t id;
 
-	return iterator->GetNextEntry(name, &length, size, &id);
+	return iterator->GetNextEntry(sCachedDirectoryNode, name, &length, size, &id);
 }
 
 
@@ -114,7 +118,8 @@ Directory::GetNextNode(void *cookie, Node **_node)
 	uint16 length;
 	off_t id;
 
-	status_t status = iterator->GetNextEntry(name, &length, sizeof(name), &id);
+	status_t status = iterator->GetNextEntry(sCachedDirectoryNode,
+		name, &length, sizeof(name), &id);
 	if (status != B_OK)
 		return status;
 
@@ -131,7 +136,7 @@ Directory::Rewind(void *cookie)
 {
 	TreeIterator *iterator = (TreeIterator *)cookie;
 
-	return iterator->Rewind();
+	return iterator->Rewind(sCachedDirectoryNode);
 }
 
 
@@ -148,7 +153,7 @@ Directory::IsEmpty()
 	char name[BPLUSTREE_MAX_KEY_LENGTH];
 	uint16 length;
 	off_t id;
-	while (iterator.GetNextEntry(name, &length, B_FILE_NAME_LENGTH, &id)
+	while (iterator.GetNextEntry(sCachedDirectoryNode, name, &length, B_FILE_NAME_LENGTH, &id)
 			== B_OK) {
 		if (fStream.Mode() & (S_ATTR_DIR | S_INDEX_DIR))
 			return false;

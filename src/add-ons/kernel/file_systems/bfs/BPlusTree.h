@@ -174,7 +174,7 @@ struct node_and_key {
 
 class CachedNode {
 public:
-	CachedNode(BPlusTree* tree)
+	CachedNode(BPlusTree* tree = NULL)
 		:
 		fTree(tree),
 		fNode(NULL),
@@ -204,6 +204,8 @@ public:
 		free(fBlock);
 #endif
 	}
+
+			void				SetTree(BPlusTree* tree);
 
 			const bplustree_node* SetTo(off_t offset, bool check = true);
 			status_t			SetTo(off_t offset,
@@ -391,17 +393,19 @@ public:
 								TreeIterator(BPlusTree* tree);
 								~TreeIterator();
 
-			status_t			Goto(int8 to);
-			status_t			Traverse(int8 direction, void* key,
-									uint16* keyLength, uint16 maxLength,
+			status_t			Goto(CachedNode& cached, int8 to);
+			status_t			Traverse(CachedNode& cached, int8 direction,
+									void* key, uint16* keyLength, uint16 maxLength,
 									off_t* value, uint16* duplicate = NULL);
 			status_t			Find(const uint8* key, uint16 keyLength);
 
-			status_t			Rewind();
-			status_t			GetNextEntry(void* key, uint16* keyLength,
+			status_t			Rewind(CachedNode& cached);
+			status_t			GetNextEntry(CachedNode& cached,
+									void* key, uint16* keyLength,
 									uint16 maxLength, off_t* value,
 									uint16* duplicate = NULL);
-			status_t			GetPreviousEntry(void* key, uint16* keyLength,
+			status_t			GetPreviousEntry(CachedNode& cached,
+									void* key, uint16* keyLength,
 									uint16 maxLength, off_t* value,
 									uint16* duplicate = NULL);
 			void				SkipDuplicates();
@@ -515,26 +519,26 @@ BPlusTree::Insert(Transaction& transaction, double key, off_t value)
 
 
 inline status_t
-TreeIterator::Rewind()
+TreeIterator::Rewind(CachedNode& cached)
 {
-	return Goto(BPLUSTREE_BEGIN);
+	return Goto(cached, BPLUSTREE_BEGIN);
 }
 
 
 inline status_t
-TreeIterator::GetNextEntry(void* key, uint16* keyLength, uint16 maxLength,
+TreeIterator::GetNextEntry(CachedNode& cached, void* key, uint16* keyLength, uint16 maxLength,
 	off_t* value, uint16* duplicate)
 {
-	return Traverse(BPLUSTREE_FORWARD, key, keyLength, maxLength, value,
+	return Traverse(cached, BPLUSTREE_FORWARD, key, keyLength, maxLength, value,
 		duplicate);
 }
 
 
 inline status_t
-TreeIterator::GetPreviousEntry(void* key, uint16* keyLength, uint16 maxLength,
+TreeIterator::GetPreviousEntry(CachedNode& cached,void* key, uint16* keyLength, uint16 maxLength,
 	off_t* value, uint16* duplicate)
 {
-	return Traverse(BPLUSTREE_BACKWARD, key, keyLength, maxLength, value,
+	return Traverse(cached, BPLUSTREE_BACKWARD, key, keyLength, maxLength, value,
 		duplicate);
 }
 

@@ -50,6 +50,7 @@ FileSystemVisitor::Next()
 		char treeName[B_FILE_NAME_LENGTH];
 		Inode* inode;
 		Vnode vnode;
+		CachedNode cached;
 
 		if (fIterator == NULL) {
 			if (!fStack.Pop(&fCurrent)) {
@@ -101,7 +102,7 @@ FileSystemVisitor::Next()
 			uint16 length;
 			ino_t id;
 
-			status_t status = fIterator->GetNextEntry(treeName, &length,
+			status_t status = fIterator->GetNextEntry(cached, treeName, &length,
 				B_FILE_NAME_LENGTH, &id);
 			if (status != B_OK) {
 				// we no longer need this iterator

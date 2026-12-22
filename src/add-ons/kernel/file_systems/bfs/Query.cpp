@@ -174,7 +174,8 @@ struct Query::QueryPolicy {
 	{
 		uint16 keyLength;
 		uint16 duplicate;
-		status_t status = iterator->GetNextEntry((uint8*)indexValue, &keyLength,
+		CachedNode cached;
+		status_t status = iterator->GetNextEntry(cached, (uint8*)indexValue, &keyLength,
 			bufferSize, &iterator->offset, &duplicate);
 		if (status != B_OK)
 			return status;

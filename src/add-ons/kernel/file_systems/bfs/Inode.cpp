@@ -1572,7 +1572,8 @@ Inode::IsEmpty()
 	char name[MAX_INDEX_KEY_LENGTH + 1];
 	uint16 length;
 	ino_t id;
-	while (iterator.GetNextEntry(name, &length, MAX_INDEX_KEY_LENGTH + 1,
+	CachedNode cached;
+	while (iterator.GetNextEntry(cached, name, &length, MAX_INDEX_KEY_LENGTH + 1,
 			&id) == B_OK) {
 		if ((Mode() & (S_ATTR_DIR | S_INDEX_DIR)) != 0)
 			return false;
@@ -2615,9 +2616,9 @@ Inode::Free(Transaction& transaction)
 		uint32 type;
 		size_t length;
 		ino_t id;
-		while (iterator.GetNext(name, &length, &type, &id) == B_OK) {
+		CachedNode cached;
+		while (iterator.GetNext(cached, name, &length, &type, &id) == B_OK)
 			RemoveAttribute(transaction, name);
-		}
 	}
 
 	if (WriteBack(transaction) < B_OK)
@@ -3511,19 +3512,19 @@ AttributeIterator::~AttributeIterator()
 
 
 status_t
-AttributeIterator::Rewind()
+AttributeIterator::Rewind(CachedNode& cached)
 {
 	fCurrentSmallData = 0;
 
 	if (fIterator != NULL)
-		fIterator->Rewind();
+		fIterator->Rewind(cached);
 
 	return B_OK;
 }
 
 
 status_t
-AttributeIterator::GetNext(char* name, size_t* _length, uint32* _type,
+AttributeIterator::GetNext(CachedNode& cached, char* name, size_t* _length, uint32* _type,
 	ino_t* _id)
 {
 	// read attributes out of the small data section
@@ -3590,7 +3591,7 @@ AttributeIterator::GetNext(char* name, size_t* _length, uint32* _type,
 
 	uint16 length;
 	ino_t id;
-	status_t status = fIterator->GetNextEntry(name, &length,
+	status_t status = fIterator->GetNextEntry(cached, name, &length,
 		B_FILE_NAME_LENGTH, &id);
 	if (status != B_OK)
 		return status;

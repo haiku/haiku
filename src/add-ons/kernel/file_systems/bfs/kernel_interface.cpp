@@ -1738,8 +1738,9 @@ bfs_read_dir(fs_volume* _volume, fs_vnode* _node, void* _cookie,
 {
 	FUNCTION();
 
-	TreeIterator* iterator = (TreeIterator*)_cookie;
 	Volume* volume = (Volume*)_volume->private_volume;
+	TreeIterator* iterator = (TreeIterator*)_cookie;
+	CachedNode cached;
 
 	uint32 maxCount = *_num;
 	uint32 count = 0;
@@ -1749,8 +1750,8 @@ bfs_read_dir(fs_volume* _volume, fs_vnode* _node, void* _cookie,
 		uint16 length;
 		size_t nameBufferSize = bufferSize - offsetof(struct dirent, d_name);
 
-		status_t status = iterator->GetNextEntry(dirent->d_name, &length,
-			nameBufferSize, &id);
+		status_t status = iterator->GetNextEntry(cached,
+			dirent->d_name, &length, nameBufferSize, &id);
 
 		if (status == B_ENTRY_NOT_FOUND)
 			break;
@@ -1784,7 +1785,8 @@ bfs_rewind_dir(fs_volume* /*_volume*/, fs_vnode* /*node*/, void* _cookie)
 	FUNCTION();
 	TreeIterator* iterator = (TreeIterator*)_cookie;
 
-	return iterator->Rewind();
+	CachedNode cached;
+	return iterator->Rewind(cached);
 }
 
 
@@ -1848,7 +1850,8 @@ bfs_rewind_attr_dir(fs_volume* _volume, fs_vnode* _node, void* _cookie)
 	FUNCTION();
 
 	AttributeIterator* iterator = (AttributeIterator*)_cookie;
-	RETURN_ERROR(iterator->Rewind());
+	CachedNode cached;
+	RETURN_ERROR(iterator->Rewind(cached));
 }
 
 
@@ -1858,10 +1861,11 @@ bfs_read_attr_dir(fs_volume* _volume, fs_vnode* node, void* _cookie,
 {
 	FUNCTION();
 	AttributeIterator* iterator = (AttributeIterator*)_cookie;
+	CachedNode cached;
 
 	uint32 type;
 	size_t length;
-	status_t status = iterator->GetNext(dirent->d_name, &length, &type,
+	status_t status = iterator->GetNext(cached, dirent->d_name, &length, &type,
 		&dirent->d_ino);
 	if (status == B_ENTRY_NOT_FOUND) {
 		*_num = 0;

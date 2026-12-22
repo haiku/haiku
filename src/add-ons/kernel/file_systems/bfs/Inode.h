@@ -14,6 +14,7 @@
 #include "Volume.h"
 
 
+class CachedNode;
 class BPlusTree;
 class TreeIterator;
 class AttributeIterator;
@@ -470,9 +471,9 @@ public:
 							AttributeIterator(Inode* inode);
 							~AttributeIterator();
 
-			status_t		Rewind();
-			status_t		GetNext(char* name, size_t* length, uint32* type,
-								ino_t* id);
+			status_t		Rewind(CachedNode& cached);
+			status_t		GetNext(CachedNode& cached, char* name,
+								size_t* length, uint32* type, ino_t* id);
 
 private:
 	friend class Inode;
