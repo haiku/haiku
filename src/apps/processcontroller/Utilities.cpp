@@ -29,7 +29,7 @@ bool
 get_team_name_and_icon(info_pack& infoPack, bool icon)
 {
 	BPath systemPath;
-	find_directory(B_BEOS_SYSTEM_DIRECTORY, &systemPath);
+	find_directory(B_SYSTEM_DIRECTORY, &systemPath);
 
 	bool nameFromArgs = false;
 	bool tryTrackerIcon = true;

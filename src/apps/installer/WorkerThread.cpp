@@ -419,7 +419,7 @@ status_t
 WorkerThread::_WriteBootSector(BPath &path)
 {
 	BPath bootPath;
-	find_directory(B_BEOS_BOOT_DIRECTORY, &bootPath);
+	find_directory(B_SYSTEM_BOOT_DIRECTORY, &bootPath);
 	BString command;
 	command.SetToFormat("makebootable \"%s\"", path.Path());
 	_SetStatusMessage(B_TRANSLATE("Writing bootsector."));

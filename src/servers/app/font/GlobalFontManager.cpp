@@ -341,7 +341,7 @@ GlobalFontManager::_LoadRecentFontMappings()
 	// TODO: load them for real, and use these as a fallback
 
 	BPath ttfontsPath;
-	if (find_directory(B_BEOS_FONTS_DIRECTORY, &ttfontsPath) == B_OK) {
+	if (find_directory(B_SYSTEM_FONTS_DIRECTORY, &ttfontsPath) == B_OK) {
 		ttfontsPath.Append("ttfonts");
 
 		BPath veraFontPath = ttfontsPath;

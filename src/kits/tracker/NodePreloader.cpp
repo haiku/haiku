@@ -222,10 +222,10 @@ NodePreloader::Preload()
 
 	ASSERT(fLock.IsLocked());
 	BPath path;
-	if (find_directory(B_BEOS_APPS_DIRECTORY, &path) == B_OK)
+	if (find_directory(B_SYSTEM_APPS_DIRECTORY, &path) == B_OK)
 		PreloadOne(path.Path());
 
-	if (find_directory(B_BEOS_PREFERENCES_DIRECTORY, &path) == B_OK)
+	if (find_directory(B_SYSTEM_PREFERENCES_DIRECTORY, &path) == B_OK)
 		PreloadOne(path.Path());
 
 	fLock.Unlock();

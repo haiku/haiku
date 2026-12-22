@@ -160,7 +160,7 @@ AutoConfigView::_SetupProtocolMenu()
 	for (int i = 0; i < 2; i++) {
 		BPath path;
 		status_t status = find_directory((i == 0) ? B_USER_ADDONS_DIRECTORY :
-			B_BEOS_ADDONS_DIRECTORY, &path);
+			B_SYSTEM_ADDONS_DIRECTORY, &path);
 		if (status != B_OK)
 			return menu;
 
@@ -196,7 +196,7 @@ AutoConfigView::_GetSMTPAddOnRef(entry_ref *ref)
 {
 	directory_which which[] = {
 		B_USER_ADDONS_DIRECTORY,
-		B_BEOS_ADDONS_DIRECTORY
+		B_SYSTEM_ADDONS_DIRECTORY
 	};
 
 	for (size_t i = 0; i < sizeof(which) / sizeof(which[0]); i++) {

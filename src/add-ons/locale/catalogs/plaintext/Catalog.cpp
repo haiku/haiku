@@ -97,9 +97,9 @@ PlainTextCatalog::PlainTextCatalog(const entry_ref &owner, const char *language,
 	status_t status = ReadFromFile(catalogPath.Path());
 
 	if (status != B_OK) {
-		// look in common-etc folder (/boot/home/config/etc):
+		// look in common-etc folder (/boot/home/config/settings/etc):
 		BPath commonEtcPath;
-		find_directory(B_SYSTEM_ETC_DIRECTORY, &commonEtcPath);
+		find_directory(B_USER_ETC_DIRECTORY, &commonEtcPath);
 		if (commonEtcPath.InitCheck() == B_OK) {
 			catalogName = BString(commonEtcPath.Path())
 							<< "/locale/" << kCatFolder
@@ -113,7 +113,7 @@ PlainTextCatalog::PlainTextCatalog(const entry_ref &owner, const char *language,
 	if (status != B_OK) {
 		// look in system-etc folder (/boot/beos/etc):
 		BPath systemEtcPath;
-		find_directory(B_BEOS_ETC_DIRECTORY, &systemEtcPath);
+		find_directory(B_SYSTEM_ETC_DIRECTORY, &systemEtcPath);
 		if (systemEtcPath.InitCheck() == B_OK) {
 			catalogName = BString(systemEtcPath.Path())
 							<< "/locale/" << kCatFolder

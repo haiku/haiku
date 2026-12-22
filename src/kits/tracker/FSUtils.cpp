@@ -4221,15 +4221,15 @@ WellKnowEntryList::WellKnowEntryList()
 	AddOne((directory_which)B_BOOT_DISK, "/boot", "boot");
 	AddOne(B_USER_DIRECTORY, "home");
 
-	AddOne(B_BEOS_FONTS_DIRECTORY, "fonts");
+	AddOne(B_SYSTEM_FONTS_DIRECTORY, "fonts");
 	AddOne(B_USER_FONTS_DIRECTORY, "fonts");
 
-	AddOne(B_BEOS_APPS_DIRECTORY, "apps");
+	AddOne(B_SYSTEM_APPS_DIRECTORY, "apps");
 	AddOne(B_APPS_DIRECTORY, "apps");
 	AddOne((directory_which)B_USER_DESKBAR_APPS_DIRECTORY,
 		B_USER_DESKBAR_DIRECTORY, "Applications", "apps");
 
-	AddOne(B_BEOS_PREFERENCES_DIRECTORY, "preferences");
+	AddOne(B_SYSTEM_PREFERENCES_DIRECTORY, "preferences");
 	AddOne(B_PREFERENCES_DIRECTORY, "preferences");
 	AddOne((directory_which)B_USER_DESKBAR_PREFERENCES_DIRECTORY,
 		B_USER_DESKBAR_DIRECTORY, "Preferences", "preferences");

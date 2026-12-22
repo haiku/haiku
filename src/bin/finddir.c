@@ -211,7 +211,7 @@ main(int argc, char *argv[])
 	directoryArgNr = 1;
 	returnCode = 0;
 
-	dirType = B_BEOS_DIRECTORY; /* so that it compiles */
+	dirType = B_SYSTEM_DIRECTORY; /* so that it compiles */
 	
 	/* By default use boot volume*/
 	volume = dev_for_path("/boot");

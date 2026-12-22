@@ -237,7 +237,7 @@ TeamRow::_SetTo(TeamInfo* info)
 			get_system_info(&systemInfo);
 
 			BPath kernelPath;
-			find_directory(B_BEOS_SYSTEM_DIRECTORY, &kernelPath);
+			find_directory(B_SYSTEM_DIRECTORY, &kernelPath);
 			kernelPath.Append(systemInfo.kernel_name);
 
 			get_ref_for_path(kernelPath.Path(), &appInfo.ref);
