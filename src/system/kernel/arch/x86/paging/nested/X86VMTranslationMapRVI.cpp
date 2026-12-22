@@ -64,6 +64,8 @@ X86VMTranslationMapRVI::Flush()
 
 	if (fFlushCallback != NULL && *fFlushCallback != NULL)
 		(*fFlushCallback)(fFlushCallbackArg);
+
+	fInvalidPagesCount = 0;
 }
 
 
