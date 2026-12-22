@@ -4,6 +4,7 @@ SubDirC++Flags -fno-rtti -DECAM_PCI_CONTROLLER_NO_INIT ;
 
 UsePrivateKernelHeaders ;
 SubDirHdrs $(HAIKU_TOP) src system kernel arch generic ;
+SubDirHdrs $(SUBDIR) $(DOTDOT) ecam ;
 
 KernelAddon <pci>x86 :
 	X86PCIController.cpp
