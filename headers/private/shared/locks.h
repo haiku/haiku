@@ -46,8 +46,6 @@ typedef struct rw_lock {
 } rw_lock;
 
 #define RW_LOCK_FLAG_CLONE_NAME			MUTEX_FLAG_CLONE_NAME
-#define RW_LOCK_INITIALIZER(name)		{ MUTEX_INITIALIZER(name), NULL, \
-											NULL, -1, 0, 0, 0 }
 
 #define rw_lock_init(lock, name)   __rw_lock_init(lock, name)
 #define rw_lock_init_etc(lock, name, flags) \

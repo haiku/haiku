@@ -127,7 +127,7 @@ __rw_lock_init_etc(rw_lock *lock, const char *name, uint32 flags)
 	lock->owner_count = 0;
 	lock->active_readers = 0;
 	lock->pending_readers = 0;
-	mutex_init_etc(&lock->lock, name, flags);
+	mutex_init_etc(&lock->lock, name, flags | MUTEX_FLAG_ADAPTIVE);
 }
 
 
