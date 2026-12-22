@@ -279,9 +279,17 @@ close_fd_index(struct io_context* context, int fd)
 	(mounted) volume got removed unexpectedly.
 */
 void
-disconnect_fd(struct file_descriptor* descriptor)
+disconnect_fd(struct io_context* context, int fd)
 {
+	ASSERT_WRITE_LOCKED_RW_LOCK(&context->lock);
+
+	struct file_descriptor* descriptor = context->fds[fd];
 	descriptor->open_mode |= O_DISCONNECTED;
+
+	select_info* selectInfos = context->select_infos[fd];
+	context->select_infos[fd] = NULL;
+	if (selectInfos != NULL)
+		deselect_select_infos(descriptor, selectInfos, true);
 }
 
 
