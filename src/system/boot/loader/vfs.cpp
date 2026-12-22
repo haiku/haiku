@@ -43,7 +43,7 @@ struct __DIR {
 	Directory*	directory;
 	void*		cookie;
 
-	char		_direntBuffer[sizeof(dirent) + B_FILE_NAME_LENGTH + 1];
+	char		_direntBuffer[offsetof(dirent, d_name) + B_FILE_NAME_LENGTH + 1];
 	dirent*		entry() { return (dirent*)_direntBuffer; }
 };
 
@@ -1313,25 +1313,13 @@ readdir(DIR* dir)
 			return NULL;
 		}
 
-		dir->entry()->d_pdev = 0;
-			// not supported
-		dir->entry()->d_pino = dir->directory->Inode();
-		dir->entry()->d_dev = dir->entry()->d_pdev;
-			// not supported
+		// clear not supported fields
+		dir->entry()->d_pdev = -1;
+		dir->entry()->d_pino = -1;
+		dir->entry()->d_dev = -1;
 
-		if (strcmp(dir->entry()->d_name, ".") == 0
-				|| strcmp(dir->entry()->d_name, "..") == 0) {
-			// Note: That's obviously not correct for "..", but we can't
-			// retrieve that information.
-			dir->entry()->d_ino = dir->entry()->d_pino;
-		} else {
-			Node* node = dir->directory->Lookup(dir->entry()->d_name, false);
-			if (node == NULL)
-				continue;
-
-			dir->entry()->d_ino = node->Inode();
-			node->Release();
-		}
+		// We could find this with Lookup(), but the bootloader doesn't need it.
+		dir->entry()->d_ino = -1;
 
 		return dir->entry();
 	}
