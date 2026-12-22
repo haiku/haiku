@@ -2407,25 +2407,27 @@ TCPEndpoint::_SendQueued(bool force)
 			break;
 		}
 
+		status_t status = B_OK;
 		net_buffer *buffer = gBufferModule->create(256);
 		if (buffer == NULL)
-			return B_NO_MEMORY;
+			status = B_NO_MEMORY;
 
-		status_t status = B_OK;
-		if (segmentLength > 0)
-			status = fSendQueue.Get(buffer, fSendNext, segmentLength);
-		if (status < B_OK) {
-			gBufferModule->free(buffer);
-			return status;
+		if (status == B_OK) {
+			if (segmentLength > 0)
+				status = fSendQueue.Get(buffer, fSendNext, segmentLength);
+			if (status < B_OK) {
+				gBufferModule->free(buffer);
+				buffer = NULL;
+			}
 		}
 
-		sendWindow -= buffer->size;
+		if (status == B_OK) {
+			sendWindow -= buffer->size;
+			status = _PrepareAndSend(segment, buffer, retransmit);
+		}
 
-		status = _PrepareAndSend(segment, buffer, retransmit);
-		if (status != B_OK)
-			return status;
-
-		if (shouldStartRetransmitTimer) {
+		if ((shouldStartRetransmitTimer || status != B_OK)
+				&& !gStackModule->is_timer_active(&fRetransmitTimer)) {
 			TRACE("starting initial retransmit timer of: %" B_PRIdBIGTIME,
 				fRetransmitTimeout);
 			gStackModule->set_timer(&fRetransmitTimer, fRetransmitTimeout);
@@ -2433,13 +2435,15 @@ TCPEndpoint::_SendQueued(bool force)
 			shouldStartRetransmitTimer = false;
 		}
 
+		if (status != B_OK)
+			return status;
+
 		length -= segmentLength;
 		segment.flags &= ~(TCP_FLAG_SYNCHRONIZE | TCP_FLAG_RESET
 			| TCP_FLAG_FINISH);
 
 		if (retransmit)
 			break;
-
 	} while (length > 0);
 
 	return B_OK;
