@@ -230,6 +230,9 @@ fifo_dequeue_buffer(net_fifo* fifo, uint32 flags, bigtime_t timeout,
 		return EOPNOTSUPP;
 
 	MutexLocker locker(fifo->lock);
+	if (!locker.IsLocked())
+		return B_ERROR;
+
 	const bool dontWait = (flags & MSG_DONTWAIT) != 0 || timeout == 0;
 	status_t status;
 

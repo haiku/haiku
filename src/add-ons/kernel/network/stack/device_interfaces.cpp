@@ -400,8 +400,10 @@ put_device_interface(struct net_device_interface* interface)
 	sInterfaces.Remove(interface);
 	locker.Unlock();
 
-	uninit_fifo(&interface->receive_queue);
+	delete_sem(interface->receive_queue.notify);
+	interface->receive_queue.notify = -1;
 	wait_for_thread(interface->consumer_thread, NULL);
+	uninit_fifo(&interface->receive_queue);
 
 	net_device* device = interface->device;
 	const char* moduleName = device->module->info.name;
