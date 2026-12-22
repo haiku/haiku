@@ -112,6 +112,7 @@ struct LocalRWLock {
 	WaiterList	waiters;
 
 	static const int32_t kWriterCountBase = 0x10000;
+	static const int32_t kMaxUnsuccessfulSpins = 40;
 
 	status_t Init()
 	{
@@ -137,17 +138,25 @@ struct LocalRWLock {
 	bool StructureLock()
 	{
 		// Enter critical section: lock the mutex
-		const int32 oldValue = atomic_test_and_set((int32*)&mutex, B_USER_MUTEX_LOCKED, 0);
-		if (oldValue != 0) {
-			status_t status;
-			do {
-				status = _kern_mutex_lock((int32*)&mutex, NULL, 0, 0);
-			} while (status == B_INTERRUPTED);
+		uint32 count = 0;
+		int32 oldValue;
+		while (true) {
+			oldValue = atomic_test_and_set(&mutex, B_USER_MUTEX_LOCKED, 0);
+			if (oldValue == 0)
+				return true;
 
-			if (status != B_OK)
-				return false;
+			if (++count >= kMaxUnsuccessfulSpins || (oldValue & B_USER_MUTEX_WAITING) != 0)
+				break;
+			_kern_thread_yield();
 		}
-		return true;
+
+		// we have to call the kernel
+		status_t status;
+		do {
+			status = _kern_mutex_lock(&mutex, NULL, 0, 0);
+		} while (status == B_INTERRUPTED);
+
+		return status == B_OK;
 	}
 
 	void StructureUnlock()
