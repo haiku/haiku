@@ -229,8 +229,6 @@ acpi_init()
 {
 	// Try to find the ACPI RSDP.
 	for (int32 i = 0; acpi_scan_spots[i].length > 0; i++) {
-		acpi_rsdp* rsdp = NULL;
-
 		TRACE(("acpi_init: entry base 0x%lx, limit 0x%lx\n",
 			acpi_scan_spots[i].start, acpi_scan_spots[i].stop));
 
@@ -239,13 +237,11 @@ acpi_init()
 			if (strncmp(pointer, ACPI_RSDP_SIGNATURE, 8) == 0) {
 				TRACE(("acpi_init: found ACPI RSDP signature at %p\n",
 					pointer));
-				rsdp = (acpi_rsdp*)pointer;
+				if (acpi_check_rsdt((acpi_rsdp*)pointer) == B_OK) {
+					gKernelArgs.arch_args.acpi_root = (acpi_rsdp*)pointer;
+					return;
+				}
 			}
-		}
-
-		if (rsdp != NULL && acpi_check_rsdt(rsdp) == B_OK) {
-			gKernelArgs.arch_args.acpi_root = rsdp;
-			break;
 		}
 	}
 }
