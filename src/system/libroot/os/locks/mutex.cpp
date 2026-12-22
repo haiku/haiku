@@ -18,7 +18,7 @@
 #include <user_mutex_defs.h>
 
 
-#define MAX_UNSUCCESSFUL_SPINS	100
+#define MAX_UNSUCCESSFUL_SPINS	40
 
 
 extern int32 __gCPUCount;
@@ -60,15 +60,19 @@ status_t
 __mutex_lock(mutex *lock)
 {
 	uint32 count = 0;
-	const uint32 kMaxCount
-		= (lock->flags & MUTEX_FLAG_ADAPTIVE) != 0 ? MAX_UNSUCCESSFUL_SPINS : 1;
+	const uint32 maxCount =
+		(lock->flags & MUTEX_FLAG_ADAPTIVE) != 0 ? MAX_UNSUCCESSFUL_SPINS : 1;
 
 	int32 oldValue;
-	do {
+	while (true) {
 		oldValue = atomic_test_and_set(&lock->lock, B_USER_MUTEX_LOCKED, 0);
 		if (oldValue == 0 || (oldValue & B_USER_MUTEX_DISABLED) != 0)
 			return B_OK;
-	} while (count++ < kMaxCount && (oldValue & B_USER_MUTEX_WAITING) != 0);
+
+		if (++count >= maxCount || (oldValue & B_USER_MUTEX_WAITING) != 0)
+			break;
+		_kern_thread_yield();
+	}
 
 	// we have to call the kernel
 	status_t error;
