@@ -763,6 +763,8 @@ common_vector_io(int fd, off_t pos, const iovec* vecs, size_t count, bool write,
 	if (pos == -1 && descriptor->pos != -1) {
 		pos = descriptor->pos;
 		movePosition = true;
+	} else if (pos >= 0 && descriptor->pos == -1) {
+		return ESPIPE;
 	}
 
 	if (write ? descriptor->ops->fd_write == NULL
@@ -846,6 +848,8 @@ common_user_io(int fd, off_t pos, void* buffer, size_t length, bool write)
 	if (pos == -1 && descriptor->pos != -1) {
 		pos = descriptor->pos;
 		movePosition = true;
+	} else if (pos >= 0 && descriptor->pos == -1) {
+		return ESPIPE;
 	}
 
 	if (write ? descriptor->ops->fd_write == NULL
@@ -1134,6 +1138,8 @@ _kern_read(int fd, off_t pos, void* buffer, size_t length)
 	if (pos == -1 && descriptor->pos != -1) {
 		pos = descriptor->pos;
 		movePosition = true;
+	} else if (pos >= 0 && descriptor->pos == -1) {
+		return ESPIPE;
 	}
 
 	SyscallFlagUnsetter _;
@@ -1174,6 +1180,8 @@ _kern_write(int fd, off_t pos, const void* buffer, size_t length)
 	if (pos == -1 && descriptor->pos != -1) {
 		pos = descriptor->pos;
 		movePosition = true;
+	} else if (pos >= 0 && descriptor->pos == -1) {
+		return ESPIPE;
 	}
 
 	if (descriptor->ops->fd_write == NULL)
