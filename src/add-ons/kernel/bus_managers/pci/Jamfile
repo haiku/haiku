@@ -20,3 +20,5 @@ ObjectHdrs [ FGristFiles pci_info$(SUFOBJ) ]
 	: [ FDirName $(TARGET_COMMON_DEBUG_OBJECT_DIR_$(TARGET_PACKAGING_ARCH)) apps
 		devices ] ;
 Includes [ FGristFiles pci_info.cpp ] : <src!apps!devices>pcihdr.h ;
+
+SubInclude HAIKU_TOP src add-ons kernel bus_managers pci floppy ;

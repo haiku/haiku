@@ -1,0 +1,21 @@
+SubDir HAIKU_TOP src add-ons kernel bus_managers pci floppy ;
+
+UsePrivateKernelHeaders ;
+UsePrivateHeaders shared ;
+UsePrivateHeaders [ FDirName kernel util ] ;
+
+SubDirC++Flags -DPCI_FLOPPY_BUILD ;
+
+SEARCH_SOURCE += [ FDirName $(SUBDIR) $(DOTDOT) ] ;
+
+KernelAddon <floppy>pci :
+	pci.cpp
+	pci_fixup.cpp
+	pci_info.cpp
+	pci_io.cpp
+	pci_module.cpp
+	pci_root.cpp
+	pci_device.cpp
+	:
+	;
+

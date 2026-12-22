@@ -29,7 +29,7 @@ SYSTEM_ADD_ONS_BUS_MANAGERS = [ FFilterByBuildFeatures
 	acpi@x86,x86_64
 	ata
 	dpc
-	pci
+	<floppy>pci
 	isa@x86,x86_64
 	<pci>x86@x86,x86_64
 	scsi
