@@ -11,7 +11,6 @@
 
 #include <package/hpkg/DataReader.h>
 #include <package/hpkg/ErrorOutput.h>
-#include <package/hpkg/PackageDataReader.h>
 #include <package/hpkg/PackageEntry.h>
 #include <package/hpkg/PackageEntryAttribute.h>
 #include <package/hpkg/PackageFileHeapReader.h>
@@ -284,6 +283,11 @@ struct PackageLoaderErrorOutput : BErrorOutput {
 // #pragma mark - PackageVolume
 
 
+static void* sCachedChunkForHeap;
+static off_t sCachedHeapChunkOffset;
+static uint8* sCachedHeapChunk;
+
+
 struct PackageVolume : BReferenceable, private PackageLoaderErrorOutput {
 	PackageVolume()
 		:
@@ -296,6 +300,12 @@ struct PackageVolume : BReferenceable, private PackageLoaderErrorOutput {
 
 	~PackageVolume()
 	{
+		if (sCachedChunkForHeap == fHeapReader) {
+			free(sCachedHeapChunk);
+			sCachedHeapChunk = NULL;
+			sCachedChunkForHeap = NULL;
+		}
+
 		delete fHeapReader;
 		delete fFile;
 	}
@@ -328,6 +338,39 @@ struct PackageVolume : BReferenceable, private PackageLoaderErrorOutput {
 		return B_OK;
 	}
 
+	ssize_t ReadHeapAt(off_t pos, uint8* buffer, size_t size)
+	{
+		const size_t chunkSize = fHeapReader->ChunkSize();
+		if (sCachedHeapChunk == NULL) {
+			sCachedHeapChunk = (uint8*)malloc(chunkSize);
+			if (sCachedHeapChunk == NULL)
+				return B_NO_MEMORY;
+		}
+
+		size_t read = 0;
+		while (size > 0) {
+			off_t chunkOffset = (pos / chunkSize) * chunkSize;
+			if (sCachedChunkForHeap != fHeapReader || sCachedHeapChunkOffset != chunkOffset) {
+				status_t status = fHeapReader->ReadData(chunkOffset,
+					sCachedHeapChunk, chunkSize);
+				if (status != B_OK)
+					return status;
+
+				sCachedChunkForHeap = fHeapReader;
+				sCachedHeapChunkOffset = chunkOffset;
+			}
+
+			size_t inChunkOffset = pos - chunkOffset;
+			size_t inChunkSize = min_c(chunkSize - inChunkOffset, size);
+			memcpy(buffer, sCachedHeapChunk + inChunkOffset, inChunkSize);
+			size -= inChunkSize;
+			pos += inChunkSize;
+			read += inChunkSize;
+			buffer += inChunkSize;
+		}
+		return read;
+	}
+
 	PackageDirectory* RootDirectory()
 	{
 		return &fRootDirectory;
@@ -336,13 +379,6 @@ struct PackageVolume : BReferenceable, private PackageLoaderErrorOutput {
 	ino_t NextNodeID()
 	{
 		return fNextNodeID++;
-	}
-
-	status_t CreateFileDataReader(const BPackageData& data,
-		BAbstractBufferedDataReader*& _reader)
-	{
-		return BPackageDataReaderFactory().CreatePackageDataReader(fHeapReader,
-			data, _reader);
 	}
 
 private:
@@ -510,21 +546,21 @@ struct File : ::Node {
 	virtual ssize_t ReadAt(void* cookie, off_t pos, void* buffer,
 		size_t bufferSize)
 	{
-		off_t size = fFile->Size();
+		const off_t size = fFile->Size();
 		if (pos < 0 || pos > size)
 			return B_BAD_VALUE;
 		if (pos + (off_t)bufferSize > size)
 			bufferSize = size - pos;
+		if (bufferSize == 0)
+			return 0;
 
-		if (bufferSize > 0) {
-			BAbstractBufferedDataReader* dataReader
-				= (BAbstractBufferedDataReader*)cookie;
-			status_t error = dataReader->ReadData(pos, buffer, bufferSize);
-			if (error != B_OK)
-				return error;
+		const BPackageData& data = fFile->Data();
+		if (data.IsEncodedInline()) {
+			memcpy(buffer, data.InlineData() + pos, bufferSize);
+			return bufferSize;
 		}
 
-		return bufferSize;
+		return fFile->Volume()->ReadHeapAt(data.Offset() + pos, (uint8*)buffer, bufferSize);
 	}
 
 	virtual ssize_t WriteAt(void* cookie, off_t pos, const void *buffer,
@@ -541,25 +577,16 @@ struct File : ::Node {
 
 	virtual status_t Open(void** _cookie, int mode)
 	{
-		if ((mode & O_ACCMODE) != O_RDONLY && (mode & O_ACCMODE) != O_RDWR)
+		if ((mode & O_ACCMODE) != O_RDONLY)
 			return B_NOT_ALLOWED;
 
-		BAbstractBufferedDataReader* dataReader;
-		status_t error = fFile->Volume()->CreateFileDataReader(fFile->Data(),
-			dataReader);
-		if (error != B_OK)
-			return error;
-
-		*_cookie = dataReader;
+		*_cookie = NULL;
 		Acquire();
 		return B_OK;
 	}
 
 	virtual status_t Close(void* cookie)
 	{
-		BAbstractBufferedDataReader* dataReader
-			= (BAbstractBufferedDataReader*)cookie;
-		delete dataReader;
 		Release();
 		return B_OK;
 	}

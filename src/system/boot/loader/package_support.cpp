@@ -286,9 +286,8 @@ PackageVolumeInfo::_AddState(const char* stateName)
 	if (!state.IsSet())
 		return NULL;
 
-	if (state->SetTo(stateName) != B_OK) {
+	if (state->SetTo(stateName) != B_OK)
 		return NULL;
-	}
 
 	fStates.Add(state.Get());
 	return state.Detach();
