@@ -42,7 +42,7 @@ struct net_device_module_info {
 	struct module_info info;
 
 	status_t	(*init_device)(const char* name, net_device** _device);
-	status_t	(*uninit_device)(net_device* device);
+	void		(*uninit_device)(net_device* device);
 
 	status_t	(*up)(net_device* device);
 	void		(*down)(net_device* device);

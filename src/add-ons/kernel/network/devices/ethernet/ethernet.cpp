@@ -162,13 +162,11 @@ ethernet_init(const char *name, net_device **_device)
 }
 
 
-status_t
+void
 ethernet_uninit(net_device *device)
 {
 	put_module(NET_BUFFER_MODULE_NAME);
 	delete device;
-
-	return B_OK;
 }
 
 

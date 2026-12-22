@@ -73,7 +73,7 @@ err1:
 }
 
 
-status_t
+void
 loopback_uninit(net_device *_device)
 {
 	loopback_device *device = (loopback_device *)_device;
@@ -81,8 +81,6 @@ loopback_uninit(net_device *_device)
 	put_module(NET_STACK_MODULE_NAME);
 	put_module(NET_BUFFER_MODULE_NAME);
 	delete device;
-
-	return B_OK;
 }
 
 

@@ -363,7 +363,7 @@ tunnel_init(const char* name, net_device** _device)
 }
 
 
-status_t
+void
 tunnel_uninit(net_device* _device)
 {
 	tunnel_device* device = (tunnel_device*)_device;
@@ -396,7 +396,6 @@ tunnel_uninit(net_device* _device)
 	gStackModule->uninit_fifo(&device->receive_queue);
 	mutex_destroy(&device->select_lock);
 	delete device;
-	return B_OK;
 }
 
 
