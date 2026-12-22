@@ -37,7 +37,7 @@ for platform in [ MultiBootSubDirSetup efi ] {
 		$(generic_src)
 		;
 
-	SEARCH on [ FGristFiles arch_smp.cpp ]
+	SEARCH on [ FGristFiles arch_smp.cpp arch_timer.cpp ]
 		= [ FDirName $(HAIKU_TOP) src system boot platform efi arch x86 ] ;
 
 	SEARCH on [ FGristFiles $(generic_src) ]
