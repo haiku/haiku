@@ -39,7 +39,7 @@
 
 
 // References:
-//	- RFC 793 - Transmission Control Protocol
+//	- RFC 793 / 9293 - Transmission Control Protocol
 //	- RFC 813 - Window and Acknowledgement Strategy in TCP
 //	- RFC 1337 - TIME_WAIT Assassination Hazards in TCP
 //
@@ -1824,24 +1824,27 @@ TCPEndpoint::_Receive(tcp_segment_header& segment, net_buffer* buffer)
 		gBufferModule->remove_trailer(buffer, drop);
 	}
 
+	// Check for send window updates. Ignore any from out-of-order segments.
+	if (segment.acknowledge >= fSendUnacknowledged) {
 #ifdef TRACE_TCP
-	if (advertisedWindow > fSendWindow) {
-		TRACE("  Receive(): Window update %" B_PRIu32 " -> %" B_PRIu32,
-			fSendWindow, advertisedWindow);
-	}
+		if (advertisedWindow > fSendWindow) {
+			TRACE("  Receive(): Window update %" B_PRIu32 " -> %" B_PRIu32,
+				fSendWindow, advertisedWindow);
+		}
 #endif
 
-	if (fSendWindow < fSendMaxSegmentSize
-			&& (advertisedWindow >= fSendMaxSegmentSize
-				|| advertisedWindow > (TCP_DEFAULT_MAX_SEGMENT_SIZE * 3))) {
-		// Our current send window is less than a segment wide, and the new one
-		// is larger, so trigger a send in case there's anything to be sent.
-		action |= SEND_QUEUED;
-	}
+		if (fSendWindow < fSendMaxSegmentSize
+				&& (advertisedWindow >= fSendMaxSegmentSize
+					|| advertisedWindow > (TCP_DEFAULT_MAX_SEGMENT_SIZE * 3))) {
+			// Our current send window is less than a segment wide, and the new one
+			// is larger, so trigger a send in case there's anything to be sent.
+			action |= SEND_QUEUED;
+		}
 
-	fSendWindow = advertisedWindow;
-	if (advertisedWindow > fSendMaxWindow)
-		fSendMaxWindow = advertisedWindow;
+		fSendWindow = advertisedWindow;
+		if (advertisedWindow > fSendMaxWindow)
+			fSendMaxWindow = advertisedWindow;
+	}
 
 	// Then look at the acknowledgement for any updates
 
