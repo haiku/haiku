@@ -47,18 +47,17 @@ uint32 get_sentinel(uint64 trampolineStack);
 
 static bool sX2APIC = false;
 
-extern void fallback_spin(bigtime_t microseconds);
+extern void tsc_spin(bigtime_t microseconds);
 
 
-// Other CPUs are booted after ExitBootServices, so we can't use the loader's spin().
-// Use the HPET (which we conveniently don't need to calibrate) instead.
 static inline void
 smp_spin(bigtime_t microseconds)
 {
+	// Other CPUs are booted after ExitBootServices, so we can't use the loader's spin().
 	if (gHPET != NULL)
 		hpet_spin(microseconds);
 	else
-		fallback_spin(microseconds);
+		tsc_spin(microseconds);
 }
 
 

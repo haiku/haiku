@@ -19,14 +19,14 @@
 #define IA32_MSR_TSC 0x10
 
 
-static int64 sCyclesPerMicrosecond = 1;
+static int64 sTicksPerMicrosecond = 1;
 
 
 void
-fallback_spin(bigtime_t microseconds)
+tsc_spin(bigtime_t usecs)
 {
-	int64 start = x86_read_msr(IA32_MSR_TSC);
-	while ((int64)x86_read_msr(IA32_MSR_TSC) - start <= microseconds * sCyclesPerMicrosecond)
+	uint64 until = x86_read_msr(IA32_MSR_TSC) + usecs * sTicksPerMicrosecond;
+	while (x86_read_msr(IA32_MSR_TSC) < until)
 		asm volatile("pause");
 }
 
@@ -35,11 +35,13 @@ void
 arch_timer_init(void)
 {
 	hpet_init();
+
+	// If there's no HPET, get an approximate calibration of the TSC instead.
 	if (gHPET == NULL) {
 		int64 start = x86_read_msr(IA32_MSR_TSC);
 		kBootServices->Stall(100);
-		int64 end = x86_read_msr(IA32_MSR_TSC);
-		if (end - start >= 100)
-			sCyclesPerMicrosecond = (end - start) / 100;
+		int64 difference = x86_read_msr(IA32_MSR_TSC) - start;
+		if (difference >= 100)
+			sTicksPerMicrosecond = difference / 100;
 	}
 }
