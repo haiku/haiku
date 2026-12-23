@@ -785,37 +785,49 @@ AddOnManager::_HandleNotifyDevice(BMessage* message, BMessage* reply)
 	if (!message->HasBool("added") && !message->HasBool("started"))
 		return B_BAD_VALUE;
 
-	syslog(LOG_NOTICE, "Notify of added/removed/started/stopped device");
-
-	BMessage changeMessage(B_INPUT_DEVICES_CHANGED);
-
-	bool deviceAdded;
-	if (message->FindBool("added", &deviceAdded) == B_OK) {
-		if (deviceAdded)
-			changeMessage.AddInt32("be:opcode", B_INPUT_DEVICE_ADDED);
-		else
-			changeMessage.AddInt32("be:opcode", B_INPUT_DEVICE_REMOVED);
-	}
-
-	bool deviceStarted;
-	if (message->FindBool("started", &deviceStarted) == B_OK) {
-		if (deviceStarted)
-			changeMessage.AddInt32("be:opcode", B_INPUT_DEVICE_STARTED);
-		else
-			changeMessage.AddInt32("be:opcode", B_INPUT_DEVICE_STOPPED);
-	}
-
 	BString deviceName;
 	if (message->FindString("name", &deviceName) != B_OK)
 		return B_BAD_VALUE;
-
-	changeMessage.AddString("be:device_name", deviceName);
 
 	input_device_type deviceType = B_UNDEFINED_DEVICE;
 	if (message->FindInt32("type", deviceType) != B_OK)
 		return B_BAD_VALUE;
 
+	BMessage changeMessage(B_INPUT_DEVICES_CHANGED);
+
+	changeMessage.AddString("be:device_name", deviceName);
 	changeMessage.AddInt32("be:device_type", deviceType);
+
+	const char* event = NULL;
+	bool yes;
+	if (message->FindBool("added", &yes) == B_OK) {
+		changeMessage.AddInt32("be:opcode", yes ? B_INPUT_DEVICE_ADDED : B_INPUT_DEVICE_REMOVED);
+		event = yes ? "added" : "removed";
+	}
+
+	if (message->FindBool("started", &yes) == B_OK) {
+		changeMessage.AddInt32("be:opcode", yes ? B_INPUT_DEVICE_STARTED : B_INPUT_DEVICE_STOPPED);
+		event = yes ? "started" : "stopped";
+	}
+
+	if (event == NULL) {
+		// failed to retrieve value of "added" or "started" field message !?
+		return B_BAD_VALUE;
+	}
+
+	const char* typeName;
+	switch (deviceType) {
+		case B_POINTING_DEVICE:
+			typeName = "pointing";
+			break;
+		case B_KEYBOARD_DEVICE:
+			typeName = "keyboard";
+			break;
+		default:
+			typeName = "???";
+	}
+
+	syslog(LOG_NOTICE, "Input %s device \"%s\" %s.", typeName, deviceName.String(), event);
 
 	std::set<BMessenger>::iterator it = fWatcherMessengerList.begin();
 	while (it != fWatcherMessengerList.end()) {
