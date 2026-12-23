@@ -324,12 +324,14 @@ ScreenBlanker::IsPasswordWindowShown() const
 void
 ScreenBlanker::_Shutdown()
 {
-	if (fWindow != NULL) {
+	if (fWindow != NULL)
 		fWindow->Hide();
 
-		if (fWindow->Lock())
-			fWindow->Quit();
-	}
+	if (fSaverRunner != NULL)
+		fSaverRunner->Quit();
+
+	if (fWindow != NULL && fWindow->Lock())
+		fWindow->Quit();
 
 	delete fSaverRunner;
 	fSaverRunner = NULL;
