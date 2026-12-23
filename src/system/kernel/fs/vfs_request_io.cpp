@@ -561,7 +561,7 @@ do_iterative_fd_io(int fd, io_request* request, iterative_io_get_vecs getVecs,
 	// (We can't give it ours, since if we hold the last one, it needs
 	// to stay valid until the I/O hook returns, which could be after
 	// the callback is invoked.)
-	inc_fd_ref_count(descriptor)
+	inc_fd_ref_count(descriptor);
 
 	if (getVecs != NULL) {
 		bool partialTransfer = false;
