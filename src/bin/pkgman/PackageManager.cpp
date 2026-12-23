@@ -184,6 +184,7 @@ PackageManager::ProgressPackageDownloadStarted(const char* packageName)
 		fNumberFormat.FormatPercent(percentString, sizeof(percentString), 0.0);
 		// Make sure there is enough space for '100 %' percent format
 		printf("%6s", percentString);
+		fflush(stdout);
 	}
 }
 
@@ -287,6 +288,7 @@ void
 PackageManager::ProgressPackageChecksumStarted(const char* title)
 {
 	printf("%s...", title);
+	fflush(stdout);
 }
 
 
@@ -294,6 +296,7 @@ void
 PackageManager::ProgressPackageChecksumComplete(const char* title)
 {
 	printf("done.\n");
+	fflush(stdout);
 }
 
 
