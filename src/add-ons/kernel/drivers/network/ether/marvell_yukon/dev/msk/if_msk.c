@@ -3241,9 +3241,16 @@ msk_rxeof(struct msk_if_softc *sc_if, uint32_t status, uint32_t control,
 			m->m_pkthdr.ether_vtag = sc_if->msk_vtag;
 			m->m_flags |= M_VLANTAG;
 		}
+#ifdef __HAIKU__
+		// It's fine on Haiku to call if_input with other locks held,
+		// and this driver appears to have race conditions between
+		// msk_tick and msk_intr if it's unlocked here.
+		if_input(ifp, m);
+#else
 		MSK_IF_UNLOCK(sc_if);
 		if_input(ifp, m);
 		MSK_IF_LOCK(sc_if);
+#endif
 	} while (0);
 
 	MSK_RX_INC(sc_if->msk_cdata.msk_rx_cons, MSK_RX_RING_CNT);
@@ -3306,9 +3313,14 @@ msk_jumbo_rxeof(struct msk_if_softc *sc_if, uint32_t status, uint32_t control,
 			m->m_pkthdr.ether_vtag = sc_if->msk_vtag;
 			m->m_flags |= M_VLANTAG;
 		}
+#ifdef __HAIKU__
+		// See comment in msk_rxeof.
+		if_input(ifp, m);
+#else
 		MSK_IF_UNLOCK(sc_if);
 		if_input(ifp, m);
 		MSK_IF_LOCK(sc_if);
+#endif
 	} while (0);
 
 	MSK_RX_INC(sc_if->msk_cdata.msk_rx_cons, MSK_JUMBO_RX_RING_CNT);
