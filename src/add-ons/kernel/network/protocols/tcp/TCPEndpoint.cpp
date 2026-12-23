@@ -801,6 +801,8 @@ TCPEndpoint::Shutdown(int direction)
 		// TODO: That's not correct. After read/write shutting down the socket
 		// one should still be able to read previously arrived data.
 		_Disconnect(false);
+
+		fSendCondition.NotifyAll();
 	}
 
 	return B_OK;
