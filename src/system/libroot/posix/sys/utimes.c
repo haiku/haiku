@@ -63,7 +63,7 @@ utimensat(int fd, const char *path, const struct timespec times[2], int flag)
 	// Init the stat time fields to the current time, if at least one time is
 	// supposed to be set to it.
 	if (times == NULL || times[0].tv_nsec == UTIME_NOW
-		|| times[1].tv_nsec == UTIME_NOW) {
+			|| times[1].tv_nsec == UTIME_NOW) {
 		bigtime_t now = real_time_clock_usecs();
 		stat.st_atim.tv_sec = stat.st_mtim.tv_sec = now / 1000000;
 		stat.st_atim.tv_nsec = stat.st_mtim.tv_nsec = (now % 1000000) * 1000;
@@ -77,9 +77,9 @@ utimensat(int fd, const char *path, const struct timespec times[2], int flag)
 			if (times[0].tv_nsec != UTIME_NOW) {
 				if (times[0].tv_nsec < 0 || times[0].tv_nsec > 999999999)
 					RETURN_AND_SET_ERRNO(EINVAL);
-			}
 
-			stat.st_atim = times[0];
+				stat.st_atim = times[0];
+			}
 		}
 
 		// modified time
@@ -89,9 +89,9 @@ utimensat(int fd, const char *path, const struct timespec times[2], int flag)
 			if (times[1].tv_nsec != UTIME_NOW) {
 				if (times[1].tv_nsec < 0 || times[1].tv_nsec > 999999999)
 					RETURN_AND_SET_ERRNO(EINVAL);
-			}
 
-			stat.st_mtim = times[1];
+				stat.st_mtim = times[1];
+			}
 		}
 	} else
 		mask |= B_STAT_ACCESS_TIME | B_STAT_MODIFICATION_TIME;
