@@ -179,6 +179,8 @@ posix_spawn_file_actions_adddup2(posix_spawn_file_actions_t *_actions,
 
 	if (fildes < 0 || fildes >= sysconf(_SC_OPEN_MAX))
 		return EBADF;
+	if (newfildes < 0 || newfildes >= sysconf(_SC_OPEN_MAX))
+		return EBADF;
 
 	if (actions->count == actions->size
 		&& posix_spawn_file_actions_extend(actions) != 0) {
