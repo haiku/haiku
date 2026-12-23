@@ -105,6 +105,8 @@ BMimeType::SetTo(const char* mimeType)
 {
 	if (mimeType == NULL) {
 		Unset();
+	} else if (fType != NULL && strcmp(mimeType, fType) == 0) {
+		// Nothing to do.
 	} else if (!BMimeType::IsValid(mimeType)) {
 		fCStatus = B_BAD_VALUE;
 	} else {
