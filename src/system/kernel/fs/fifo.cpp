@@ -481,7 +481,7 @@ Inode::Inode()
 	rw_lock_init(&fChangeLock, "fifo change");
 	fActiveCondition.Init(this, "fifo");
 
-	bigtime_t time = real_time_clock();
+	bigtime_t time = real_time_clock_usecs();
 	fModificationTime.tv_sec = time / 1000000;
 	fModificationTime.tv_nsec = (time % 1000000) * 1000;
 	fCreationTime = fModificationTime;
