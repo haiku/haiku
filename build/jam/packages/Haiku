@@ -139,10 +139,13 @@ AddNewDriversToPackage disk virtual :
 	ram_disk
 	virtio_block@arm,arm64,riscv64
 	;
-AddNewDriversToPackage gpio :
-	amd_gpio@x86,x86_64
-	pch_gpio@x86,x86_64
-	;
+AddNewDriversToPackage gpio : [ FFilterByBuildFeatures
+	x86,x86_64 @{
+		amd_gpio
+		glk_gpio
+		pch_gpio
+	}@ # x86,x86_64
+] ;
 AddNewDriversToPackage graphics :
 	virtio_gpu
 	;

@@ -1,4 +1,5 @@
 SubDir HAIKU_TOP src add-ons kernel drivers gpio ;
 
 SubInclude HAIKU_TOP src add-ons kernel drivers gpio amd ;
+SubInclude HAIKU_TOP src add-ons kernel drivers gpio glk ;
 SubInclude HAIKU_TOP src add-ons kernel drivers gpio pch ;
