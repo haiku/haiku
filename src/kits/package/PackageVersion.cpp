@@ -117,7 +117,10 @@ BPackageVersion::Compare(const BPackageVersion& other) const
 			return diff;
 	}
 
-	return (int)fRevision - (int)other.fRevision;
+	if (fRevision != other.fRevision)
+		return (fRevision < other.fRevision) ? -1 : 1;
+
+	return 0;
 }
 
 
