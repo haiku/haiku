@@ -810,6 +810,8 @@ Volume::_AddInitialPackages()
 					break;
 				_RemovePackageContent(activePackage, NULL, false);
 			}
+
+			_RemoveAllPackages();
 			RETURN_ERROR(error);
 		}
 	}
@@ -1119,8 +1121,9 @@ Volume::_AddPackageContentRootNode(Package* package,
 
 
 /*!	Recursively iterates through the descendents of the given package root node
-	and removes all package nodes from the node tree in post-order, until
-	encountering \a endPackageNode (if non-null).
+	and removes all package nodes from the node tree in post-order, except those
+	that come after \a endPackageNode (if non-null).
+
 	Due to limited kernel stack space we avoid deep recursive function calls
 	and rather use the package node stack implied by the tree.
 */
@@ -1134,24 +1137,26 @@ Volume::_RemovePackageContentRootNode(Package* package,
 	Directory* directory = fRootDirectory;
 	directory->WriteLock();
 
+	bool reachedEnd = false;
 	do {
 		if (packageNode == endPackageNode) {
-			// unlock all directories
-			while (directory != NULL) {
-				directory->WriteUnlock();
-				directory = directory->GetParentUnchecked();
-			}
-			break;
+			reachedEnd = true;
+
+			// Recurse upwards so we remove all the end node's ancestors.
+			packageNode = packageNode->Parent();
+			directory->WriteUnlock();
+			directory = directory->GetParentUnchecked();
 		}
 
 		// recurse into directory
-		if (PackageDirectory* packageDirectory
-				= dynamic_cast<PackageDirectory*>(packageNode)) {
-			if (packageDirectory->FirstChild() != NULL) {
+		PackageDirectory* packageNodeDirectory;
+		if (!reachedEnd && (packageNodeDirectory
+				= dynamic_cast<PackageDirectory*>(packageNode))) {
+			if (packageNodeDirectory->FirstChild() != NULL) {
 				if (Directory* childDirectory = dynamic_cast<Directory*>(
 						directory->FindChild(packageNode->Name()))) {
 					directory = childDirectory;
-					packageNode = packageDirectory->FirstChild();
+					packageNode = packageNodeDirectory->FirstChild();
 					directory->WriteLock();
 					continue;
 				}
@@ -1161,7 +1166,7 @@ Volume::_RemovePackageContentRootNode(Package* package,
 		// continue with the next available (ancestors's) sibling
 		do {
 			PackageDirectory* packageDirectory = packageNode->Parent();
-			PackageNode* sibling = packageDirectory != NULL
+			PackageNode* sibling = (!reachedEnd && packageDirectory != NULL)
 				? packageDirectory->NextChild(packageNode) : NULL;
 
 			// we're done with the node -- remove it
