@@ -535,7 +535,7 @@ UnixDatagramEndpoint::_InitializeEndpoint(const struct sockaddr* _address,
 			RETURN_ERROR(error);
 
 		if (!S_ISSOCK(st.st_mode))
-			RETURN_ERROR(B_BAD_VALUE);
+			RETURN_ERROR(ECONNREFUSED);
 
 		unixAddress.SetTo(st.st_dev, st.st_ino, NULL);
 	}
