@@ -127,36 +127,39 @@ public:
 
 	~MediaRosterUndertaker()
 	{
-		MutexLocker _(sInitLocker);
-		if (BMediaRoster::CurrentRoster() != NULL) {
+		MutexLocker locker(sInitLocker);
+		if (BMediaRoster::CurrentRoster() == NULL)
+			return;
 
-			// Detect any forgotten node
-			if (sRegisteredNodes.CountItems() > 0) {
-				for (int32 i = 0; i < sRegisteredNodes.CountItems(); i++) {
-					LocalNode* node = NULL;
-					sRegisteredNodes.Get(i, &node);
-					if (node != NULL) {
-						ERROR("BMediaRoster: Node with ID %" B_PRId32
-							" was not released correctly\n", node->node->ID());
-					}
+		// Detect any forgotten node
+		if (sRegisteredNodes.CountItems() > 0) {
+			for (int32 i = 0; i < sRegisteredNodes.CountItems(); i++) {
+				LocalNode* node = NULL;
+				sRegisteredNodes.Get(i, &node);
+				if (node != NULL) {
+					ERROR("BMediaRoster: Node with ID %" B_PRId32
+						" was not released correctly\n", node->node->ID());
 				}
 			}
-
-			if (be_app != NULL)
-				be_app->UnregisterLooper(BMediaRoster::CurrentRoster());
-
-			status_t err = B_ERROR;
-			thread_id roster = BMediaRoster::CurrentRoster()->Thread();
-
-			BMediaRoster::CurrentRoster()->PostMessage(B_QUIT_REQUESTED);
-
-			wait_for_thread(roster, &err);
-			if (err != B_OK)
-				ERROR("BMediaRoster: wait_for_thread returned error");
-
-			// Only now delete the port pool
-			delete gPortPool;
 		}
+
+		if (be_app != NULL)
+			be_app->UnregisterLooper(BMediaRoster::CurrentRoster());
+
+		status_t err = B_ERROR;
+		thread_id roster = BMediaRoster::CurrentRoster()->Thread();
+
+		BMediaRoster::CurrentRoster()->PostMessage(B_QUIT_REQUESTED);
+
+		// We can't hold the lock while waiting for the roster to exit.
+		locker.Unlock();
+
+		wait_for_thread(roster, &err);
+		if (err != B_OK)
+			ERROR("BMediaRoster: wait_for_thread returned error");
+
+		// Only now delete the port pool
+		delete gPortPool;
 	}
 };
 
