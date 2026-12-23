@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <errno.h>
+
 #include <app/Message.h>
 #include <app/Messenger.h>
 #include <kernel/fs_attr.h>
@@ -17,6 +19,7 @@
 #include <storage/Node.h>
 #include <storage/Path.h>
 #include <support/TypeConstants.h>
+
 
 static const char *kAttrOriginalPath = "_trk/original_path";
 static const char *kTrackerSig = "application/x-vnd.Be-TRAK";
@@ -61,7 +64,10 @@ status_t trash(const char *f)
 	const char *original_path;
 	char trash_dir[B_PATH_NAME_LENGTH];
 	char trashed_file[B_PATH_NAME_LENGTH];
-	dev = dev_for_path(f);
+	struct stat st;
+	if (lstat(f, &st) != 0)
+		return errno;
+	dev = st.st_dev;
 	err = find_directory(B_TRASH_DIRECTORY, dev, false, trash_dir, B_PATH_NAME_LENGTH);
 	if (err < 0)
 		return err;
