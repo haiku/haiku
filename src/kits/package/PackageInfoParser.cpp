@@ -373,7 +373,7 @@ BPackageInfo::Parser::_ParseVersionValue(Token& word, BPackageVersion* value,
 	if (dashPos >= 0) {
 		char* end;
 		long long number = strtoll(word.text.String() + dashPos + 1, &end,
-			0);
+			10);
 		if (*end != '\0' || number < 0 || number > UINT_MAX) {
 			throw ParseError("revision must be a number > 0 and < UINT_MAX",
 				word.pos + dashPos + 1);
