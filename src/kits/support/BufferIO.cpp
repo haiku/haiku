@@ -80,14 +80,11 @@ BBufferIO::ReadAt(off_t pos, void* buffer, size_t size)
 
 		// ...cache as much as we can from the stream
 		ssize_t sizeRead = fStream->ReadAt(pos, fBuffer, fBufferSize);
-		if (sizeRead < 0)
+		if (sizeRead <= 0)
 			return sizeRead;
 
+		fBufferStart = pos;
 		fBufferUsed = sizeRead;
-		if (fBufferUsed > 0) {
-			// The data is buffered starting from this offset
-			fBufferStart = pos;
-		}
 	}
 
 	// position in buffer
