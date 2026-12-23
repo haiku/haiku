@@ -155,6 +155,11 @@ do_iterative_fd_io_iterate(void* _cookie, io_request* request,
 
 	iterative_io_cookie* cookie = (iterative_io_cookie*)_cookie;
 
+	// We need our own reference to the descriptor (see comment in
+	// the main do_iterative_fd_io routine.)
+	inc_fd_ref_count(cookie->descriptor);
+	FileDescriptorPutter descriptorPutter(cookie->descriptor);
+
 	request->DeleteSubRequests();
 
 	off_t requestOffset = cookie->request_offset;
@@ -552,8 +557,11 @@ do_iterative_fd_io(int fd, io_request* request, iterative_io_get_vecs getVecs,
 	if (getVecs != NULL)
 		request->SetIterationCallback(&do_iterative_fd_io_iterate, iterationCookie);
 
-	descriptorPutter.Detach();
-		// From now on the descriptor is put by our finish callback.
+	// The iteration cookie needs a reference to the descriptor.
+	// (We can't give it ours, since if we hold the last one, it needs
+	// to stay valid until the I/O hook returns, which could be after
+	// the callback is invoked.)
+	inc_fd_ref_count(descriptor)
 
 	if (getVecs != NULL) {
 		bool partialTransfer = false;
