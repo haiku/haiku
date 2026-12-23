@@ -1255,7 +1255,7 @@ ipv6_bind(net_protocol* protocol, const sockaddr* _address)
 		return B_OK;
 	}
 
-	return B_ERROR;
+	return EADDRNOTAVAIL;
 		// address is unknown on this host
 }
 
