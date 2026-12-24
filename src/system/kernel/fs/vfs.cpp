@@ -7209,9 +7209,6 @@ attr_remove(int fd, const char* name, bool kernel)
 	if (!descriptor.IsSet())
 		return B_FILE_ERROR;
 
-	if ((descriptor->open_mode & O_RWMASK) == O_RDONLY)
-		return B_BAD_VALUE;
-
 	status_t status;
 	if (HAS_FS_CALL(vnode, remove_attr))
 		status = FS_CALL(vnode, remove_attr, name);
@@ -7242,10 +7239,6 @@ attr_rename(int fromFD, const char* fromName, int toFD, const char* toName,
 	FileDescriptorPutter toDescriptor(get_fd_and_vnode(toFD, &toVnode, kernel));
 	if (!toDescriptor.IsSet())
 		return B_FILE_ERROR;
-
-	if ((fromDescriptor->open_mode & O_RWMASK) == O_RDONLY
-			|| (toDescriptor->open_mode & O_RWMASK) == O_RDONLY)
-		return B_BAD_VALUE;
 
 	// are the files on the same volume?
 	if (fromVnode->device != toVnode->device)
