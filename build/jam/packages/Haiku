@@ -142,6 +142,7 @@ AddNewDriversToPackage disk virtual :
 AddNewDriversToPackage gpio : [ FFilterByBuildFeatures
 	x86,x86_64 @{
 		amd_gpio
+		chv_gpio
 		glk_gpio
 		pch_gpio
 	}@ # x86,x86_64
