@@ -10,6 +10,10 @@ SimpleTest NetEndpointTest : NetEndpointTest.cpp
 
 SimpleTest wlan_test : wlan_test.cpp : $(TARGET_NETWORK_LIBS) bnetapi be [ TargetLibstdc++ ] ;
 
+local destDir = [ FDirName kits net ] ;
+UnitTestResources proxy.py testserver.py : $(destDir) : isExec ;
+UnitTestResources testfile.txt : $(destDir) ;
+
 SubInclude HAIKU_TOP src tests kits net cookie ;
 HaikuSubInclude libnetapi ;
 SubInclude HAIKU_TOP src tests kits net netservices2 ;

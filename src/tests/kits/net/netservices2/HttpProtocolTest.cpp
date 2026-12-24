@@ -401,7 +401,7 @@ HttpIntegrationTest::HttpIntegrationTest(TestServerMode mode)
 	if constexpr (LOG_ENABLED) {
 		fLogger = new HttpDebugLogger();
 		fLogger->SetConsoleLogging(LOG_TO_CONSOLE);
-		if (mode == TestServerMode::Http)
+		if (mode == TEST_SERVER_MODE_HTTP)
 			fLogger->SetFileLogging("http-messages.log");
 		else
 			fLogger->SetFileLogging("https-messages.log");
@@ -435,7 +435,7 @@ HttpIntegrationTest::AddTests(BTestSuite& parent)
 	{
 		CppUnit::TestSuite& suite = *new CppUnit::TestSuite("HttpIntegrationTest");
 
-		HttpIntegrationTest* httpIntegrationTest = new HttpIntegrationTest(TestServerMode::Http);
+		HttpIntegrationTest* httpIntegrationTest = new HttpIntegrationTest(TEST_SERVER_MODE_HTTP);
 		BThreadedTestCaller<HttpIntegrationTest>* testCaller
 			= new BThreadedTestCaller<HttpIntegrationTest>("HttpTest::", httpIntegrationTest);
 
@@ -460,7 +460,7 @@ HttpIntegrationTest::AddTests(BTestSuite& parent)
 	{
 		CppUnit::TestSuite& suite = *new CppUnit::TestSuite("HttpsIntegrationTest");
 
-		HttpIntegrationTest* httpsIntegrationTest = new HttpIntegrationTest(TestServerMode::Https);
+		HttpIntegrationTest* httpsIntegrationTest = new HttpIntegrationTest(TEST_SERVER_MODE_HTTPS);
 		BThreadedTestCaller<HttpIntegrationTest>* testCaller
 			= new BThreadedTestCaller<HttpIntegrationTest>("HttpsTest::", httpsIntegrationTest);
 

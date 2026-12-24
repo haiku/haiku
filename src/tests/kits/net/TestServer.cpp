@@ -23,40 +23,20 @@
 
 namespace {
 
-
-template<typename T>
-std::string
-to_string(T value)
+template <typename T>
+std::string to_string(T value)
 {
 	std::ostringstream s;
 	s << value;
 	return s.str();
 }
 
-
-void
-exec(const std::vector<std::string>& args)
+std::string TestFilePath(const std::string& relativePath)
 {
-	const char** argv = new const char*[args.size() + 1];
-	ArrayDeleter<const char*> _(argv);
-
-	for (size_t i = 0; i < args.size(); ++i) {
-		argv[i] = args[i].c_str();
-	}
-	argv[args.size()] = NULL;
-
-	execv(args[0].c_str(), const_cast<char* const*>(argv));
+	return "resources/kits/net/" + relativePath;
 }
 
-
-// Return the path of a file path relative to this source file.
-std::string
-TestFilePath(const std::string& relativePath)
-{
-	return "resources/kits/service/" + relativePath;
 }
-
-} // namespace
 
 
 RandomTCPServerPort::RandomTCPServerPort()
@@ -69,7 +49,10 @@ RandomTCPServerPort::RandomTCPServerPort()
 	// kernel.
 	int socket_fd = ::socket(AF_INET, SOCK_STREAM, 0);
 	if (socket_fd == -1) {
-		fprintf(stderr, "ERROR: Unable to create socket: %s\n", strerror(errno));
+		fprintf(
+			stderr,
+			"ERROR: Unable to create socket: %s\n",
+			strerror(errno));
 		fInitStatus = B_ERROR;
 		return;
 	}
@@ -80,10 +63,18 @@ RandomTCPServerPort::RandomTCPServerPort()
 	// for reuse.
 	{
 		int reuse = 1;
-		int result = ::setsockopt(socket_fd, SOL_SOCKET, SO_REUSEPORT, &reuse, sizeof(reuse));
+		int result = ::setsockopt(
+			socket_fd,
+			SOL_SOCKET,
+			SO_REUSEPORT,
+			&reuse,
+			sizeof(reuse));
 		if (result == -1) {
 			fInitStatus = errno;
-			fprintf(stderr, "ERROR: Unable to set socket options on fd %d: %s\n", socket_fd,
+			fprintf(
+				stderr,
+				"ERROR: Unable to set socket options on fd %d: %s\n",
+				socket_fd,
 				strerror(fInitStatus));
 			return;
 		}
@@ -94,10 +85,15 @@ RandomTCPServerPort::RandomTCPServerPort()
 	server_address.sin_family = AF_INET;
 	server_address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 	int bind_result = ::bind(
-		socket_fd, reinterpret_cast<struct sockaddr*>(&server_address), sizeof(server_address));
+		socket_fd,
+		reinterpret_cast<struct sockaddr*>(&server_address),
+		sizeof(server_address));
 	if (bind_result == -1) {
 		fInitStatus = errno;
-		fprintf(stderr, "ERROR: Unable to bind to loopback interface: %s\n", strerror(fInitStatus));
+		fprintf(
+			stderr,
+			"ERROR: Unable to bind to loopback interface: %s\n",
+			strerror(fInitStatus));
 		return;
 	}
 
@@ -112,7 +108,9 @@ RandomTCPServerPort::RandomTCPServerPort()
 	// Now get the port from the socket.
 	socklen_t server_address_length = sizeof(server_address);
 	::getsockname(
-		socket_fd, reinterpret_cast<struct sockaddr*>(&server_address), &server_address_length);
+		socket_fd,
+		reinterpret_cast<struct sockaddr*>(&server_address),
+		&server_address_length);
 	fServerPort = ntohs(server_address.sin_port);
 
 	fInitStatus = B_OK;
@@ -129,22 +127,19 @@ RandomTCPServerPort::~RandomTCPServerPort()
 }
 
 
-status_t
-RandomTCPServerPort::InitCheck() const
+status_t RandomTCPServerPort::InitCheck() const
 {
 	return fInitStatus;
 }
 
 
-int
-RandomTCPServerPort::FileDescriptor() const
+int RandomTCPServerPort::FileDescriptor() const
 {
 	return fSocketFd;
 }
 
 
-uint16_t
-RandomTCPServerPort::Port() const
+uint16_t RandomTCPServerPort::Port() const
 {
 	return fServerPort;
 }
@@ -172,12 +167,18 @@ ChildProcess::~ChildProcess()
 
 // The job of this method is to spawn a child process that will later be killed
 // by the destructor.
-status_t
-ChildProcess::Start(const std::vector<std::string>& args)
+status_t ChildProcess::Start(const std::vector<std::string>& args)
 {
 	if (fChildPid != -1) {
 		return B_ALREADY_RUNNING;
 	}
+
+	char** argv = new char*[args.size() + 1];
+
+	for (size_t i = 0; i < args.size(); ++i) {
+		argv[i] = strdup(args[i].c_str());
+	}
+	argv[args.size()] = NULL;
 
 	pid_t child = ::fork();
 	if (child < 0)
@@ -189,16 +190,22 @@ ChildProcess::Start(const std::vector<std::string>& args)
 	}
 
 	// This is the child process. We can exec image provided in args.
-	exec(args);
+	execv(argv[0], argv);
 
 	// If we reach this point we failed to load the Python image.
 	std::ostringstream ostr;
 
-	for (std::vector<std::string>::const_iterator iter = args.begin(); iter != args.end(); ++iter) {
+	for (std::vector<std::string>::const_iterator iter = args.begin();
+		 iter != args.end();
+		 ++iter) {
 		ostr << " " << *iter;
 	}
 
-	fprintf(stderr, "Unable to spawn `%s': %s\n", ostr.str().c_str(), strerror(errno));
+	fprintf(
+		stderr,
+		"Unable to spawn `%s': %s\n",
+		ostr.str().c_str(),
+		strerror(errno));
 	exit(1);
 }
 
@@ -212,29 +219,22 @@ TestServer::TestServer(TestServerMode mode)
 
 // Start a child testserver.py process with the random TCP port chosen by
 // fPort.
-status_t
-TestServer::Start()
+status_t TestServer::Start()
 {
 	if (fPort.InitCheck() != B_OK) {
 		return fPort.InitCheck();
 	}
 
-	auto testFilePath = TestFilePath("testserver.py");
-	if (::access(testFilePath.data(), R_OK) != 0) {
-		fprintf(stderr, "ERROR: No access to the test server script at: %s\n", testFilePath.data());
-		return B_IO_ERROR;
-	}
-
 	// This is the child process. We can exec the server process.
 	std::vector<std::string> child_process_args;
 	child_process_args.push_back("/bin/python3");
-	child_process_args.push_back(testFilePath);
+	child_process_args.push_back(TestFilePath("testserver.py"));
 	child_process_args.push_back("--port");
 	child_process_args.push_back(to_string(fPort.Port()));
 	child_process_args.push_back("--fd");
 	child_process_args.push_back(to_string(fPort.FileDescriptor()));
 
-	if (fMode == TestServerMode::Https) {
+	if (fMode == TEST_SERVER_MODE_HTTPS) {
 		child_process_args.push_back("--use-tls");
 	}
 
@@ -249,18 +249,17 @@ TestServer::Start()
 }
 
 
-BUrl
-TestServer::BaseUrl() const
+BUrl TestServer::BaseUrl() const
 {
 	std::string scheme;
-	switch (fMode) {
-		case TestServerMode::Http:
-			scheme = "http://";
-			break;
+	switch(fMode) {
+	case TEST_SERVER_MODE_HTTP:
+		scheme = "http://";
+		break;
 
-		case TestServerMode::Https:
-			scheme = "https://";
-			break;
+	case TEST_SERVER_MODE_HTTPS:
+		scheme = "https://";
+		break;
 	}
 
 	std::string port_string = to_string(fPort.Port());
@@ -271,22 +270,15 @@ TestServer::BaseUrl() const
 
 
 // Start a child proxy.py process using the random TCP port chosen by fPort.
-status_t
-TestProxyServer::Start()
+status_t TestProxyServer::Start()
 {
 	if (fPort.InitCheck() != B_OK) {
 		return fPort.InitCheck();
 	}
 
-	auto testFilePath = TestFilePath("proxy.py");
-	if (::access(testFilePath.data(), R_OK) != 0) {
-		fprintf(stderr, "ERROR: No access to the test server script at: %s\n", testFilePath.data());
-		return B_IO_ERROR;
-	}
-
 	std::vector<std::string> child_process_args;
 	child_process_args.push_back("/bin/python3");
-	child_process_args.push_back(testFilePath);
+	child_process_args.push_back(TestFilePath("proxy.py"));
 	child_process_args.push_back("--port");
 	child_process_args.push_back(to_string(fPort.Port()));
 	child_process_args.push_back("--fd");
@@ -303,8 +295,7 @@ TestProxyServer::Start()
 }
 
 
-uint16_t
-TestProxyServer::Port() const
+uint16_t TestProxyServer::Port() const
 {
 	return fPort.Port();
 }

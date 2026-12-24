@@ -4,6 +4,9 @@ UsePrivateHeaders netservices private shared ;
 
 AddSubDirSupportedPlatforms libbe_test ;
 
+SubDirHdrs [ FDirName $(SUBDIR) $(DOTDOT) ] ;
+SEARCH_SOURCE += [ FDirName $(SUBDIR) $(DOTDOT) ] ;
+
 UnitTestLib servicekittest.so :
 	ServiceKitTestAddon.cpp
 
@@ -17,7 +20,3 @@ UnitTestLib servicekittest.so :
 	: be libnetservices.a shared $(TARGET_NETWORK_LIBS) $(HAIKU_NETAPI_LIB)
 	[ TargetLibstdc++ ]
 	;
-
-local destDir = [ FDirName kits service ] ;
-UnitTestResources proxy.py testserver.py : $(destDir) : isExec ;
-UnitTestResources testfile.txt : $(destDir) ;

@@ -490,10 +490,10 @@ def main():
                     common_name,
                     cert_file,
                     key_file)
-                server.socket = ssl.wrap_socket(
+                context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                context.load_cert_chain(cert_file, key_file)
+                server.socket = context.wrap_socket(
                     server.socket,
-                    certfile=cert_file,
-                    keyfile=key_file,
                     server_side=True,
                     do_handshake_on_connect=False)
             run_server()

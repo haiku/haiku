@@ -5,6 +5,9 @@ if $(TARGET_PACKAGING_ARCH) != x86_gcc2 {
 	local architecture = $(TARGET_PACKAGING_ARCH) ;
 	UsePrivateHeaders netservices2 shared ;
 
+	SubDirHdrs [ FDirName $(SUBDIR) $(DOTDOT) ] ;
+	SEARCH_SOURCE += [ FDirName $(SUBDIR) $(DOTDOT) ] ;
+
 	UnitTestLib netservicekit2test.so :
 		ServicesKitTestAddon.cpp
 
