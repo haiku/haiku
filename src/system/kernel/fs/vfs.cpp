@@ -5818,8 +5818,6 @@ file_read(struct file_descriptor* descriptor, off_t pos, void* buffer,
 
 	if (S_ISDIR(vnode->Type()))
 		return B_IS_A_DIRECTORY;
-	if (pos != -1 && descriptor->pos == -1)
-		return ESPIPE;
 
 	return FS_CALL(vnode, read, descriptor->cookie, pos, buffer, length);
 }
@@ -5835,8 +5833,6 @@ file_write(struct file_descriptor* descriptor, off_t pos, const void* buffer,
 
 	if (S_ISDIR(vnode->Type()))
 		return B_IS_A_DIRECTORY;
-	if (pos != -1 && descriptor->pos == -1)
-		return ESPIPE;
 
 	if (!HAS_FS_CALL(vnode, write))
 		return B_READ_ONLY_DEVICE;
@@ -5850,8 +5846,6 @@ file_vector_io(struct file_descriptor* descriptor, off_t pos,
 	const struct iovec *vecs, int count, bool write)
 {
 	struct vnode* vnode = descriptor->u.vnode;
-	if (pos != -1 && descriptor->pos == -1)
-		return ESPIPE;
 	if (S_ISDIR(vnode->Type()))
 		return B_IS_A_DIRECTORY;
 
