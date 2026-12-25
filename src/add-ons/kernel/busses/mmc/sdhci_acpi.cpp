@@ -112,7 +112,7 @@ init_bus_acpi(device_node* node, void** bus_cookie)
 	uint8_t irq = crs.irq;
 	TRACE("irq interrupt line: %d\n", irq);
 
-	SdhciBus* bus = new(std::nothrow) SdhciBus(_regs, irq, true);
+	SdhciBus* bus = new(std::nothrow) SdhciBus(_regs, irq);
 
 	status_t status = B_NO_MEMORY;
 	if (bus != NULL)

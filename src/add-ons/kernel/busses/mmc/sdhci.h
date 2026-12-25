@@ -21,7 +21,7 @@
 
 class SdhciBus {
 	public:
-								SdhciBus(struct registers* registers, uint8_t irq, bool poll);
+								SdhciBus(struct registers* registers, uint8_t irq);
 								~SdhciBus();
 
 			void				EnableInterrupts(uint32_t mask);
@@ -43,7 +43,6 @@ class SdhciBus {
 			bool				PowerOn();
 			void				PowerOff();
 			void				RecoverError();
-	static	status_t			_WorkerThread(void*);
 
 	private:
 			struct registers*	fRegisters;
@@ -52,7 +51,6 @@ class SdhciBus {
 			ConditionVariable	fInterruptNotifier;
 			sem_id				fScanSemaphore;
 			status_t			fStatus;
-			thread_id			fWorkerThread;
 			card_type			fCardType;
 };
 

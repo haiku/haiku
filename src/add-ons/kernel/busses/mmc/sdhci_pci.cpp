@@ -124,7 +124,7 @@ init_bus_pci(device_node* node, void** bus_cookie)
 	uint8_t irq = pciInfo.u.h0.interrupt_line;
 	TRACE("irq interrupt line: %d\n", irq);
 
-	SdhciBus* bus = new(std::nothrow) SdhciBus(_regs, irq, false);
+	SdhciBus* bus = new(std::nothrow) SdhciBus(_regs, irq);
 
 	status_t status = B_NO_MEMORY;
 	if (bus != NULL)

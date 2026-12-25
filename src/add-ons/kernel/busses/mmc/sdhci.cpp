@@ -51,7 +51,7 @@ sdhci_generic_interrupt(void* data)
 }
 
 
-SdhciBus::SdhciBus(struct registers* registers, uint8_t irq, bool poll)
+SdhciBus::SdhciBus(struct registers* registers, uint8_t irq)
 	:
 	fRegisters(registers),
 	fIrq(irq),
@@ -139,13 +139,6 @@ SdhciBus::SdhciBus(struct registers* registers, uint8_t irq, bool poll)
 	// interrupt trigger on them (we get a "command complete" interrupt on
 	// errors already)
 	fRegisters->interrupt_status_enable |= SDHCI_INT_ERROR_MASK | SDHCI_INT_NORMAL_MASK;
-
-	if (poll) {
-		// Spawn a polling thread, as the interrupts won't currently work on ACPI.
-		fWorkerThread = spawn_kernel_thread(_WorkerThread, "SD bus poller",
-			B_NORMAL_PRIORITY, this);
-		resume_thread(fWorkerThread);
-	}
 }
 
 
@@ -160,10 +153,6 @@ SdhciBus::~SdhciBus()
 	delete_area(regs_area);
 
 	fStatus = B_SHUTTING_DOWN;
-
-	status_t result;
-	if (fWorkerThread != 0)
-		wait_for_thread(fWorkerThread, &result);
 }
 
 
@@ -767,28 +756,6 @@ SdhciBus::HandleInterrupt()
 	}
 
 	return B_HANDLED_INTERRUPT;
-}
-
-
-status_t
-SdhciBus::_WorkerThread(void* cookie) {
-	SdhciBus* bus = (SdhciBus*)cookie;
-	while (bus->fStatus != B_SHUTTING_DOWN) {
-		uint32_t intmask = bus->fRegisters->interrupt_status;
-		if (intmask & SDHCI_INT_CMD_CMP) {
-			bus->fCommandResult = intmask;
-			bus->fRegisters->interrupt_status = (intmask & SDHCI_INT_CMD_MASK);
-			bus->fInterruptNotifier.NotifyAll();
-		}
-		if (intmask & SDHCI_INT_TRANS_CMP) {
-			bus->fCommandResult = intmask;
-			bus->fRegisters->interrupt_status = SDHCI_INT_TRANS_CMP;
-			bus->fInterruptNotifier.NotifyAll();
-		}
-		snooze(100);
-	}
-	TRACE("poller thread terminating");
-	return B_OK;
 }
 
 
