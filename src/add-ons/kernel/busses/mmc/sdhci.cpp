@@ -516,10 +516,34 @@ SdhciBus::DoIO(uint8_t command, IOOperation* operation, bool offsetAsSectors)
 		ASSERT(toCopy % kBlockSize == 0);
 
 		// Step 1: set system address
-		fRegisters->system_address = vecs->base + vecOffset;
-		// TODO detect if the host controller supports "advanced DMA", in that case, use the ADMA
-		// registers:
-		// fRegisters->adma_system_address = fDmaMemory;
+		if (fAdmaTable != NULL) {
+			// ADMA2: describe the buffer with descriptors of at most 64K each
+			const size_t kMaxDescriptors = B_PAGE_SIZE / sizeof(Adma2Descriptor);
+			if (toCopy > kMaxDescriptors * Adma2Descriptor::kMaxLength) {
+				ERROR("Transfer too large for the ADMA2 table\n");
+				return B_BAD_VALUE;
+			}
+
+			fRegisters->host_control.SetDMAMode(HostControl::kAdma32);
+
+			uint32_t address = vecs->base + vecOffset;
+			size_t remaining = toCopy;
+			Adma2Descriptor* descriptor = fAdmaTable;
+			while (remaining > 0) {
+				size_t size = std::min(remaining, (size_t)Adma2Descriptor::kMaxLength);
+				remaining -= size;
+				status_t status = descriptor->SetTransfer(address, size, remaining == 0);
+				if (status != B_OK)
+					return status;
+				address += size;
+				descriptor++;
+			}
+			TRACE("ADMA2: %d descriptors\n", (int)(descriptor - fAdmaTable));
+
+			fRegisters->adma_system_address = fAdmaTablePhysical;
+		} else {
+			fRegisters->system_address = vecs->base + vecOffset;
+		}
 
 		// Step 2: Set block size
 		// For simplicity we use a transfer size equal to the sector size. We could
