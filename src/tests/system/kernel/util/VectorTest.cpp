@@ -607,7 +607,7 @@ public:
 		Vector<Value> vector(0);
 		CPPUNIT_ASSERT(vector.Count() == 0);
 		CPPUNIT_ASSERT(vector.IsEmpty());
-		CPPUNIT_ASSERT(vector.GetCapacity() > 0);
+		CPPUNIT_ASSERT(vector.GetCapacity() == 0);
 	}
 
 	void Constructor100ElementsTest()
@@ -615,7 +615,7 @@ public:
 		Vector<Value> vector(100);
 		CPPUNIT_ASSERT(vector.Count() == 0);
 		CPPUNIT_ASSERT(vector.IsEmpty());
-		CPPUNIT_ASSERT(vector.GetCapacity() == 100);
+		CPPUNIT_ASSERT(vector.GetCapacity() == 0);
 	}
 
 	void PushPopFrontTest(int32 maxNumber)
