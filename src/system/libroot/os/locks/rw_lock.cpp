@@ -225,9 +225,21 @@ status_t
 __rw_lock_write_trylock(rw_lock *lock)
 {
 	MutexLocker locker(lock->lock);
-	if (atomic_test_and_set(&lock->count, RW_LOCK_WRITER_COUNT_BASE, 0) == 0)
+
+	// If we're already the lock holder, we just need to increment the owner
+	// count.
+	thread_id thread = find_thread(NULL);
+	if (lock->holder == thread) {
+		lock->owner_count += RW_LOCK_WRITER_COUNT_BASE;
 		return B_OK;
-	return B_WOULD_BLOCK;
+	}
+
+	if (atomic_test_and_set(&lock->count, RW_LOCK_WRITER_COUNT_BASE, 0) != 0)
+		return B_WOULD_BLOCK;
+
+	lock->holder = find_thread(NULL);
+	lock->owner_count = RW_LOCK_WRITER_COUNT_BASE;
+	return B_OK;
 }
 
 
