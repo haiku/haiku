@@ -1,8 +1,7 @@
-1	german	x-vnd.Be-PRNT	1465107170
+1	german	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Testseite
 Remove	PrintersWindow		Entfernen
 Red	TestPageView		Rot
-Default Printer	PrinterListView		Standarddrucker
 <pick one>	AddPrinterDialog		<auswählen>
 Connected to:	AddPrinterDialog		Verbunden mit:
 Make default	PrintersWindow		Als Standard wählen

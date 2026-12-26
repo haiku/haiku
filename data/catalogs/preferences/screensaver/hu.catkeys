@@ -1,4 +1,5 @@
-1	hungarian	x-vnd.Haiku-ScreenSaver	377530480
+1	hungarian	x-vnd.Haiku-ScreenSaver	354778901
+Show password	ScreenSaver		Jelszó megjelenítése
 Display Power Management Signaling not available	ScreenSaver		A kijelző energiakezelési jelzései nem elérhetőek
 Blackness	ScreenSaver		Sötétség
 Fade now when mouse is here	ScreenSaver		Bekapcsolás, ha az egér itt van
@@ -12,6 +13,7 @@ Don't fade when mouse is here	ScreenSaver		Ne kapcsoljon be, ha az egér itt van
 Cancel	ScreenSaver		Mégse
 Password:	ScreenSaver		Jelszó:
 Screensaver settings	ScreenSaver		Képernyővédő beállításai
+Hide password	ScreenSaver		Jelszó elrejtése
 Password Window	ScreenSaver		Jelszóablak
 Use system password	ScreenSaver		Rendszer jelszó használata
 Test	ScreenSaver		Próba

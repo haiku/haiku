@@ -1,8 +1,7 @@
-1	danish	x-vnd.Be-PRNT	1465107170
+1	danish	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Testside
 Remove	PrintersWindow		Fjern
 Red	TestPageView		Rød
-Default Printer	PrinterListView		Standardprinter
 <pick one>	AddPrinterDialog		<vælg en>
 Connected to:	AddPrinterDialog		Forbundet til:
 Make default	PrintersWindow		Gør til standard

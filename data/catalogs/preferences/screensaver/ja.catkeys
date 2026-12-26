@@ -1,4 +1,5 @@
-1	japanese	x-vnd.Haiku-ScreenSaver	377530480
+1	japanese	x-vnd.Haiku-ScreenSaver	354778901
+Show password	ScreenSaver		パスワードを表示
 Display Power Management Signaling not available	ScreenSaver		DPMS (Display Power Management Signaling) は利用できません
 Blackness	ScreenSaver		Blackness
 Fade now when mouse is here	ScreenSaver		マウスが指定の場所にあるときに画面を消す
@@ -12,6 +13,7 @@ Don't fade when mouse is here	ScreenSaver		マウスが指定の場所にある�
 Cancel	ScreenSaver		中止
 Password:	ScreenSaver		パスワード:
 Screensaver settings	ScreenSaver		スクリーンセーバー設定
+Hide password	ScreenSaver		パスワードを隠す
 Password Window	ScreenSaver		パスワードウィンドウ
 Use system password	ScreenSaver		システムのパスワードを使用
 Test	ScreenSaver		テスト

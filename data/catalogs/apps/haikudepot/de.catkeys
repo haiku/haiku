@@ -31,7 +31,7 @@ A response to the captcha question must be provided.	UserLoginWindow		Das Captch
 An unexpected error '%Message%' has arisen with property '%Property%'	UserLoginWindow		Es trat ein unerwarteter Fehler '%Message%'  mit der Eigenschaft '%Property%' auf.
 A requested object or an object involved in the request was not found on the server.	ServerHelper		Ein angefordertes Objekt bzw. ein bei der Anfrage beteiligtes Objekt wurde auf dem Server nicht gefunden.
 Logout	ToLatestUserUsageConditionsWindow		Ausloggen
-Password requirements	UserLoginWindow		Kennwortvorgaben
+Password requirements	UserLoginWindow		Passwort-Vorgaben
 Transaction Result: %TxnResultFullErrorMessage%	PackageKitUtils		Ergebnis der Transaktion: %TxnResultFullErrorMessage%
 The following additional package changes have to be made:	PackageResult		Es müssen weitere Paket-Änderungen durchgeführt werden:
 %Appname% communicates with a server component called HaikuDepotServer. These are the usage conditions that the user '%Nickname%' agreed to at %AgreedToTimestamp% in relation to the use of the HaikuDepotServer service.	UserUsageConditions		%Appname% kommuniziert mit einer Serverkomponente, dem HaikuDepotServer. Dies sind die Nutzungsbedingungen, die mit dem HaikuDepotServer-Dienst zu tun haben und denen '%Nickname%' am %AgreedToTimestamp% zugestimmt hat.
@@ -125,7 +125,7 @@ Input validation	UserLoginWindow		Eingabeprüfung
 Log in…	MainWindow		Anmelden …
 Client version too old	ServerHelper		Client-Version zu alt
 Local repository load error	LocalPkgDataLoadProcess		Fehler bem Laden einer lokalen Paketquelle
-The user does not exist or the wrong password was supplied. Check your credentials and try again.	UserLoginWindow		Das Benutzerkonto existiert nicht oder das Kennwort wurde falsch eingegeben. Bitte Zugangsdaten kontrollieren und nochmal probieren.
+The user does not exist or the wrong password was supplied. Check your credentials and try again.	UserLoginWindow		Das Benutzerkonto existiert nicht oder das Passwort wurde falsch eingegeben. Bitte Zugangsdaten kontrollieren und nochmal probieren.
 All repositories	MainWindow		Alle Paketquellen
 Repository update error	LocalRepositoryUpdateProcess		Fehler bei Paketquellen-Aktualisierung
 Network error	ServerHelper		Netzwerkfehler
@@ -142,7 +142,7 @@ No user ratings available.	PackageInfoView		Keine Bewertungen vorhanden.
 <no info>	PackageInfoView		<keine Info>
 Usage conditions download problem	UserUsageConditions		Problem beim Herunterladen der Nutzungsbedingungen
 Fetching screenshot	CacheScreenshotProcess		Screenshots werden geladen
-An error has arisen downloading the password requirements required to create a new user. Check the log for details and try again. \nInformation about how to view the logs is available in the HaikuDepot section of the Haiku User Guide.	UserLoginWindow		Beim Herunterladen der für das Erstellen eines neuen Nutzerkontos erforderlichen Kennwortvorgaben, ist ein Fehler aufgetreten.\nWie die entsprechenden Logdateien angezeigt werden können, steht im Kapitel 'HaikuDepot' des Haiku User Guide.
+An error has arisen downloading the password requirements required to create a new user. Check the log for details and try again. \nInformation about how to view the logs is available in the HaikuDepot section of the Haiku User Guide.	UserLoginWindow		Beim Herunterladen der für das Erstellen eines neuen Nutzerkontos erforderlichen Passwort-Vorgaben, ist ein Fehler aufgetreten.\nWie die entsprechenden Logdateien angezeigt werden können, steht im Kapitel 'HaikuDepot' des Haiku User Guide.
 A network transport error has arisen communicating with the server system: %s	ServerHelper		Bei der Kommunikation mit dem Server ist ein Netzwerk-Transportfehler aufgetreten: %s
 Rating	PackageListView		Bewertung
 Synchronizing icons	ServerIconExportUpdateProcess		Synchronisiere Icons
@@ -161,7 +161,7 @@ Would it be acceptable to send anonymous usage data to the HaikuDepotServer syst
 Installed packages	MainWindow		Installierte Pakete
 User rating	RatePackageWindow		Bewertung
 Date	PackageListView		Datum
-The password must be a minimum of %MinPasswordLength% characters. %MinPasswordUppercaseChar% characters must be upper-case and %MinPasswordDigitsChar% characters must be digits.	UserLoginWindow		Das Kennwort muss mindestens %MinPasswordLength% Zeichen lang sein. Es muss zumindest %MinPasswordUppercaseChar% Großbuchstaben und %MinPasswordDigitsChar% Ziffern enthalten.
+The password must be a minimum of %MinPasswordLength% characters. %MinPasswordUppercaseChar% characters must be upper-case and %MinPasswordDigitsChar% characters must be digits.	UserLoginWindow		Das Passwort muss mindestens %MinPasswordLength% Zeichen lang sein. Es muss zumindest %MinPasswordUppercaseChar% Großbuchstaben und %MinPasswordDigitsChar% Ziffern enthalten.
 Screenshot loading…	PackageInfoView		Screenshot wird geladen …
 An error has arisen downloading the usage conditions. Check the log for details and try again. \nInformation about how to view the logs is available in the HaikuDepot section of the Haiku User Guide.	ToLatestUserUsageConditionsWindow		Beim Herunterladen der Nutzungsbedingungen ist ein Fehler aufgetreten. Bitte Log prüfen und nochmal probieren.\nWie diese Logdateien angezeigt werden können, steht im Kapitel 'HaikuDepot' des Haiku User Guide.
 There was a puzzling response from the web service.	UserLoginWindow		Der Web-Dienst hat mit einer wirren Meldung geantwortet.
@@ -170,7 +170,7 @@ Your rating was uploaded successfully. You can update or remove it at the HaikuD
 It was not possible to communicate with the server to obtain a captcha image required to create a new user.	UserLoginWindow		Es konnte keine Verbindung mit dem Server aufgebaut werden, um ein Captcha für das Anlegen eines neuen Benutzerkontos zu erhalten.
 The supplied response to the captcha is incorrect. A new captcha will be generated; try again.	UserLoginWindow		Das Captcha wurde nicht richtig beantwortet. Es wird ein neues Captcha erzeugt; bitte nochmal probieren.
 -	no package publish		-
-The password must be at least eight characters long, consist of at least two digits and one upper case character.	UserLoginWindow		Das Kennwort muss mindestens acht Zeichen lang sein und wenigstens zwei Zahlen und einen Großbuchstaben enthalten.
+The password must be at least eight characters long, consist of at least two digits and one upper case character.	UserLoginWindow		Das Passwort muss mindestens acht Zeichen lang sein und wenigstens zwei Zahlen und einen Großbuchstaben enthalten.
 Contents	PackageInfoView		Inhalt
 Share anonymous usage data with HaikuDepotServer	SettingsWindow		Anonymisierte Nutzungsdaten an den HaikuDepotServer senden
 Close	PackageManager		Schließen
@@ -178,11 +178,11 @@ Changelog	PackageInfoView		Änderungsprotokoll
  to search all packages.	FeaturedPackagesView	Appears in the sentence 'Click here to search all packages.'	, um alle Pakete zu durchsuchen.
 Prepare installation for \"%MainPackageName%\"	InstallPackageProcess		Installation von \"%MainPackageName%\" wird vorbereitet
 About	PackageInfoView		Über
-Password requirements download problem	UserLoginWindow		Problem beim Herunterladen der Kennwortvorgaben
-Password:	UserLoginWindow		Kennwort:
+Password requirements download problem	UserLoginWindow		Problem beim Herunterladen der Passwort-Vorgaben
+Password:	UserLoginWindow		Passwort:
 This application is too old to communicate with the server system. Obtain a newer version of this application by updating your system. The minimum required version of this application is \"%s\".	ServerHelper		Diese Anwendung ist zu alt, um mit dem Server zu kommunizieren. Für eine neuere Version muss das System aktualisiert werden. Die Anwendung muss mindestens in Version \"%s\" vorliegen.
 Stability	RatePackageWindow		Stabilität
-The password must be repeated in order to reduce the chance of entering the password incorrectly.	UserLoginWindow		Das Kennwort muss wiederholt werden, um die Wahrscheinlichket einer Falscheingabe zu verringern.
+The password must be repeated in order to reduce the chance of entering the password incorrectly.	UserLoginWindow		Das Passwort muss wiederholt werden, um die Wahrscheinlichkeit einer Falscheingabe zu verringern.
 Cancel	SettingsWindow		Abbrechen
 Inactive	PackageListView		Deaktiviert
 Cancel	RatePackageWindow		Abbrechen
@@ -212,13 +212,13 @@ View agreed usage conditions…	MainWindow		Zugestimmte Nutzungsbedingungen lese
 The user [%Nickname%] has authenticated, but before proceeding, you are required to agree to the most recent usage conditions.	ToLatestUserUsageConditionsWindow		[%Nickname%] wurde angemeldet, muss jedoch bevor es weiter geht noch den aktuellen Nutzungsbedingungen zustimmen.
 This package doesn't seem to be on the HaikuDepot Server, so it's not possible to create a new rating or edit an existing rating.	MainWindow		Dieses Paket scheint nicht auf dem HaikuDepot Server zu sein. Es ist daher nicht möglich eine neue Bewertung abzugeben, bzw. eine bestehende zu ändern.
 Apply	SettingsWindow		Anwenden
-View the password requirements	UserLoginWindow		Kennwortvorgaben anzeigen
+View the password requirements	UserLoginWindow		Passwort-Vorgaben anzeigen
 Desktop packages only	MainWindow		Nur Desktop Pakete
 The user \"%Nickname%\" has previously agreed to usage conditions, but the usage conditions have been updated since. The updated usage conditions now need to be agreed to.	ToLatestUserUsageConditionsWindow		\"%Nickname%\" hat bereits Nutzungsbedingungen zugestimmt, diese wurden seitdem jedoch geändert. Diesen aktualisierten Nutzungsbedingungen muss jetzt zugestimmt werden.
 Log out	MainWindow		Abmelden
 Comment language:	RatePackageWindow		Kommentarsprache:
-The password has been incorrectly repeated.	UserLoginWindow		Das Kennwort wurde falsch wiederholt.
-The password previously supplied for the user [%Nickname%] is not currently valid. The user will be logged-out of this application and you should login again with your updated password.	MainWindow		Das für den Benutzer [%Nickname%] hinterlegte Kennwort ist ungültig. Der Benutzer wird daher von dieser Anwendung abgemeldet. Bitte erneut mit dem aktualisierten Kennwort anmelden.
+The password has been incorrectly repeated.	UserLoginWindow		Das Passwort wurde falsch wiederholt.
+The password previously supplied for the user [%Nickname%] is not currently valid. The user will be logged-out of this application and you should login again with your updated password.	MainWindow		Das für den Benutzer [%Nickname%] hinterlegte Passwort ist ungültig. Der Benutzer wird daher von dieser Anwendung abgemeldet. Bitte erneut mit dem aktualisierten Passwort anmelden.
 View the usage conditions	ToLatestUserUsageConditionsWindow		Nutzungsbedingungen anzeigen
 To install package %PackageName% requires %PackageBytesDescription% of free disk space, but only %FreeBytesDescription% is available. The installation may fail.	MainWindow		Für die Installation des Pakets %PackageName% werden %PackageBytesDescription% freier Speicherplatz benötigt. Die Installation wird wohl fehlschlagen, da nur %FreeBytesDescription% verfügbar sind.
 OK	ServerHelper		OK
@@ -251,4 +251,4 @@ You need to be logged into an account before you can rate packages.	MainWindow		
 Cleaning up…	ShuttingDownWindow		Aufräumarbeiten…
 Insufficient storage capacity	MainWindow		Ungenügende Speicherkapazität
 %appname% is stopping or completing running operations before quitting.	ShuttingDownWindow		%appname% schließt vor dem Beenden noch laufende Aufgaben ab.
-Repeat password:	UserLoginWindow		Kennwort wiederholen:
+Repeat password:	UserLoginWindow		Passwort wiederholen:

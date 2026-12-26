@@ -1,8 +1,7 @@
-1	swedish	x-vnd.Be-PRNT	1465107170
+1	swedish	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Testsida
 Remove	PrintersWindow		Ta bort
 Red	TestPageView		Röd
-Default Printer	PrinterListView		Standardskrivare
 <pick one>	AddPrinterDialog		<välj en>
 Connected to:	AddPrinterDialog		Ansluten till:
 Make default	PrintersWindow		Gör till förvald

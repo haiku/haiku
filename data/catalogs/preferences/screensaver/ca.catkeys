@@ -1,4 +1,5 @@
-1	catalan; valencian	x-vnd.Haiku-ScreenSaver	377530480
+1	catalan; valencian	x-vnd.Haiku-ScreenSaver	354778901
+Show password	ScreenSaver		Mostra la contrasenya
 Display Power Management Signaling not available	ScreenSaver		El sistema d'estalvi d'energia de la pantalla (DPMS) no està disponible
 Blackness	ScreenSaver		Foscor
 Fade now when mouse is here	ScreenSaver		Esvaeix ara quan el ratolí és aquí
@@ -12,6 +13,7 @@ Don't fade when mouse is here	ScreenSaver		No esvaeixis quan el ratolí és aqu�
 Cancel	ScreenSaver		Cancel·la
 Password:	ScreenSaver		Contrasenya:
 Screensaver settings	ScreenSaver		Opcions de l'estalvi de pantalla
+Hide password	ScreenSaver		Amaga la contrasenya
 Password Window	ScreenSaver		Finestra de la contrasenya
 Use system password	ScreenSaver		Usa la contrasenya del sistema
 Test	ScreenSaver		Prova

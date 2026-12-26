@@ -1,8 +1,7 @@
-1	japanese	x-vnd.Be-PRNT	1465107170
+1	japanese	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		テストページ
 Remove	PrintersWindow		削除
 Red	TestPageView		赤
-Default Printer	PrinterListView		デフォルトプリンター
 <pick one>	AddPrinterDialog		<１つ選択>
 Connected to:	AddPrinterDialog		ポート:
 Make default	PrintersWindow		デフォルトプリンターに設定

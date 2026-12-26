@@ -1,8 +1,7 @@
-1	thai	x-vnd.Be-PRNT	1465107170
+1	thai	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		หน้าทดสอบ
 Remove	PrintersWindow		ลบ
 Red	TestPageView		สีแดง
-Default Printer	PrinterListView		เครื่องพิมพ์เริ่มต้น
 <pick one>	AddPrinterDialog		<pick one>
 Connected to:	AddPrinterDialog		เชื่อมต่อไปที่:
 Make default	PrintersWindow		ตั้งให้เป็นค่าเริ่มต้น

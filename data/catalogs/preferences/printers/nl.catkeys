@@ -1,8 +1,7 @@
-1	dutch; flemish	x-vnd.Be-PRNT	1465107170
+1	dutch; flemish	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Testpagina
 Remove	PrintersWindow		Verwijderen
 Red	TestPageView		Rood
-Default Printer	PrinterListView		Standaardprinter
 <pick one>	AddPrinterDialog		<kies één>
 Connected to:	AddPrinterDialog		Verbonden met:
 Make default	PrintersWindow		Standaard maken

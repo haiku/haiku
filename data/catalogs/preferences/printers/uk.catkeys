@@ -1,8 +1,7 @@
-1	ukrainian	x-vnd.Be-PRNT	1465107170
+1	ukrainian	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Пробна сторінка
 Remove	PrintersWindow		Прибрати
 Red	TestPageView		Червоний
-Default Printer	PrinterListView		Принтер за замовчуванням
 <pick one>	AddPrinterDialog		<виберіть>
 Connected to:	AddPrinterDialog		Підключений до:
 Make default	PrintersWindow		Зробити основним

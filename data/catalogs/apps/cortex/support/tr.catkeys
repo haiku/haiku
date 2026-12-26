@@ -3,7 +3,7 @@ Header has flags	MediaString		Üst bilginin bayrakları var
 32 bit HLS	MediaString		32 bit HLS
 Recording	MediaString		Kayıt yapılıyor
 (unknown format)	MediaString		(bilinmeyen biçim)
-Clean buffers	MediaString		Arabellekleri temizle
+Clean buffers	MediaString		Ara bellekleri temizle
 {0, plural,one{# frame forward}other{# frames forward}}	MediaString		{0, plural,one{# çerçeve ileri}other{# çerçeve ileri}}
 Rear-right	MediaString		Sağ arka
 {0, plural, one{# pixel} other{# pixels}}	MediaString		{0, plural, one{# piksel} other{# piksel}}
@@ -32,7 +32,7 @@ Ambisonic WXYZ	MediaString		Ambisonic WXYZ
 (unknown video format)	MediaString		(bilinmeyen video biçimi)
 Video data between line %lu and %lu	MediaString		%lu ve %lu arasındaki video verisi
 AVI format family	MediaString		AVI biçimleri ailesi
-Homogenous buffers	MediaString		Homojen arabellekler
+Homogenous buffers	MediaString		Homojen ara bellekler
 Interlaced 	MediaString		Üst üste bindirilmiş 
 {0, plural, one{# channel}other{# channels}}	MediaString		{0, plural, one{# kanal}other{# kanal}}
 15 bit RGBA	MediaString		15 bit RGBA
@@ -69,14 +69,14 @@ Little endian	MediaString		Küçük son haneli
 (unknown matrix mask)	MediaString		(bilinmeyen dizey maskesi)
 32 bit LAB	MediaString		32 bit LAB
 Side-left	MediaString		Sol kenar
-{0, plural, one{# byte per buffer} other{# bytes per buffer}}	MediaString		{0, plural, one{arabellek başına # bayt} other{arabellek başına # bayt}}
+{0, plural, one{# byte per buffer} other{# bytes per buffer}}	MediaString		{0, plural, one{ara bellek başına # bayt} other{ara bellek başına # bayt}}
 32 bit CMYK	MediaString		32 bit CMYK
 (unknown multistream format)	MediaString		(bilinmeyen çoklu akış biçimi)
 8 bit integer	MediaString		8 bit tamsayı
 8 bit grayscale-index	MediaString		8 bit gri tonlu indeks
 YCbCr444	MediaString		YCbCr444
-Buffer producer	MediaString		Arabellek üreticisi
-Buffer consumer	MediaString		Arabellek tüketicisi
+Buffer producer	MediaString		Ara bellek üreticisi
+Buffer consumer	MediaString		Ara bellek tüketicisi
 Increase latency	MediaString		Gecikmeyi artır
 Front-left-center	MediaString		Ön merkez sol
 MPEG format family	MediaString		MPEG biçimleri ailesi

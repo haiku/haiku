@@ -1,8 +1,7 @@
-1	turkish	x-vnd.Be-PRNT	1465107170
+1	turkish	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Sınama sayfası
 Remove	PrintersWindow		Kaldır
 Red	TestPageView		Kırmızı
-Default Printer	PrinterListView		Saptanmış yazıcı
 <pick one>	AddPrinterDialog		<birini seçin>
 Connected to:	AddPrinterDialog		Şuraya bağlı:
 Make default	PrintersWindow		Saptanmış kıl

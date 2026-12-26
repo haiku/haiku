@@ -1,8 +1,7 @@
-1	catalan; valencian	x-vnd.Be-PRNT	1465107170
+1	catalan; valencian	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Pàgina de prova
 Remove	PrintersWindow		Suprimeix
 Red	TestPageView		Vermell
-Default Printer	PrinterListView		Impressora predeterminada
 <pick one>	AddPrinterDialog		<trieu-ne una>
 Connected to:	AddPrinterDialog		Connectat a:
 Make default	PrintersWindow		Fes-la predeterminada

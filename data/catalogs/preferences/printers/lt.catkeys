@@ -1,8 +1,7 @@
-1	lithuanian	x-vnd.Be-PRNT	1465107170
+1	lithuanian	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Bandomasis puslapis
 Remove	PrintersWindow		Pašalinti
 Red	TestPageView		Raudona
-Default Printer	PrinterListView		Numatytasis spausdintuvas
 <pick one>	AddPrinterDialog		<parinkite>
 Connected to:	AddPrinterDialog		Prijungtas prie:
 Make default	PrintersWindow		Skirti numatytuoju

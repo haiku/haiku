@@ -1,8 +1,7 @@
-1	russian	x-vnd.Be-PRNT	1465107170
+1	russian	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Тестовая страница
 Remove	PrintersWindow		Удалить
 Red	TestPageView		Красный
-Default Printer	PrinterListView		Принтер по умолчанию
 <pick one>	AddPrinterDialog		<выбрать>
 Connected to:	AddPrinterDialog		Подключен к:
 Make default	PrintersWindow		Сделать основным

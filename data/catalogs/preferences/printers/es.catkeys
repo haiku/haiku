@@ -1,8 +1,7 @@
-1	spanish; castilian	x-vnd.Be-PRNT	1465107170
+1	spanish; castilian	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Página de prueba
 Remove	PrintersWindow		Eliminar
 Red	TestPageView		Rojo
-Default Printer	PrinterListView		Impresora predeterminada
 <pick one>	AddPrinterDialog		<elegir uno >
 Connected to:	AddPrinterDialog		Conectado a:
 Make default	PrintersWindow		Establecerla como predeterminada

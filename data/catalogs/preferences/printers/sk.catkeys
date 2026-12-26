@@ -1,8 +1,7 @@
-1	slovak	x-vnd.Be-PRNT	2042381362
+1	slovak	x-vnd.Be-PRNT	926791467
 Test page	TestPageView		Testovacia stránka
 Remove	PrintersWindow		Odstrániť
 Red	TestPageView		Červená
-Default Printer	PrinterListView		Predvolená tlačiareň
 <pick one>	AddPrinterDialog		<vyberte jednu>
 Connected to:	AddPrinterDialog		Pripojené na:
 Make default	PrintersWindow		Nastaviť ako predvolenú

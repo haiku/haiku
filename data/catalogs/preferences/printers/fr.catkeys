@@ -1,8 +1,7 @@
-1	french	x-vnd.Be-PRNT	1465107170
+1	french	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Page de test
 Remove	PrintersWindow		Retirer
 Red	TestPageView		Rouge
-Default Printer	PrinterListView		Imprimante par défaut
 <pick one>	AddPrinterDialog		<choisir>
 Connected to:	AddPrinterDialog		Connecté à :
 Make default	PrintersWindow		Utiliser par défaut

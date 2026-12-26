@@ -1,7 +1,6 @@
-1	belarusian	x-vnd.Be-PRNT	823985976
+1	belarusian	x-vnd.Be-PRNT	4003363377
 Remove	PrintersWindow		Выдаліць
 Red	TestPageView		Чырвоны
-Default Printer	PrinterListView		Прадвызначаны прынтэр
 <pick one>	AddPrinterDialog		<выберыце адно>
 Connected to:	AddPrinterDialog		Падключаны да:
 Make default	PrintersWindow		Зрабіць прадвызначаным

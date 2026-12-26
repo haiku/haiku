@@ -77,7 +77,7 @@ Yesterday	WebPositive Window		Gestern
 Quit	WebPositive		Beenden
 Download aborted	Download Window		Download abgebrochen
 Number of days to keep links in History menu:	Settings Window		Anzahl der Tage im Verlauf-Menü:
-Password:	Authentication Panel		Kennwort:
+Password:	Authentication Panel		Passwort:
 Forward	WebPositive Window		Vorwärts
 Clear	Console Window		Leeren
 Cut	URL Bar		Ausschneiden
@@ -128,7 +128,7 @@ Find next occurrence of search terms	WebPositive Window	find bar next button too
 Fixed font:	Settings Window		Schrift fester Breite:
 Quit	WebPositive Window		Beenden
 Find previous occurrence of search terms	WebPositive Window	find bar previous button tooltip	Vorheriger Treffer
-Remember username and password for this site	Authentication Panel		Benutzername und Kennwort für diese Seite speichern
+Remember username and password for this site	Authentication Panel		Benutzername und Passwort für diese Seite speichern
 (Finish: %date - %duration left)	Download Window		(Fertig: %date - %duration übrig)
 Cookie manager	Cookie Manager		Cookieverwaltung
 Show home button	Settings Window		Home-Symbol anzeigen

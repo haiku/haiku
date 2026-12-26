@@ -1,8 +1,7 @@
-1	friulian	x-vnd.Be-PRNT	1465107170
+1	friulian	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Pagjine di prove
 Remove	PrintersWindow		Gjave
 Red	TestPageView		Ros
-Default Printer	PrinterListView		Stampadore predefinide
 <pick one>	AddPrinterDialog		<sielç un>
 Connected to:	AddPrinterDialog		Tacât a:
 Make default	PrintersWindow		Rint predefinide

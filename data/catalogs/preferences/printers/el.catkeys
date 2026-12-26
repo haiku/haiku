@@ -1,8 +1,7 @@
-1	greek, modern (1453-)	x-vnd.Be-PRNT	1465107170
+1	greek, modern (1453-)	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Δοκιμαστική σελίδα
 Remove	PrintersWindow		Αφαίρεση
 Red	TestPageView		Κόκκινο
-Default Printer	PrinterListView		Προεπιλεγμένος εκτυπωτής
 <pick one>	AddPrinterDialog		<διαλέξτε ένα>
 Connected to:	AddPrinterDialog		Συνδεδεμένο σε:
 Make default	PrintersWindow		Ορισμός ως προεπιλογή

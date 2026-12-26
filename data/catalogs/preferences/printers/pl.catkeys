@@ -1,8 +1,7 @@
-1	polish	x-vnd.Be-PRNT	1465107170
+1	polish	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Strona testowa
 Remove	PrintersWindow		Usuń
 Red	TestPageView		Czerwony
-Default Printer	PrinterListView		Domyślna drukarka
 <pick one>	AddPrinterDialog		<wybierz>
 Connected to:	AddPrinterDialog		Podłączono do:
 Make default	PrintersWindow		Ustaw jako domyślną drukarkę

@@ -1,8 +1,7 @@
-1	english	x-vnd.Be-PRNT	1465107170
+1	english	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		测试页
 Remove	PrintersWindow		删除
 Red	TestPageView		红
-Default Printer	PrinterListView		默认打印机
 <pick one>	AddPrinterDialog		<选择一个>
 Connected to:	AddPrinterDialog		连接到：
 Make default	PrintersWindow		作为默认

@@ -12,7 +12,7 @@ Any number	DormantNodeInfoView	For 'Max. instances' field	Herhangi bir sayı
 Flags	InfoView		Bayraklar
 Media output	InfoView		Ortam çıkışı
 Active lines	InfoView		Etkin hatlar
-Buffer size	InfoView		Arabellek boyutu
+Buffer size	InfoView		Ara bellek boyutu
 \n- Quality:	FileNodeInfoView		\n— Kalite:
 Kinds	LiveNodeInfoView		Türler
 Application	AppNodeInfoView		Uygulama

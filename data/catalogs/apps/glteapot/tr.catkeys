@@ -19,6 +19,6 @@ Limit FPS to refresh rate	TeapotWindow		FPS’yi yenileme hızına sınırla
 Settings	TeapotWindow		Ayarlar
 Gouraud shading	TeapotWindow		Gouraud tonlaması
 Lighting	TeapotWindow		Işıklandırma
-Z-buffered	TeapotWindow		Z arabellekli
+Z-buffered	TeapotWindow		Z ara bellekli
 Red	TeapotWindow		Kırmızı
 Lights	TeapotWindow		Işıklar

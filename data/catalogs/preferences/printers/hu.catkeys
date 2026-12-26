@@ -1,8 +1,7 @@
-1	hungarian	x-vnd.Be-PRNT	1465107170
+1	hungarian	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Tesztoldal
 Remove	PrintersWindow		Eltávolítás
 Red	TestPageView		Vörös
-Default Printer	PrinterListView		Alapértelmezett nyomtató
 <pick one>	AddPrinterDialog		<válassz egyet>
 Connected to:	AddPrinterDialog		Csatlakozás:
 Make default	PrintersWindow		Legyen alapértelmezett

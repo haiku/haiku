@@ -16,7 +16,7 @@ Maximum texture units	Capabilities		En çok desen birimleri
 Unknown or missing OpenGL renderer.	InfoView		Bilinmeyen veya kayıp OpenGL işleyicisi.
 Capability	Capabilities		Kabiliyet
 Maximum 2D texture size	Capabilities		En büyük 2B desen boyutu
-Auxiliary buffer(s)	Capabilities		Yedek arabellek(ler)
+Auxiliary buffer(s)	Capabilities		Yedek ara bellek(ler)
 Unknown vendor	InfoView		Bilinmeyen sağlayıcı
 Maximum convolution	Capabilities		En yüksek kıvrılma
 Maximum 3D texture size	Capabilities		En büyük 3B desen boyutu

@@ -1,8 +1,7 @@
-1	czech	x-vnd.Be-PRNT	1465107170
+1	czech	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Testovací stránka
 Remove	PrintersWindow		Odstranit
 Red	TestPageView		Červená
-Default Printer	PrinterListView		Výchozí tiskárna
 <pick one>	AddPrinterDialog		<vyberte jeden>
 Connected to:	AddPrinterDialog		Připojeno k:
 Make default	PrintersWindow		Nastavit jako výchozí

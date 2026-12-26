@@ -1,8 +1,7 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.Be-PRNT	1465107170
+1	bokmål, norwegian; norwegian bokmål	x-vnd.Be-PRNT	349517275
 Test page	TestPageView		Testside
 Remove	PrintersWindow		Fjern
 Red	TestPageView		Rød
-Default Printer	PrinterListView		Standardskriver
 <pick one>	AddPrinterDialog		<velg én>
 Connected to:	AddPrinterDialog		Forbindelse opprettet med:
 Make default	PrintersWindow		Sett som standard

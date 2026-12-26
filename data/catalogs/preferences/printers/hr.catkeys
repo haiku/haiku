@@ -1,8 +1,7 @@
-1	croatian	x-vnd.Be-PRNT	3007839174
+1	croatian	x-vnd.Be-PRNT	1892249279
 Test page	TestPageView		Test stranica
 Remove	PrintersWindow		Ukloni
 Red	TestPageView		Crvena
-Default Printer	PrinterListView		Zadani pisač
 <pick one>	AddPrinterDialog		<odaberi jedan>
 Connected to:	AddPrinterDialog		Spojen na:
 Make default	PrintersWindow		Napravi zadano
