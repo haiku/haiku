@@ -23,7 +23,9 @@
 #include <Catalog.h>
 #include <ControlLook.h>
 #include <Debug.h>
+#include <LocaleRoster.h>
 #include <Region.h>
+#include <Roster.h>
 #include <Screen.h>
 #include <ScrollView.h>
 #include <SeparatorView.h>
@@ -33,6 +35,7 @@
 #include <ToolBar.h>
 
 #include "ToolBarIcons.h"
+#include "pr_server.h"
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -839,6 +842,32 @@ PreviewWindow::PreviewWindow(BFile* jobFile, bool showOkAndCancelButtons)
 	BlockingWindow(BRect(40, 40, 400, 600), B_TRANSLATE("Preview"), B_DOCUMENT_WINDOW,
 		B_ASYNCHRONOUS_CONTROLS | B_AUTO_UPDATE_SIZE_LIMITS)
 {
+	// Adjust title from job name and source app
+	if (jobFile != NULL) {
+		BString jobName;
+		jobFile->ReadAttrString(PSRV_SPOOL_ATTR_DESCRIPTION, &jobName);
+
+		if (!jobName.IsEmpty()) {
+			jobName.Prepend(" : ");
+			jobName.Prepend(B_TRANSLATE("Preview"));
+
+			BString appMimeType;
+			jobFile->ReadAttrString(PSRV_SPOOL_ATTR_MIMETYPE, &appMimeType);
+
+			BString appName;
+			entry_ref appRef;
+			if (be_roster->FindApp(appMimeType.String(), &appRef) == B_OK) {
+				if (BLocaleRoster::Default()->GetLocalizedFileName(appName, appRef, true) != B_OK)
+					appName = appRef.name;
+
+				if (!appName.IsEmpty())
+					jobName << " (" << appName << ")";
+			}
+
+			SetTitle(jobName);
+		}
+	}
+
 	fPageNumber = new BTextControl("numOfPage", " ", "99999", new BMessage(MSG_FIND_PAGE));
 	fPageNumber->TextView()-> SetMaxBytes(5);
 	fPageNumber->SetExplicitSize(fPageNumber->MinSize());

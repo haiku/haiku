@@ -1,6 +1,7 @@
 SubDir HAIKU_TOP src libs print libprint ;
 
-UsePrivateHeaders shared ;
+UsePrivateHeaders shared print ;
+
 SubDirHdrs [ FDirName $(HAIKU_TOP) headers libs print libprint ] ;
 
 StaticLibrary libprint.a :
