@@ -207,6 +207,7 @@ private:
 									off_t offset);			
 			status_t			_InternalIO(FUSENode* node, FileCookie* cookie, const char* path,
 									off_t pos, char* buffer, size_t& bytes, bool isWrite);
+			bool				_VolumeNameIsValid(const char* volumeName) const;
 
 private:
 			RecursiveLock		fLock;
@@ -217,7 +218,8 @@ private:
 			FUSENode*			fRootNode;
 			ino_t				fNextNodeID;
 			bool				fUseNodeIDs;
-			char				fName[B_OS_NAME_LENGTH];
+			bool				fIsUserName;
+			char				fName[B_FILE_NAME_LENGTH];
 };
 
 }	// namespace UserlandFS

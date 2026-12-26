@@ -14,6 +14,7 @@
 
 #include <AutoDeleter.h>
 #include <StackOrHeapArray.h>
+#include <string.h>
 
 #include "FUSELowLevel.h"
 
@@ -623,8 +624,10 @@ FUSEVolume::FUSEVolume(FUSEFileSystem* fileSystem, dev_t id)
 	fFS(NULL),
 	fRootNode(NULL),
 	fNextNodeID(FUSE_ROOT_ID + 1),
-	fUseNodeIDs(false)
+	fUseNodeIDs(false),
+	fIsUserName(false)
 {
+	fName[0] = '\0';
 }
 
 
@@ -661,7 +664,7 @@ status_t
 FUSEVolume::Mount(const char* device, uint32 flags, const char* parameters,
 	ino_t* rootID)
 {
-printf("FUSEVolume::Mount()\n");
+	printf("FUSEVolume::Mount()\n");
 	status_t error = _FileSystem()->InitClientFS(parameters);
 	if (error != B_OK)
 		RETURN_ERROR(error);
@@ -717,7 +720,13 @@ printf("FUSEVolume::Mount()\n");
 	fEntries.Insert(entry);
 
 	// init the volume name
-	snprintf(fName, sizeof(fName), "%s Volume", _FileSystem()->GetName());
+	const char* volumeName = _FileSystem()->VolumeName();
+	if (_VolumeNameIsValid(volumeName)) {
+		strlcpy(fName, volumeName, sizeof(fName));
+		fIsUserName = true;
+	} else {
+		snprintf(fName, sizeof(fName), "%s Volume", _FileSystem()->GetName());
+	}
 
 	// publish the root node
 	error = UserlandFS::KernelEmu::publish_vnode(fID, node->id, node,
@@ -810,6 +819,10 @@ FUSEVolume::ReadFSInfo(fs_info* info)
 			sizeof(fs_info), NULL);
 		if (fuseError != 0)
 			return fuseError;
+
+		// Give our volume name precedence, since the user specified it
+		if (fIsUserName)
+			strlcpy(info->volume_name, fName, sizeof(info->volume_name));
 		return B_OK;
 	}
 
@@ -841,7 +854,6 @@ FUSEVolume::ReadFSInfo(fs_info* info)
 	info->total_nodes = st.f_files;
 	info->free_nodes = 100;				// st.f_favail is ignored by statfs()
 	strlcpy(info->volume_name, fName, sizeof(info->volume_name));
-		// no way to get the real name (if any)
 
 	return B_OK;
 }
@@ -3555,4 +3567,14 @@ FUSEVolume::_InternalIO(FUSENode* node, FileCookie* cookie, const char* path,
 
 	length = fuseError;
 	return B_OK;
+}
+
+
+bool
+FUSEVolume::_VolumeNameIsValid(const char* volumeName) const
+{
+	if (volumeName == NULL || volumeName[0] == '\0')
+		return false;
+
+	return strchr(volumeName, '/') == NULL;
 }

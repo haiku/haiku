@@ -87,10 +87,15 @@ fuse_mount(const char* mountpoint, struct fuse_args* args)
 		}
 	}
 
-	if (!fuse_parse_mount_config_args(args))
+	struct fuse_mount_config mountConfig;
+	if (!fuse_parse_mount_config_args(args, &mountConfig))
 		return NULL;
 
-	return (fuse_chan*)FUSEFileSystem::GetInstance();
+	FUSEFileSystem* fs = FUSEFileSystem::GetInstance();
+	if (mountConfig.volume_name != NULL)
+		fs->SetVolumeName(mountConfig.volume_name);
+
+	return (fuse_chan*)fs;
 }
 
 

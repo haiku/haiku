@@ -36,15 +36,29 @@ struct fuse_config {
 	char *modules;
 };
 
+struct fuse_mount_config {
+	int allow_other;
+	int allow_root;
+	int ishelp;
+	int flags;
+	int nonempty;
+	int blkdev;
+	char *fsname;
+	char *volume_name;
+	char *subtype;
+	char *subtype_opt;
+	char *mtab_opts;
+	char *fusermount_opts;
+	char *kernel_opts;
+};
+
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-int fuse_parse_lib_config_args(struct fuse_args* args,
-	struct fuse_config* config);
-
-int fuse_parse_mount_config_args(struct fuse_args* args);
+int fuse_parse_lib_config_args(struct fuse_args* args, struct fuse_config* config);
+int fuse_parse_mount_config_args(struct fuse_args* args, struct fuse_mount_config* opts);
 
 #ifdef __cplusplus
 }

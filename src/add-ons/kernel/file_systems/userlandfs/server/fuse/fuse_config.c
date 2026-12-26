@@ -22,21 +22,6 @@ enum {
 	KEY_VERSION,
 };
 
-struct mount_opts {
-	int allow_other;
-	int allow_root;
-	int ishelp;
-	int flags;
-	int nonempty;
-	int blkdev;
-	char *fsname;
-	char *subtype;
-	char *subtype_opt;
-	char *mtab_opts;
-	char *fusermount_opts;
-	char *kernel_opts;
-};
-
 #define FUSE_LIB_OPT(t, p, v) { t, offsetof(struct fuse_config, p), v }
 
 static const struct fuse_opt fuse_lib_opts[] = {
@@ -70,7 +55,7 @@ static const struct fuse_opt fuse_lib_opts[] = {
 	FUSE_OPT_END
 };
 
-#define FUSE_MOUNT_OPT(t, p) { t, offsetof(struct mount_opts, p), 1 }
+#define FUSE_MOUNT_OPT(t, p) { t, offsetof(struct fuse_mount_config, p), 1 }
 
 static const struct fuse_opt fuse_mount_opts[] = {
 	FUSE_MOUNT_OPT("allow_other",	    allow_other),
@@ -78,6 +63,7 @@ static const struct fuse_opt fuse_mount_opts[] = {
 	FUSE_MOUNT_OPT("nonempty",	    nonempty),
 	FUSE_MOUNT_OPT("blkdev",	    blkdev),
 	FUSE_MOUNT_OPT("fsname=%s",	    fsname),
+	FUSE_MOUNT_OPT("volname=%s",	    volume_name),
 	FUSE_MOUNT_OPT("subtype=%s",	    subtype),
 	FUSE_OPT_KEY("allow_other",	    KEY_KERN_OPT),
 	FUSE_OPT_KEY("allow_root",	    KEY_ALLOW_ROOT),
@@ -189,7 +175,7 @@ static void set_mount_flag(const char *s, int *flags)
 static int fuse_mount_opt_proc(void *data, const char *arg, int key,
 			       struct fuse_args *outargs)
 {
-	struct mount_opts *mo = data;
+	struct fuse_mount_config *mo = data;
 
 	switch (key) {
 	case KEY_ALLOW_ROOT:
@@ -232,11 +218,10 @@ static int fuse_mount_opt_proc(void *data, const char *arg, int key,
 
 
 int
-fuse_parse_mount_config_args(struct fuse_args* args)
+fuse_parse_mount_config_args(struct fuse_args* args, struct fuse_mount_config* config)
 {
-	struct mount_opts mo;
-	memset(&mo, 0, sizeof(mo));
+	memset(config, 0, sizeof(*config));
 
 	return args == 0
-		|| fuse_opt_parse(args, &mo, fuse_mount_opts, fuse_mount_opt_proc) == 0;
+		|| fuse_opt_parse(args, config, fuse_mount_opts, fuse_mount_opt_proc) == 0;
 }

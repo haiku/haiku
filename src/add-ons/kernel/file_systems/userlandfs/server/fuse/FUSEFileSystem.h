@@ -22,6 +22,9 @@ public:
 
 	static	FUSEFileSystem*		GetInstance();
 
+			const char*			VolumeName() const { return fVolumeName; }
+			void				SetVolumeName(const char* volumeName);
+
 			void				GetVolumeCapabilities(
 									FSVolumeCapabilities& capabilities) const
 									{ capabilities = fVolumeCapabilities; }
@@ -86,6 +89,7 @@ private:
 			sem_id				fInitSemaphore;
 			sem_id				fExitSemaphore;
 			const char*			fInitParameters;
+			const char*			fVolumeName;
 			fuse_lowlevel_ops	fLowLevelOps;
 			void*				fUserData;
 			fuse_fs*			fFS;
