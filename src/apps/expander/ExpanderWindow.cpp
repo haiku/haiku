@@ -441,8 +441,8 @@ ExpanderWindow::MessageReceived(BMessage* message)
 					if (strstr(string.String(), "Enter password") != NULL) {
 						fExpandingThread->SuspendExternalExpander();
 						BString password;
-						PasswordAlert* alert =
-							new PasswordAlert("passwordAlert", string);
+						PasswordAlert* alert
+							= new PasswordAlert("passwordAlert", fSourceText->Text());
 						if (alert->Go(password) == B_OK) {
 							fExpandingThread->ResumeExternalExpander();
 							fExpandingThread->PushInput(password);
@@ -463,7 +463,7 @@ ExpanderWindow::MessageReceived(BMessage* message)
 				if (strstr(string.String(), "password") != NULL) {
 					fExpandingThread->SuspendExternalExpander();
 					BString password;
-					PasswordAlert* alert = new PasswordAlert("passwordAlert", string);
+					PasswordAlert* alert = new PasswordAlert("passwordAlert", fSourceText->Text());
 					if (alert->Go(password) == B_OK) {
 						fExpandingThread->ResumeExternalExpander();
 						fExpandingThread->PushInput(password);

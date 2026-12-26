@@ -9,13 +9,17 @@
 
 #include "PasswordAlert.h"
 
+#include <Application.h>
 #include <Bitmap.h>
 #include <Button.h>
 #include <Catalog.h>
 #include <ControlLook.h>
+#include <Entry.h>
 #include <IconUtils.h>
 #include <LayoutBuilder.h>
 #include <Message.h>
+#include <Path.h>
+#include <Resources.h>
 #include <Screen.h>
 #include <StringView.h>
 #include <TextControl.h>
@@ -33,20 +37,40 @@ static const int kSemTimeOut = 50000;
 
 static const int kWindowMinWidth = 310;
 
+static const char* kEyeSymbol = "\xf0\x9f\x91\x81";
+static const uint32 kMsgShowPassword = 'pwsh';
 
-PasswordAlert::PasswordAlert(const char* title, const char* text)
+
+PasswordAlert::PasswordAlert(const char* title, const char* fileName)
 	:
 	BWindow(BRect(0, 0, 100, 100), title, B_MODAL_WINDOW,
 		B_NOT_CLOSABLE | B_NOT_RESIZABLE | B_ASYNCHRONOUS_CONTROLS),
 	fIcon(_IconSize(), B_RGBA32),
-	fTextControl(NULL),
+	fPasswordControl(NULL),
 	fSemaphore(-1)
 {
 	BIconUtils::GetSystemIcon("dialog-warning", &fIcon);
+
+	// Load locker vector icon data from app ressources
+	BResources* resources = be_app->AppResources();
+	if (resources != NULL) {
+		size_t dataSize;
+		const uint8* data
+			= (const uint8*)resources->LoadResource(B_VECTOR_ICON_TYPE, "locker-closed", &dataSize);
+		if (data != NULL && dataSize > 0)
+			BIconUtils::GetVectorIcon((const uint8*)data, dataSize, &fIcon);
+	}
+
 	BStripeView* stripeView = new BStripeView(fIcon);
 
-	fTextControl = new BTextControl("_password_", "", NULL, new BMessage('pass'));
-	fTextControl->TextView()->HideTyping(true);
+	fPasswordControl = new BTextControl("_password_", "", NULL, new BMessage('pass'));
+	fPasswordControl->TextView()->HideTyping(true);
+
+	fShowPasswordButton = new BButton(kEyeSymbol, new BMessage(kMsgShowPassword));
+	fShowPasswordButton->SetToolTip(B_TRANSLATE("Show password"));
+	fShowPasswordButton->SetBehavior(BButton::B_TOGGLE_BEHAVIOR);
+	const float height = fPasswordControl->Bounds().Height();
+	fShowPasswordButton->SetExplicitSize(BSize(height, height));
 
 	BButton* cancelButton = new BButton(B_TRANSLATE("Cancel"), new BMessage('cncl'));
 	BButton* okButton = new BButton(B_TRANSLATE("OK"), new BMessage('pass'));
@@ -58,21 +82,34 @@ PasswordAlert::PasswordAlert(const char* title, const char* text)
 	textView->MakeEditable(false);
 	textView->MakeSelectable(false);
 	textView->SetWordWrap(true);
-	textView->SetText(text);
 	textView->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
+
+	BEntry entry(fileName, true);
+	BPath filePath(&entry);
+	BString text;
+	text << B_TRANSLATE(
+		"'%filename%' appears to be protected.\n"
+		"Please enter its password:"
+	);
+	text.ReplaceAll("%filename%", filePath.Leaf());
+	textView->SetText(text);
 
 	BLayoutBuilder::Group<>(this, B_HORIZONTAL, 0)
 		.Add(stripeView)
 		.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
-			.SetInsets(B_USE_HALF_ITEM_INSETS)
+			.SetInsets(B_USE_DEFAULT_SPACING)
 			.Add(textView)
-			.Add(fTextControl)
+			.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
+				.Add(fPasswordControl)
+				.Add(fShowPasswordButton)
+				.End()
+			.AddStrut(B_USE_DEFAULT_SPACING)
 			.AddGroup(B_HORIZONTAL, B_USE_HALF_ITEM_SPACING)
 				.AddGlue()
 				.Add(cancelButton)
 				.Add(okButton);
 
-	fTextControl->MakeFocus();
+	fPasswordControl->MakeFocus();
 	SetDefaultButton(okButton);
 
 	float fontFactor = be_plain_font->Size() / 11.0f;
@@ -133,7 +170,7 @@ PasswordAlert::Go(BString& password)
 	}
 
 	if (fStatus == B_OK)
-		password = fTextControl->Text();
+		password = fPasswordControl->Text();
 
 	if (Lock())
 		Quit();
@@ -143,19 +180,35 @@ PasswordAlert::Go(BString& password)
 
 
 void
-PasswordAlert::MessageReceived(BMessage* msg)
+PasswordAlert::MessageReceived(BMessage* message)
 {
-	switch (msg->what) {
+	switch (message->what) {
 		case 'cncl':
 		case 'pass':
 		{
-			fStatus = msg->what == 'cncl' ? B_CANCEL : B_OK;
+			fStatus = message->what == 'cncl' ? B_CANCEL : B_OK;
 			delete_sem(fSemaphore);
 			fSemaphore = -1;
 			break;
 		}
+		case kMsgShowPassword:
+		{
+			// HideTyping() will clear the text, so we save and restore it and caret position
+			bool state = message->GetInt32("be:value", 1) == B_CONTROL_OFF;
+			int32 start;
+			int32 end;
+			BString temp = fPasswordControl->Text();
+			fPasswordControl->TextView()->GetSelection(&start, &end);
+			fPasswordControl->TextView()->HideTyping(state);
+			fPasswordControl->SetText(temp);
+			fPasswordControl->TextView()->Select(start, end);
+
+			fShowPasswordButton->SetToolTip(
+				state ? B_TRANSLATE("Show password") : B_TRANSLATE("Hide password"));
+			break;
+		}
 		default:
-			return BWindow::MessageReceived(msg);
+			return BWindow::MessageReceived(message);
 	}
 }
 

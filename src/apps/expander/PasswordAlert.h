@@ -16,13 +16,13 @@
 #include <Window.h>
 
 class BBitmap;
+class BButton;
 class BTextControl;
 
 
 class PasswordAlert : public BWindow {
 public:
-						PasswordAlert(const char* title,
-							const char* text);
+						PasswordAlert(const char* title, const char* fileName);
 
 	status_t			Go(BString& password);
 	void				MessageReceived(BMessage* message);
@@ -32,7 +32,8 @@ private:
 
 private:
 	BBitmap				fIcon;
-	BTextControl*		fTextControl;
+	BTextControl*		fPasswordControl;
+	BButton* 			fShowPasswordButton;
 	sem_id				fSemaphore;
 	status_t			fStatus;
 };
