@@ -473,11 +473,10 @@ PackageColumn::DrawField(BField* field, BRect rect, BView* parent)
 		// TODO (andponlin) factor this out as this method is getting too large.
 
 		BSize iconSize = BControlLook::ComposeIconSize(16);
-		BSize trailingIconSize = BControlLook::ComposeIconSize(8);
+		BSize trailingIconSize = BControlLook::ComposeIconSize(14);
 		float trailingIconPaddingFactor = 0.2f;
 		BRect iconRect;
 		BRect titleRect;
-		float titleTextWidth = 0.0f;
 		float textMargin = 8.0f; // copied from ColumnTypes.cpp
 
 		std::vector<BitmapHolderRef> trailingIconBitmaps;
@@ -500,8 +499,8 @@ PackageColumn::DrawField(BField* field, BRect rect, BView* parent)
 			if (sMinimalTextPart < 0.0)
 				sMinimalTextPart = parent->StringWidth("M") * 5.0;
 
-			float minimalWidth
-				= iconSize.Width() + trailingIconsWidth + sTextMargin + sMinimalTextPart;
+			float minimalWidth = iconSize.Width() + sTextMargin + sMinimalTextPart + sTextMargin
+				+ trailingIconsWidth;
 
 			if (rect.Width() <= minimalWidth)
 				trailingIconBitmaps.clear();
@@ -525,7 +524,6 @@ PackageColumn::DrawField(BField* field, BRect rect, BView* parent)
 		BString truncatedString(packageIconAndTitleField->String());
 		parent->TruncateString(&truncatedString, fTruncateMode, textWidth);
 		packageIconAndTitleField->SetClippedString(truncatedString.String());
-		titleTextWidth = parent->StringWidth(truncatedString);
 
 		// Draw the icon.
 
@@ -562,7 +560,8 @@ PackageColumn::DrawField(BField* field, BRect rect, BView* parent)
 		if (!trailingIconBitmaps.empty()) {
 
 			BRect trailingIconRect(
-				BPoint(titleRect.left + titleTextWidth + textMargin, iconRect.top),
+				BPoint(rect.right - (trailingIconSize.width * (1.0 + trailingIconPaddingFactor)),
+					iconRect.top),
 				trailingIconSize);
 
 			parent->SetDrawingMode(B_OP_ALPHA);
@@ -581,7 +580,7 @@ PackageColumn::DrawField(BField* field, BRect rect, BView* parent)
 					B_FILTER_BITMAP_BILINEAR);
 
 				trailingIconRect.OffsetBy(
-					trailingIconSize.Width() * (1.0 + trailingIconPaddingFactor), 0);
+					-trailingIconSize.Width() * (1.0 + trailingIconPaddingFactor), 0);
 			}
 
 			parent->SetDrawingMode(B_OP_OVER);
