@@ -79,15 +79,22 @@ BTimeZone::~BTimeZone()
 }
 
 
-BTimeZone& BTimeZone::operator=(const BTimeZone& source)
+BTimeZone&
+BTimeZone::operator=(const BTimeZone& source)
 {
+	if (&source == this)
+		return *this;
+
 	delete fICUTimeZone;
 	fICUTimeZone = source.fICUTimeZone == NULL
 		? NULL
 		: source.fICUTimeZone->clone();
+
+	delete fICULocale;
 	fICULocale = source.fICULocale == NULL
 		? NULL
 		: source.fICULocale->clone();
+
 	fInitStatus = source.fInitStatus;
 	fInitializedFields = source.fInitializedFields;
 	fZoneID = source.fZoneID;
@@ -121,6 +128,8 @@ BTimeZone::Name() const
 			fICUTimeZone->getDisplayName(false, TimeZone::GENERIC_LOCATION,
 				unicodeString);
 		}
+
+		fName.Truncate(0);
 		BStringByteSink sink(&fName);
 		unicodeString.toUTF8(sink);
 		fInitializedFields |= skNameField;
@@ -162,6 +171,8 @@ BTimeZone::ShortName() const
 		} else {
 			fICUTimeZone->getDisplayName(false, TimeZone::SHORT, unicodeString);
 		}
+
+		fShortName.Truncate(0);
 		BStringByteSink sink(&fShortName);
 		unicodeString.toUTF8(sink);
 		fInitializedFields |= skShortNameField;
@@ -182,6 +193,8 @@ BTimeZone::ShortDaylightSavingName() const
 		} else {
 			fICUTimeZone->getDisplayName(true, TimeZone::SHORT, unicodeString);
 		}
+
+		fShortDaylightSavingName.Truncate(0);
 		BStringByteSink sink(&fShortDaylightSavingName);
 		unicodeString.toUTF8(sink);
 		fInitializedFields |= skShortDaylightSavingNameField;
@@ -250,8 +263,15 @@ BTimeZone::SetTo(const char* zoneID, const BLanguage* language)
 
 	if (zoneID == NULL || zoneID[0] == '\0')
 		fICUTimeZone = TimeZone::createDefault();
-	else
+	else {
 		fICUTimeZone = TimeZone::createTimeZone(zoneID);
+		if (fICUTimeZone != NULL && *fICUTimeZone == TimeZone::getUnknown()) {
+			delete fICUTimeZone;
+			fICUTimeZone = NULL;
+		}
+	}
+
+	fZoneID.Truncate(0);
 
 	if (fICUTimeZone == NULL) {
 		fInitStatus = B_NAME_NOT_FOUND;
