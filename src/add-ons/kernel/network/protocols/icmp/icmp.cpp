@@ -504,16 +504,13 @@ icmp_receive_data(net_buffer* buffer)
 
 		case ICMP_TYPE_ECHO_REQUEST:
 		{
-			net_domain* domain = get_domain(buffer);
-			if (domain == NULL)
-				break;
-
-			if (buffer->interface_address != NULL) {
+			if ((buffer->msg_flags & (MSG_BCAST | MSG_MCAST)) != 0
+				|| buffer->interface_address == NULL
+				|| !domain->address_module->equal_addresses(buffer->interface_address->local,
+					buffer->destination)) {
 				// We only reply to echo requests of our local interface; we
-				// don't reply to broadcast requests
-				if (!domain->address_module->equal_addresses(
-						buffer->interface_address->local, buffer->destination))
-					break;
+				// don't reply to multicast or broadcast requests
+				break;
 			}
 
 			net_buffer* reply = gBufferModule->duplicate(buffer);
@@ -525,7 +522,7 @@ icmp_receive_data(net_buffer* buffer)
 			// There already is an ICMP header, and we'll reuse it
 			NetBufferHeaderReader<icmp_header> newHeader(reply);
 
-			newHeader->type = type == ICMP_TYPE_ECHO_REPLY;
+			newHeader->type = ICMP_TYPE_ECHO_REPLY;
 			newHeader->code = 0;
 			newHeader->checksum = 0;
 
@@ -548,10 +545,6 @@ icmp_receive_data(net_buffer* buffer)
 		case ICMP_TYPE_TIME_EXCEEDED:
 		case ICMP_TYPE_REDIRECT:
 		{
-			net_domain* domain = get_domain(buffer);
-			if (domain == NULL)
-				break;
-
 			net_error error = icmp_to_net_error(header.type, header.code);
 			if (error == 0)
 				break;
