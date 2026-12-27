@@ -220,6 +220,11 @@ SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response)
 			replyType = Command::kR1Type;
 			break;
 		case SELECT_DESELECT_CARD:
+			if (fCardType == CARD_TYPE_MMC || fCardType == CARD_TYPE_MMC_EXTENDED_CAPACITY)
+				replyType = Command::kR1Type;
+			else
+				replyType = Command::kR1bType;
+			break;
 		case SD_ERASE:
 			replyType = Command::kR1bType;
 			break;
@@ -234,21 +239,22 @@ SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response)
 
 		// Commands defined with different reply types in SD and MMC specifications
 		case SD_SET_BUS_WIDTH: // SD application command. Also MMC_SWITCH, which is not.
-			if (fCardType == CARD_TYPE_MMC)
+			if (fCardType == CARD_TYPE_MMC || fCardType == CARD_TYPE_MMC_EXTENDED_CAPACITY)
 				replyType = Command::kR1bType;
 			else
 				replyType = Command::kR1Type;
 			break;
 		case SD_SEND_RELATIVE_ADDR: // also MMC_SET_RELATIVE_ADDR
-			if (fCardType == CARD_TYPE_MMC)
+			if (fCardType == CARD_TYPE_MMC || fCardType == CARD_TYPE_MMC_EXTENDED_CAPACITY)
 				replyType = Command::kR1Type;
 			else
 				replyType = Command::kR6Type;
 			break;
 		case SD_SEND_IF_COND: // also MMC_SEND_EXT_CSD
-			if (fCardType == CARD_TYPE_MMC)
-				replyType = Command::kR1Type;
-			else
+			if (fCardType == CARD_TYPE_MMC || fCardType == CARD_TYPE_MMC_EXTENDED_CAPACITY) {
+				transferMode = TransferMode::kRead | TransferMode::kDmaEnable;
+				replyType = Command::kR1Type | Command::kDataPresent;
+			} else
 				replyType = Command::kR7Type;
 			break;
 

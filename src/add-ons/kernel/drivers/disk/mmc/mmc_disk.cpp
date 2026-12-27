@@ -52,11 +52,11 @@ struct mmc_disk_csd {
 	// Specification Version 8.00, section 5.3
 	uint64 bits[2];
 
-	uint8 structure_version() { return bits[1] >> 54; }
+	uint8 structure_version() { return (bits[1] >> 54) & 0x3; }
 	uint8 read_bl_len() { return (bits[1] >> 8) & 0xF; }
 	uint32 c_size()
 	{
-		if (structure_version() == 0)
+		if (structure_version() == 0 || structure_version() == 3)
 			return ((bits[0] >> 54) & 0x3FF) | ((bits[1] & 0x3) << 10);
 		if (structure_version() == 1)
 			return (bits[0] >> 40) & 0x3FFFFF;
@@ -65,7 +65,7 @@ struct mmc_disk_csd {
 
 	uint8 c_size_mult()
 	{
-		if (structure_version() == 0)
+		if (structure_version() == 0 || structure_version() == 3)
 			return (bits[0] >> 39) & 0x7;
 		// In later versions this field is not present in the structure and a
 		// fixed value is used.
@@ -101,6 +101,8 @@ mmc_disk_supports_device(device_node* parent)
 		TRACE("SD card found, parent: %p\n", parent);
 	else if (deviceType == CARD_TYPE_SDHC)
 		TRACE("SDHC card found, parent: %p\n", parent);
+	else if (deviceType == CARD_TYPE_MMC || deviceType == CARD_TYPE_MMC_EXTENDED_CAPACITY)
+		TRACE("(e)MMC device found, parent: %p\n", parent);
 	else if (deviceType == CARD_TYPE_SDIO) {
 		// Ignore silently, since it is not mass storage and should be handled by other drivers
 		return 0.0;
