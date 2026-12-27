@@ -3,12 +3,8 @@
 #ifndef NET_FS_INSECURE_CONNECTION_H
 #define NET_FS_INSECURE_CONNECTION_H
 
-#ifdef HAIKU_TARGET_PLATFORM_BEOS
-#	include <socket.h>
-#else
-#	include <netinet/in.h>
-#	include <sys/socket.h>
-#endif
+#include <netinet/in.h>
+#include <sys/socket.h>
 
 #include "AbstractConnection.h"
 

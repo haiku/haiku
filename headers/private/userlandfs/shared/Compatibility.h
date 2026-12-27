@@ -9,13 +9,10 @@
 #include <Errors.h>
 
 
-#ifdef HAIKU_TARGET_PLATFORM_BEOS
-#	define B_BAD_DATA -2147483632L
-#else
-#	ifndef closesocket
-#		define closesocket(fd)	close(fd)
-#	endif
+#ifndef closesocket
+#	define closesocket(fd)	close(fd)
 #endif
+
 
 // a Haiku definition
 #ifndef B_BUFFER_OVERFLOW

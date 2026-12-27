@@ -3,12 +3,9 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-#ifdef HAIKU_TARGET_PLATFORM_BEOS
-#	include <socket.h>
-#else
-#	include <sys/socket.h>
-#	include <unistd.h>
-#endif
+
+#include <sys/socket.h>
+#include <unistd.h>
 
 #include <SupportDefs.h>
 
@@ -27,16 +24,7 @@ void
 safe_closesocket(int32& socketVar)
 {
 	int32 socket = atomic_or(&socketVar, -1);
-#ifdef __HAIKU__
 	close(socket);
-#else
-	if (socket >= 0) {
-#	ifndef HAIKU_TARGET_PLATFORM_BEOS
-		shutdown(socket, SHUTDOWN_BOTH);
-#	endif
-		closesocket(socket);
-	}
-#endif
 }
 
 #endif	// UTILS_H

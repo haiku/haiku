@@ -3,14 +3,9 @@
 #include "ServerManager.h"
 
 #include <errno.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 #include <unistd.h>
-
-#ifdef HAIKU_TARGET_PLATFORM_BEOS
-#	include <socket.h>
-#else
-#	include <netinet/in.h>
-#	include <sys/socket.h>
-#endif
 
 #include <AutoDeleter.h>
 #include <AutoLocker.h>

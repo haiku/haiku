@@ -513,12 +513,6 @@ DeskbarView::_BuildMenu()
 			menu->AddSeparatorItem();
 	}
 
-	// Hack for R5's buggy Query Notification
-	#ifdef HAIKU_TARGET_PLATFORM_BEOS
-		menu->AddItem(new BMenuItem(B_TRANSLATE("Refresh New Mail Count"),
-			new BMessage(MD_REFRESH_QUERY)));
-	#endif
-
 	// The New E-mail query
 
 	if (fNewMessages > 0) {

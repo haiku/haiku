@@ -2,17 +2,12 @@
 
 #include <errno.h>
 #include <netdb.h>
+#include <netinet/in.h>
 #include <new>
 #include <stdio.h>
 #include <string.h>
-
-#ifdef HAIKU_TARGET_PLATFORM_BEOS
-#	include <socket.h>
-#else
-#	include <unistd.h>
-#	include <netinet/in.h>
-#	include <sys/socket.h>
-#endif
+#include <sys/socket.h>
+#include <unistd.h>
 
 #include <AutoDeleter.h>
 #include <AutoLocker.h>
@@ -1176,14 +1171,12 @@ NetFSServer::_Broadcaster()
 	}
 
 	// set the socket broadcast option
-	#ifndef HAIKU_TARGET_PLATFORM_BEOS
-		int soBroadcastValue = 1;
-		if (setsockopt(fBroadcastingSocket, SOL_SOCKET, SO_BROADCAST,
-			&soBroadcastValue, sizeof(soBroadcastValue)) < 0) {
-			WARN("NetFSServer::_Broadcaster(): WARN: Failed to set "
-				"SO_BROADCAST on socket: %s.\n", strerror(errno));
-		}
-	#endif
+	int soBroadcastValue = 1;
+	if (setsockopt(fBroadcastingSocket, SOL_SOCKET, SO_BROADCAST,
+		&soBroadcastValue, sizeof(soBroadcastValue)) < 0) {
+		WARN("NetFSServer::_Broadcaster(): WARN: Failed to set "
+			"SO_BROADCAST on socket: %s.\n", strerror(errno));
+	}
 
 	// prepare the broadcast message
 	BroadcastMessage message;

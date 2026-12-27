@@ -1,14 +1,9 @@
 // InsecureChannel.cpp
 
 #include <errno.h>
-
-#ifdef HAIKU_TARGET_PLATFORM_BEOS
-#	include <socket.h>
-#else
-#	include <unistd.h>
-#	include <netinet/in.h>
-#	include <sys/socket.h>
-#endif
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
 
 #include "Compatibility.h"
 #include "DebugSupport.h"
@@ -30,11 +25,9 @@ InsecureChannel::InsecureChannel(int socket)
 		int dontBlock = 0;
 		setsockopt(fSocket, SOL_SOCKET, SO_NONBLOCK, &dontBlock, sizeof(int));
 
-#ifndef HAIKU_TARGET_PLATFORM_BEOS
-		int txLowWater = 1;
-		setsockopt(fSocket, SOL_SOCKET, SO_SNDLOWAT, &txLowWater, sizeof(int));
-		setsockopt(fSocket, SOL_SOCKET, SO_RCVLOWAT, &txLowWater, sizeof(int));
-#endif
+        int txLowWater = 1;
+        setsockopt(fSocket, SOL_SOCKET, SO_SNDLOWAT, &txLowWater, sizeof(int));
+        setsockopt(fSocket, SOL_SOCKET, SO_RCVLOWAT, &txLowWater, sizeof(int));
 	}
 }
 
