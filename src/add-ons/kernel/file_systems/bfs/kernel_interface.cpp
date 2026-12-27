@@ -381,6 +381,8 @@ bfs_remove_vnode(fs_volume* _volume, fs_vnode* _node, bool reenter)
 	// situations where this does not cause any harm as the block bitmap will
 	// get fixed anyway in this case).
 	if ((inode->Flags() & INODE_DONT_FREE_SPACE) != 0) {
+		if ((inode->Flags() & INODE_DELETED) != 0)
+			volume->RemovedInodes().Remove(inode);
 		delete inode;
 		return B_OK;
 	}
@@ -1095,9 +1097,14 @@ bfs_create_symlink(fs_volume* _volume, fs_vnode* _directory, const char* name,
 		link->SetFileCache(file_cache_create(volume->ID(), link->ID(), 0));
 		link->SetMap(file_map_create(volume->ID(), link->ID(), 0));
 
-		// The following call will have to write the inode back, so
-		// we don't have to do that here...
-		status = link->WriteAt(transaction, 0, (const uint8*)path, &length);
+		if (link->FileCache() == NULL || link->Map() == NULL)
+			status = B_NO_MEMORY;
+
+		if (status == B_OK) {
+			// The following call will have to write the inode back, so
+			// we don't have to do that here...
+			status = link->WriteAt(transaction, 0, (const uint8*)path, &length);
+		}
 	}
 
 	if (status == B_OK)
