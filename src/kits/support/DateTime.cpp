@@ -1448,7 +1448,7 @@ BDateTime::SetTime_t(time_t seconds)
 bool
 BDateTime::operator!=(const BDateTime& dateTime) const
 {
-	return fTime != dateTime.fTime && fDate != dateTime.fDate;
+	return !(*this == dateTime);
 }
 
 
