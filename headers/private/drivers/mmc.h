@@ -94,8 +94,8 @@ typedef struct mmc_bus_interface {
 		// the mmc_bus knows how fast each card can go, and configures the bus
 		// accordingly.
 	status_t (*execute_command)(void* controller, uint8_t command,
-		uint32_t argument, uint32_t* result);
-		// Execute a command with no I/O phase
+		uint32_t argument, uint32_t* result, uint32_t bufferSize, uint8_t* replyBuffer);
+		// Execute a command with an optional I/O phase
 	status_t (*do_io)(void* controller, uint8_t command,
 		IOOperation* operation, bool offsetAsSectors);
 		// Execute a command that involves a data transfer.
@@ -116,8 +116,9 @@ typedef struct mmc_bus_interface {
 typedef struct mmc_device_interface {
 	driver_module_info info;
 	status_t (*execute_command)(device_node* node, void* cookie, uint16_t rca,
-		uint8_t command, uint32_t argument, uint32_t* result);
-		// Execute a command with no I/O phase
+		uint8_t command, uint32_t argument, uint32_t* result, uint32_t bufferSize,
+		uint8_t* replyBuffer);
+		// Execute a command with an optional I/O phase
 	status_t (*do_io)(device_node* controller, void* cookie, uint16_t rca,
 		uint8_t command, IOOperation* operation, bool offsetAsSectors);
 		// Execute a command that involves a data transfer.

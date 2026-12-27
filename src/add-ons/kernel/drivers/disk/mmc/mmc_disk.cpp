@@ -158,7 +158,7 @@ mmc_block_get_geometry(mmc_disk_driver_info* info, device_geometry* geometry)
 	struct mmc_disk_csd csd;
 	TRACE("Get geometry\n");
 	status_t error = info->mmc->execute_command(info->parent, info->parentCookie, 0, SEND_CSD,
-		info->rca << 16, (uint32_t*)&csd);
+		info->rca << 16, (uint32_t*)&csd, 0, nullptr);
 	if (error != B_OK) {
 		TRACE("Could not get CSD! %s\n", strerror(error));
 		return error;
@@ -190,9 +190,9 @@ mmc_block_get_geometry(mmc_disk_driver_info* info, device_geometry* geometry)
 	if (csd.structure_version() < 3) {
 		const uint32 k4BitMode = 2;
 		info->mmc->execute_command(info->parent, info->parentCookie, info->rca,
-			SD_APP_CMD, info->rca << 16, &cardStatus);
+			SD_APP_CMD, info->rca << 16, &cardStatus, 0, nullptr);
 		status = info->mmc->execute_command(info->parent, info->parentCookie, info->rca,
-			SD_SET_BUS_WIDTH, k4BitMode, &cardStatus);
+			SD_SET_BUS_WIDTH, k4BitMode, &cardStatus, 0, nullptr);
 	} else {
 		// TODO according to the eMMC spec, we should first run a test with CMD19 and CMD14 to
 		// determine if the 4-bit (and possibly the 8-bit) bus is wired, and also check if we need
@@ -211,7 +211,7 @@ mmc_block_get_geometry(mmc_disk_driver_info* info, device_geometry* geometry)
 		// The application note A.6.3 just gives the "magic" value to use without details as below:
 		const uint32 k4BitMode = 0x3B70100;
 		status = info->mmc->execute_command(info->parent, info->parentCookie, info->rca,
-			MMC_SWITCH, k4BitMode, &cardStatus);
+			MMC_SWITCH, k4BitMode, &cardStatus, 0, nullptr);
 	}
 
 	TRACE("Card status after switching to 4 bit mode: %08x\n", cardStatus);
@@ -576,15 +576,15 @@ mmc_block_trim(mmc_disk_driver_info* info, fs_trim_data* trimData)
 
 		uint32_t response;
 		result = info->mmc->execute_command(info->parent, info->parentCookie,
-			info->rca, SD_ERASE_WR_BLK_START, offset, &response);
+			info->rca, SD_ERASE_WR_BLK_START, offset, &response, 0, nullptr);
 		if (result != B_OK)
 			break;
 		result = info->mmc->execute_command(info->parent, info->parentCookie,
-			info->rca, SD_ERASE_WR_BLK_END, offset + length, &response);
+			info->rca, SD_ERASE_WR_BLK_END, offset + length, &response, 0, nullptr);
 		if (result != B_OK)
 			break;
 		result = info->mmc->execute_command(info->parent, info->parentCookie,
-			info->rca, SD_ERASE, kEraseModeDiscard, &response);
+			info->rca, SD_ERASE, kEraseModeDiscard, &response, 0, nullptr);
 		if (result != B_OK)
 			break;
 

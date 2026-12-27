@@ -152,7 +152,7 @@ SdhciBus::SdhciBus(struct registers* registers, uint8_t irq)
 	fRegisters->timeout_control.SetDivider(fRegisters->capabilities.TimeoutClockFrequency(), 500);
 
 	// Finally, configure some useful interrupts
-	EnableInterrupts(SDHCI_INT_CMD_CMP | SDHCI_INT_CARD_REM
+	EnableInterrupts(SDHCI_INT_CMD_CMP | SDHCI_INT_CARD_REM | SDHCI_INT_BUF_READ_READY
 		| SDHCI_INT_TRANS_CMP | SDHCI_INT_DATA_TIMEOUT | SDHCI_INT_COMMAND_TIMEOUT);
 
 	// We want to see the other bits in the status register, but not have an
@@ -201,7 +201,8 @@ PartA2, SD Host Controller Simplified Specification, Version 4.20
 §3.7.1.1 The sequence to issue an SD Command
 */
 status_t
-SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response)
+SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response,
+	uint32_t bufferSize, uint8_t* dataBuffer)
 {
 	TRACE("ExecuteCommand(%d, %x)\n", command, argument);
 
@@ -275,7 +276,7 @@ SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response)
 			break;
 		case SD_SEND_IF_COND: // also MMC_SEND_EXT_CSD
 			if (fCardType == CARD_TYPE_MMC || fCardType == CARD_TYPE_MMC_EXTENDED_CAPACITY) {
-				transferMode = TransferMode::kRead | TransferMode::kDmaEnable;
+				transferMode = TransferMode::kRead;
 				replyType = Command::kR1Type | Command::kDataPresent;
 			} else
 				replyType = Command::kR7Type;
@@ -319,12 +320,22 @@ SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response)
 	if (fRegisters->present_state.CommandInhibit())
 		panic("Command line busy at start of execute command\n");
 
+	// The registers should be set in increasing address order according to the SDHCI specification
+	// 1) Set block count for data transfers (note: for DMA transfers this is set in DoIO instead)
+	if (bufferSize > 0) {
+		fRegisters->block_size.ConfigureTransfer(bufferSize, BlockSize::kDmaBoundary4K);
+		fRegisters->block_count = 1;
+	}
+
+	// 2) Set argument
 	fRegisters->argument = argument;
 
+	// 3) Set transfer mode
 	if ((replyType == Command::kR1bType)
 		|| (replyType == (Command::kR1Type | Command::kDataPresent)))
 		fRegisters->transfer_mode = transferMode;
 
+	// 4) Set command, this starts the command execution
 	fRegisters->command.SendCommand(command, replyType);
 
 	// Wait for command response to be available ("command complete" interrupt)
@@ -337,7 +348,9 @@ SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response)
 		} else if (result != B_OK)
 			panic("sdhci: Failed to wait for command complete: %s", strerror(result));
 
-		fInterruptNotifier.Add(&waiter);
+		if (fCommandResult == 0)
+			fInterruptNotifier.Add(&waiter);
+
 		TRACE("Command status: %x\n", fCommandResult);
 		TRACE("real status = %x command line busy: %d\n",
 			fRegisters->interrupt_status,
@@ -405,6 +418,34 @@ SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response)
 			fInterruptNotifier.Add(&waiter);
 		}
 		TRACE("Dataline is released.\n");
+	}
+
+	if ((bufferSize > 0) && ((transferMode & TransferMode::kDmaEnable) == 0)) {
+		// TODO check transfer direction (only read is supported for now)
+		uint32_t* outBuffer = (uint32_t*)dataBuffer;
+		uint32_t i = 0;
+
+		TRACE("Command status: %x\n", fCommandResult);
+
+		do {
+			fInterruptNotifier.Add(&waiter);
+			while (!fRegisters->present_state.BufferReadEnable()) {
+				TRACE("Wait for incoming data...\n");
+				status_t result = waiter.Wait(B_RELATIVE_TIMEOUT, 1000000);
+				if (result == B_TIMED_OUT) {
+					TRACE("Data buffer read ready interrupt did not trigger for a while, "
+					"status %08x, present state %08x\n",
+					fRegisters->interrupt_status, fRegisters->present_state.Bits());
+					fInterruptNotifier.Add(&waiter);
+				} else if (result != B_OK)
+					panic("sdhci: Failed to wait for data buffer read ready: %s", strerror(result));
+			}
+
+			TRACE("Read incoming data...\n");
+			do {
+				outBuffer[i++] = fRegisters->buffer_data_port;
+			} while(fRegisters->present_state.BufferReadEnable() && i < bufferSize / 4);
+		} while (i < bufferSize / 4);
 	}
 
 	ERROR("Command execution %d complete\n", command);
@@ -577,7 +618,7 @@ SdhciBus::DoIO(uint8_t command, IOOperation* operation, bool offsetAsSectors)
 
 		uint32_t response;
 		result = ExecuteCommand(command,
-			offset / (offsetAsSectors ? kBlockSize : 1), &response);
+			offset / (offsetAsSectors ? kBlockSize : 1), &response, 0, nullptr);
 		if (result != B_OK)
 			break;
 
@@ -792,6 +833,17 @@ SdhciBus::HandleInterrupt()
 		TRACE("Command complete interrupt handled\n");
 	}
 
+	if (intmask & SDHCI_INT_BUF_READ_READY) {
+		fCommandResult |= intmask;
+			// Save the status before clearing so the thread can handle it
+
+		fRegisters->interrupt_status = (intmask & SDHCI_INT_BUF_READ_READY);
+
+		// Notify the thread
+		fInterruptNotifier.NotifyAll();
+		TRACE("Data buffer read ready interrupt handled\n");
+	}
+
 	if (intmask & SDHCI_INT_TRANSFER_MASK) {
 		fCommandResult |= intmask;
 		fRegisters->interrupt_status = (intmask & SDHCI_INT_TRANSFER_MASK);
@@ -960,10 +1012,10 @@ set_clock(void* controller, uint32_t kilohertz)
 
 status_t
 execute_command(void* controller, uint8_t command, uint32_t argument,
-	uint32_t* response)
+	uint32_t* response, uint32_t bufferSize, uint8_t* dataBuffer)
 {
 	SdhciBus* bus = (SdhciBus*)controller;
-	return bus->ExecuteCommand(command, argument, response);
+	return bus->ExecuteCommand(command, argument, response, bufferSize, dataBuffer);
 }
 
 

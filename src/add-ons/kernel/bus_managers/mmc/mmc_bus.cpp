@@ -82,12 +82,13 @@ MMCBus::Rescan()
 
 status_t
 MMCBus::ExecuteCommand(uint16_t rca, uint8_t command, uint32_t argument,
-	uint32_t* response)
+	uint32_t* response, uint32_t bufferSize, uint8_t* dataBuffer)
 {
 	status_t status = _ActivateDevice(rca);
 	if (status != B_OK)
 		return status;
-	return fController->execute_command(fCookie, command, argument, response);
+	return fController->execute_command(fCookie, command, argument, response,
+		bufferSize, dataBuffer);
 }
 
 
@@ -134,7 +135,7 @@ MMCBus::_ActivateDevice(uint16_t rca)
 	uint32_t response;
 	status_t result;
 	result = fController->execute_command(fCookie, SELECT_DESELECT_CARD, ((uint32)rca) << 16,
-		&response);
+		&response, 0, nullptr);
 
 	if (result == B_OK)
 		fActiveDevice = rca;

@@ -30,7 +30,7 @@ class SdhciBus {
 			void				EnableInterrupts(uint32_t mask);
 			void				DisableInterrupts();
 			status_t			ExecuteCommand(uint8_t command, uint32_t argument,
-									uint32_t* response);
+									uint32_t* response, uint32_t bufferSize, uint8_t* dataBuffer);
 			int32				HandleInterrupt();
 			status_t			InitCheck();
 			void				Reset();
@@ -140,6 +140,7 @@ class PresentState {
 		uint32_t Bits() { return fBits; }
 
 		bool IsCardInserted() { return fBits & (1 << 16); }
+		bool BufferReadEnable() { return fBits & (1 << 11); }
 		bool CommandInhibit() { return fBits & (1 << 0); }
 		bool DataInhibit() { return fBits & (1 << 1); }
 
@@ -588,7 +589,7 @@ extern void bus_removed(void* bus_cookie);
 
 status_t set_clock(void* controller, uint32_t kilohertz);
 status_t execute_command(void* controller, uint8_t command,
-	uint32_t argument, uint32_t* response);
+	uint32_t argument, uint32_t* response, uint32_t bufferSize, uint8_t* dataBuffer);
 status_t do_io(void* controller, uint8_t command,
 	IOOperation* operation, bool offsetAsSectors);
 void set_scan_semaphore(void* controller, sem_id sem);

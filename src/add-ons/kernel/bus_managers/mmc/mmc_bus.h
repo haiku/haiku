@@ -138,7 +138,8 @@ public:
 				void			Rescan();
 
 				status_t		ExecuteCommand(uint16_t rca, uint8_t command,
-									uint32_t argument, uint32_t* response);
+									uint32_t argument, uint32_t* response,
+									uint32_t bufferSize = 0, uint8_t* dataBuffer = nullptr);
 				status_t		DoIO(uint16_t rca, uint8_t command,
 									IOOperation* operation,
 									bool offsetAsSectors);

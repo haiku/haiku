@@ -79,14 +79,14 @@ mmc_bus_added_device(device_node* parent)
 
 static status_t
 mmc_bus_execute_command(device_node* node, void* cookie, uint16_t rca,
-	uint8_t command, uint32_t argument, uint32_t* result)
+	uint8_t command, uint32_t argument, uint32_t* result, uint32_t bufferSize, uint8_t* dataBuffer)
 {
 	TRACE("In mmc_bus_execute_command\n");
 
 	MMCBus* bus = (MMCBus*)cookie;
 
 	bus->AcquireBus();
-	status_t error = bus->ExecuteCommand(rca, command, argument, result);
+	status_t error = bus->ExecuteCommand(rca, command, argument, result, bufferSize, dataBuffer);
 	bus->ReleaseBus();
 
 	return error;
