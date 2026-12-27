@@ -17,23 +17,29 @@ BLocale::BLocale(const BLanguage* language,
 	:
 	fLock("BLocale")
 {
-	if (conventions != NULL)
-		fConventions = *conventions;
-	else
-		BLocale::Default()->GetFormattingConventions(&fConventions);
-
 	if (language != NULL)
 		fLanguage = *language;
 	else
 		BLocale::Default()->GetLanguage(&fLanguage);
+
+	if (conventions != NULL) {
+		fConventions = *conventions;
+	} else {
+		BLocale::Default()->GetFormattingConventions(&fConventions);
+		BLocale::Default()->GetCollator(&fCollator);
+	}
 }
 
 
 BLocale::BLocale(const BLocale& other)
-	:
-	fConventions(other.fConventions),
-	fLanguage(other.fLanguage)
 {
+	BAutolock locker(other.fLock);
+	if (!locker.IsLocked())
+		return;
+
+	fLanguage = other.fLanguage;
+	fConventions = other.fConventions;
+	fCollator = other.fCollator;
 }
 
 
@@ -57,6 +63,7 @@ BLocale::operator=(const BLocale& other)
 
 	fConventions = other.fConventions;
 	fLanguage = other.fLanguage;
+	fCollator = other.fCollator;
 
 	return *this;
 }
