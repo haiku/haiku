@@ -1505,7 +1505,6 @@ slab_init_post_sem()
 void
 slab_init_post_thread()
 {
-	new(&sMaintenanceQueue) MaintenanceQueue;
 	sMaintenanceCondition.Init(&sMaintenanceQueue, "object cache maintainer");
 
 	thread_id objectCacheResizer = spawn_kernel_thread(object_cache_maintainer,
