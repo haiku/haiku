@@ -1736,6 +1736,9 @@ FUSEVolume::Open(void* _node, int openMode, void** _cookie)
 			NULL);
 	}
 
+	if (_FileSystem()->GetFUSEConfig().direct_io)
+		cookie->direct_io = 1;
+
 	if (S_ISREG(node->type)) {
 		if (cookie->direct_io) {
 			if (node->cacheCount > 0) {
