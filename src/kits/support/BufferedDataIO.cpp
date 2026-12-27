@@ -98,6 +98,9 @@ BBufferedDataIO::Flush()
 		return B_PARTIAL_WRITE;
 	}
 
+	if (bytesWritten < 0)
+		return bytesWritten;
+
 	return B_OK;
 }
 
@@ -107,6 +110,12 @@ BBufferedDataIO::Read(void* buffer, size_t size)
 {
 	if (buffer == NULL)
 		return B_BAD_VALUE;
+
+	if (fDirty) {
+		status_t status = Flush();
+		if (status != B_OK)
+			return status;
+	}
 
 	TRACE("%p::Read(size %lu)\n", this, size);
 
@@ -130,7 +139,13 @@ BBufferedDataIO::Read(void* buffer, size_t size)
 
 	if (size > fBufferSize || fBuffer == NULL) {
 		// request is larger than our buffer, just fill it directly
-		return fStream.Read(buffer, size);
+		ssize_t directRead = fStream.Read(buffer, size);
+		if (directRead < 0) {
+			if (bytesRead > 0)
+				return bytesRead;
+			return directRead;
+		}
+		return bytesRead + directRead;
 	}
 
 	if (size > 0) {
@@ -143,8 +158,11 @@ BBufferedDataIO::Read(void* buffer, size_t size)
 		TRACE("%p: read %" B_PRIuSIZE " bytes from stream\n", this,
 			fBufferSize);
 		ssize_t nextRead = fStream.Read(fBuffer, fBufferSize);
-		if (nextRead < 0)
+		if (nextRead < 0) {
+			if (bytesRead > 0)
+				return bytesRead;
 			return nextRead;
+		}
 
 		fSize = nextRead;
 		TRACE("%p: retrieved %" B_PRIuSIZE " bytes from stream\n", this, fSize);
@@ -201,8 +219,11 @@ BBufferedDataIO::Write(const void* buffer, size_t size)
 
 		if ((fPosition + fSize) == fBufferSize) {
 			status_t status = Flush();
-			if (status != B_OK)
-				return bytesWritten;
+			if (status != B_OK) {
+				if (bytesWritten > 0)
+					return bytesWritten;
+				return status;
+			}
 		}
 	}
 
