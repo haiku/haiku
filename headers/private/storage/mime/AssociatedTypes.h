@@ -49,8 +49,10 @@ private:
 	status_t ProcessType(const char *type);
 	std::string PrepExtension(const char *extension) const;
 
-	std::map<std::string, std::set<std::string> > fFileExtensions;	// mime type => set of associated file extensions
-	std::map<std::string, std::set<std::string> > fAssociatedTypes;	// file extension => set of associated mime types
+private:
+	typedef std::map<std::string, std::set<std::string> > string_set_map;
+	string_set_map fFileExtensions;	// mime type => set of associated file extensions
+	string_set_map fAssociatedTypes;	// file extension => set of associated mime types
 
 private:
 	DatabaseLocation*	fDatabaseLocation;

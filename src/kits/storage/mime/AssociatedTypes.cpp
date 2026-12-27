@@ -83,10 +83,12 @@ AssociatedTypes::GetAssociatedTypes(const char *extension, BMessage *types)
 		types->MakeEmpty();
 
 		// Add the types associated with this extension
-		std::set<std::string> &assTypes = fAssociatedTypes[extStr];
-		std::set<std::string>::const_iterator i;
-		for (i = assTypes.begin(); i != assTypes.end() && !err; i++) {
-			err = types->AddString(kTypesField, i->c_str());
+		string_set_map::const_iterator it = fAssociatedTypes.find(extStr);
+		if (it != fAssociatedTypes.end()) {
+			const std::set<std::string>& assTypes = it->second;
+			std::set<std::string>::const_iterator i;
+			for (i = assTypes.begin(); i != assTypes.end() && !err; i++)
+				err = types->AddString(kTypesField, i->c_str());
 		}
 	}
 	return err;
@@ -133,11 +135,15 @@ AssociatedTypes::GuessMimeType(const char *filename, BString *result)
 			/*! \todo I'm just grabbing the first item in the set here. Should we perhaps
 				do something different?
 			*/
-			std::set<std::string> &types = fAssociatedTypes[extension];
-			std::set<std::string>::const_iterator i = types.begin();
-			if (i != types.end())
-				result->SetTo(i->c_str());
-			else
+			string_set_map::const_iterator it = fAssociatedTypes.find(extension);
+			if (it != fAssociatedTypes.end()) {
+				const std::set<std::string>& types = it->second;
+				std::set<std::string>::const_iterator i = types.begin();
+				if (i != types.end())
+					result->SetTo(i->c_str());
+				else
+					err = kMimeGuessFailureError;
+			} else
 				err = kMimeGuessFailureError;
 		} else {
 			err = kMimeGuessFailureError;

@@ -86,23 +86,30 @@ SupportingApps::GetSupportingApps(const char *type, BMessage *apps)
 
 	if (mime.IsSupertypeOnly()) {
 		// Add the apps that support this supertype (plus their count)
-		std::set<std::string> &superApps = fSupportingApps[typeString.String()];
+		string_set_map::const_iterator it = fSupportingApps.find(typeString.String());
 		int32 count = 0;
-		std::set<std::string>::const_iterator i;
-		for (i = superApps.begin(); i != superApps.end() && status == B_OK; i++) {
-			status = apps->AddString(kApplicationsField, (*i).c_str());
-			count++;
+		if (it != fSupportingApps.end()) {
+			const std::set<std::string> &superApps = it->second;
+			std::set<std::string>::const_iterator i;
+			for (i = superApps.begin(); i != superApps.end() && status == B_OK; i++) {
+				status = apps->AddString(kApplicationsField, (*i).c_str());
+				count++;
+			}
 		}
 		if (status == B_OK)
 			status = apps->AddInt32(kSupportingAppsSuperCountField, count);
 	} else {
 		// Add the apps that support this subtype (plus their count)
-		std::set<std::string> &subApps = fSupportingApps[typeString.String()];
+		string_set_map::const_iterator it = fSupportingApps.find(typeString.String());
 		int32 count = 0;
-		std::set<std::string>::const_iterator i;
-		for (i = subApps.begin(); i != subApps.end() && status == B_OK; i++) {
-			status = apps->AddString(kApplicationsField, (*i).c_str());
-			count++;
+		std::set<std::string> subApps;
+		if (it != fSupportingApps.end()) {
+			subApps = it->second;
+			std::set<std::string>::const_iterator i;
+			for (i = subApps.begin(); i != subApps.end() && status == B_OK; i++) {
+				status = apps->AddString(kApplicationsField, (*i).c_str());
+				count++;
+			}
 		}
 		if (status == B_OK)
 			status = apps->AddInt32(kSupportingAppsSubCountField, count);
@@ -114,12 +121,16 @@ SupportingApps::GetSupportingApps(const char *type, BMessage *apps)
 		if (status == B_OK)
 			status = superMime.InitCheck();
 		if (status == B_OK) {
-			std::set<std::string> &superApps = fSupportingApps[superMime.Type()];
+			string_set_map::const_iterator it = fSupportingApps.find(superMime.Type());
 			count = 0;
-			for (i = superApps.begin(); i != superApps.end() && status == B_OK; i++) {
-				if (subApps.find(*i) == subApps.end()) {
-					status = apps->AddString(kApplicationsField, (*i).c_str());
-					count++;
+			if (it != fSupportingApps.end()) {
+				const std::set<std::string> &superApps = it->second;
+				std::set<std::string>::const_iterator i;
+				for (i = superApps.begin(); i != superApps.end() && status == B_OK; i++) {
+					if (subApps.find(*i) == subApps.end()) {
+						status = apps->AddString(kApplicationsField, (*i).c_str());
+						count++;
+					}
 				}
 			}
 			if (status == B_OK)

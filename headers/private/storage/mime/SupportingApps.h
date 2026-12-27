@@ -41,9 +41,11 @@ private:
 
 	status_t BuildSupportingAppsTable();
 
-	std::map<std::string, std::set<std::string> > fSupportedTypes;	// app sig => set of supported types
-	std::map<std::string, std::set<std::string> > fSupportingApps;	// mime type => set of supporting apps
-	std::map<std::string, std::set<std::string> > fStrandedTypes;	// app sig => set of no longer supported types for whom the
+private:
+	typedef std::map<std::string, std::set<std::string> > string_set_map;
+	string_set_map fSupportedTypes;	// app sig => set of supported types
+	string_set_map fSupportingApps;	// mime type => set of supporting apps
+	string_set_map fStrandedTypes;	// app sig => set of no longer supported types for whom the
 																	//            given app is still listed as a supporting app
 
 private:
