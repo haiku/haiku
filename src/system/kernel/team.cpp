@@ -4019,7 +4019,7 @@ _user_exec(const char* userPath, const char* const* userFlatArgs,
 		return B_BAD_ADDRESS;
 
 	// copy and relocate the flat arguments
-	char** flatArgs;
+	char** flatArgs = NULL;
 	status_t error = copy_user_process_args(userFlatArgs, flatArgsSize,
 		argCount, envCount, flatArgs);
 
