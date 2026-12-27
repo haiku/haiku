@@ -1547,11 +1547,14 @@ free_unused_vnodes()
 
 
 static void
-vnode_low_resource_handler(void* /*data*/, uint32 resources, int32 level)
+vnode_low_resource_handler(void* /*data*/, uint32, int32)
 {
 	TRACE(("vnode_low_resource_handler(level = %" B_PRId32 ")\n", level));
 
-	free_unused_vnodes(level);
+	// In order to not block the low resource manager, we don't free
+	// unused vnodes here, but notify the undertaker to do so.
+	atomic_add(&sFreeUnusedVnodes, 1);
+	sVnodeUndertakerCondition.NotifyAll();
 }
 
 
