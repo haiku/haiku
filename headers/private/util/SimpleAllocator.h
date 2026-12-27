@@ -232,19 +232,26 @@ public:
 	{
 		if (size == 0)
 			return NULL;
+		if (alignment <= Alignment)
+			alignment = 0;
 
 		// align the size requirement to an Alignment bytes boundary
 		if (size < sizeof(FreeChunkData))
 			size = sizeof(FreeChunkData);
 		size = Align(size);
 
-		if (alignment <= Alignment)
-			alignment = 0;
+		// For aligned chunks, we'll need space for another free
+		// chunk before the alignment.
+		const uint32 alignedFreeChunkSize = Align(sizeof(FreeChunk));
 
-		if ((size + alignment) > fAvailable)
+		size_t neededSize = size;
+		if (alignment != 0)
+			size += alignment + alignedFreeChunkSize;
+
+		if (neededSize > fAvailable)
 			return NULL;
 
-		FreeChunk* chunk = fFreeChunkTree.FindClosest(FreeChunkKey(size + alignment),
+		FreeChunk* chunk = fFreeChunkTree.FindClosest(FreeChunkKey(neededSize),
 			true, true);
 		if (chunk == NULL) {
 			// could not find a free chunk as large as needed
@@ -256,7 +263,6 @@ public:
 
 		void* allocated = chunk->AllocatedAddress();
 
-		const uint32 alignedFreeChunkSize = Align(sizeof(FreeChunk));
 		uint32 offsetToAligned = 0;
 		if (alignment != 0)
 			offsetToAligned = alignment - ((addr_t)allocated % alignment);
