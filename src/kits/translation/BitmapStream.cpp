@@ -1,5 +1,5 @@
 /*
- * Copyright 2002-2011, Haiku, Inc.
+ * Copyright 2002-2026, Haiku, Inc.
  * Distributed under the terms of the MIT License.
  *
  * Authors:
@@ -39,8 +39,7 @@ BBitmapStream::BBitmapStream(BBitmap* bitmap)
 		fHeader.bounds = fBitmap->Bounds();
 		fHeader.rowBytes = fBitmap->BytesPerRow();
 		fHeader.colors = fBitmap->ColorSpace();
-		fHeader.dataSize = static_cast<uint32>
-			((fHeader.bounds.Height() + 1) * fHeader.rowBytes);
+		fHeader.dataSize = fBitmap->BitsLength();
 		fSize = sizeof(TranslatorBitmap) + fHeader.dataSize;
 
 		if (B_HOST_IS_BENDIAN)
