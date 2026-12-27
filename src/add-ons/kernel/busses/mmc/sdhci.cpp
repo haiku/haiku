@@ -25,11 +25,11 @@
 #include "sdhci.h"
 
 
-#define TRACE_SDHCI
+//#define TRACE_SDHCI
 #ifdef TRACE_SDHCI
 #	define TRACE(x...) dprintf("\33[33msdhci:\33[0m " x)
 #else
-#	define TRACE(x...) ;
+#	define TRACE(x...)
 #endif
 #define TRACE_ALWAYS(x...)	dprintf("\33[33msdhci:\33[0m " x)
 #define ERROR(x...)			dprintf("\33[33msdhci:\33[0m " x)
@@ -448,7 +448,7 @@ SdhciBus::ExecuteCommand(uint8_t command, uint32_t argument, uint32_t* response,
 		} while (i < bufferSize / 4);
 	}
 
-	ERROR("Command execution %d complete\n", command);
+	TRACE("Command execution %d complete\n", command);
 	return B_OK;
 }
 
@@ -519,8 +519,9 @@ SdhciBus::SetClock(int kilohertz, bool allowAuto)
 status_t
 SdhciBus::DoIO(uint8_t command, IOOperation* operation, bool offsetAsSectors)
 {
+#ifdef TRACE_SDHCI
 	bool isWrite = operation->IsWrite();
-
+#endif
 	static const uint32 kBlockSize = 512;
 	off_t offset = operation->Offset();
 	generic_size_t length = operation->Length();
