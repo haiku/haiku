@@ -2474,15 +2474,17 @@ ServerApp::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 				status = font.GetGlyphShapes(charArray, numChars, shapes);
 				if (status == B_OK) {
 					fLink.StartMessage(B_OK);
-					for (int32 i = 0; i < numChars; i++) {
-						fLink.AttachShape(*shapes[i]);
+					for (int32 i = 0; i < numChars && status == B_OK; i++) {
+						status = fLink.AttachShape(*shapes[i]);
 						delete shapes[i];
 					}
 				}
 			}
 
-			if (status != B_OK)
+			if (status != B_OK) {
+				fLink.CancelMessage();
 				fLink.StartMessage(status);
+			}
 
 			fLink.Flush();
 			break;
