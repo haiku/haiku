@@ -1084,15 +1084,17 @@ object_cache_low_memory(void* dummy, uint32 resources, int32 level)
 		maintenanceLocker.Lock();
 
 		if (cache->maintenance_delete) {
+			maintenanceLocker.Unlock();
 			delete_object_cache_internal(cache);
 			continue;
 		}
 
 		cache->maintenance_in_progress = false;
 
-		if (cache->maintenance_resize)
+		if (cache->maintenance_resize) {
 			sMaintenanceQueue.Add(cache);
-		else
+			sMaintenanceCondition.NotifyAll();
+		} else
 			cache->maintenance_pending = false;
 	} while (cache != firstCache);
 }
