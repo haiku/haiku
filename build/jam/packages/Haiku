@@ -144,6 +144,7 @@ AddNewDriversToPackage gpio : [ FFilterByBuildFeatures
 		amd_gpio
 		chv_gpio
 		glk_gpio
+		intel_platform_gpio
 		pch_gpio
 	}@ # x86,x86_64
 ] ;
