@@ -49,6 +49,7 @@ BMergedDirectory::Init()
 {
 	delete fVisitedEntries;
 	fDirectories.MakeEmpty(true);
+	fDirectoryIndex = 0;
 
 	fVisitedEntries = new(std::nothrow) EntryNameSet;
 	return fVisitedEntries != NULL ? B_OK : B_NO_MEMORY;
