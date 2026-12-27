@@ -23,6 +23,8 @@
 #include <Path.h>
 #include <SymLink.h>
 
+#include <AutoDeleter.h>
+
 #include <syscalls.h>
 #include <umask.h>
 
@@ -190,9 +192,11 @@ BDirectory::SetTo(const BDirectory* dir, const char* path)
 	}
 
 	int dirFD = dir->fDirFd;
+	FileDescriptorCloser fdCloser;
 	if (dir == this) {
-		// prevent that our file descriptor goes away in _SetTo()
+		// prevent our file descriptor going away in _SetTo()
 		fDirFd = -1;
+		fdCloser.SetTo(dirFD);
 	}
 
 	// open node
@@ -206,11 +210,6 @@ BDirectory::SetTo(const BDirectory* dir, const char* path)
 		status_t error = fDirFd;
 		Unset();
 		return (fCStatus = error);
-	}
-
-	if (dir == this) {
-		// cleanup after _SetTo()
-		_kern_close(dirFD);
 	}
 
 	// set close on exec flag on dir FD
