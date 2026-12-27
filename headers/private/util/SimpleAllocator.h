@@ -246,7 +246,7 @@ public:
 
 		size_t neededSize = size;
 		if (alignment != 0)
-			size += alignment + alignedFreeChunkSize;
+			neededSize += alignment + alignedFreeChunkSize;
 
 		if (neededSize > fAvailable)
 			return NULL;
