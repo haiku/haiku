@@ -599,10 +599,10 @@ compute_area_page_commitment(VMArea* area)
 
 	if (area->page_protections == NULL) {
 		if ((area->protection & commitProtection) != 0)
-			return area->Size();
+			return area->Size() / B_PAGE_SIZE;
 
 		// TODO: We should also include pages in the store here!
-		return area->cache->page_count * B_PAGE_SIZE;
+		return area->cache->page_count;
 	}
 
 	const size_t bytes = area_page_protections_size(area->Size());
