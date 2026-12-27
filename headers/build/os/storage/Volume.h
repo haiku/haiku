@@ -20,10 +20,6 @@
 #include <StorageDefs.h>
 #include <SupportDefs.h>
 
-#ifdef USE_OPENBEOS_NAMESPACE
-namespace OpenBeOS {
-#endif
-
 class BDirectory;
 class BBitmap;
 
@@ -61,8 +57,5 @@ private:
 	int32		_reserved[8];
 };
 
-#ifdef USE_OPENBEOS_NAMESPACE
-}	// namespace OpenBeOS
-#endif
 
 #endif	// _VOLUME_H

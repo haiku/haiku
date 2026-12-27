@@ -19,9 +19,6 @@
 #include <File.h>
 #include <Entry.h>
 
-#ifdef USE_OPENBEOS_NAMESPACE
-namespace OpenBeOS {
-#endif // USE_OPENBEOS_NAMESPACE
 
 class BBitmap;
 class BResources;
@@ -81,10 +78,6 @@ private:
 	uint32 _reserved[2]; //< FBC
 	status_t fCStatus; //< The status to return from InitCheck
 };
-
-#ifdef USE_OPENBEOS_NAMESPACE
-}
-#endif // USE_OPENBEOS_NAMESPACE
 
 #endif // _NODE_INFO_H
 

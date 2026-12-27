@@ -21,11 +21,6 @@
 extern mode_t __gUmask;
 	// declared in sys/umask.c
 
-
-#ifdef USE_OPENBEOS_NAMESPACE
-namespace OpenBeOS {
-#endif
-
 // constructor
 //! Creates an uninitialized BFile.
 BFile::BFile()
@@ -525,9 +520,4 @@ BFile::close_fd()
 {
 	BNode::close_fd();
 }
-
-
-#ifdef USE_OPENBEOS_NAMESPACE
-};		// namespace OpenBeOS
-#endif
 

@@ -24,11 +24,6 @@ static const char kBootVolumePath[] = "/boot";
 using namespace std;
 
 
-#ifdef USE_OPENBEOS_NAMESPACE
-namespace OpenBeOS {
-#endif
-
-
 BVolumeRoster::BVolumeRoster()
 	: fCookie(0),
 	  fTarget(NULL)
@@ -138,8 +133,3 @@ BVolumeRoster::Messenger() const
 // FBC
 void BVolumeRoster::_SeveredVRoster1() {}
 void BVolumeRoster::_SeveredVRoster2() {}
-
-
-#ifdef USE_OPENBEOS_NAMESPACE
-}
-#endif

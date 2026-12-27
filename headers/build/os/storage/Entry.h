@@ -15,9 +15,6 @@
 
 #include <Statable.h>
 
-#ifdef USE_OPENBEOS_NAMESPACE
-namespace OpenBeOS {
-#endif
 
 class	BDirectory;
 class	BPath;
@@ -119,9 +116,5 @@ private:
 status_t get_ref_for_path(const char *path, entry_ref *ref);
 bool operator<(const entry_ref &a, const entry_ref &b);
 
-
-#ifdef USE_OPENBEOS_NAMESPACE
-};		// namespace OpenBeOS
-#endif
 
 #endif	// _ENTRY_H
