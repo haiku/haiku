@@ -209,6 +209,9 @@ BClipboard::Commit(bool failIfChanged)
 		&& message.AddBool("fail if changed", failIfChanged) == B_OK)
 		status = fClipHandler.SendMessage(&message, &reply);
 
+	if (status == B_OK)
+		status = reply.GetInt32("result", B_ERROR);
+
 	if (status == B_OK) {
 		int32 count;
 		if (reply.FindInt32("count", &count) == B_OK)
