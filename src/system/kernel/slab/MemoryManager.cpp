@@ -577,7 +577,7 @@ MemoryManager::Allocate(ObjectCache* cache, uint32 flags, void*& _pages)
 	addr_t chunkAddress = _ChunkAddress(metaChunk, chunk);
 
 	locker.Unlock();
-	error = _MapChunk(area->vmArea, chunkAddress, chunkSize, 0, flags);
+	error = _MapChunk(area->vmArea, chunkAddress, chunkSize, flags);
 	locker.Lock();
 	if (error != B_OK) {
 		// something failed -- free the chunk
@@ -697,7 +697,7 @@ MemoryManager::AllocateRaw(size_t size, uint32 flags, void*& _pages)
 	addr_t chunkAddress = _ChunkAddress(metaChunk, chunk);
 
 	locker.Unlock();
-	error = _MapChunk(area->vmArea, chunkAddress, size, 0, flags);
+	error = _MapChunk(area->vmArea, chunkAddress, size, flags);
 	locker.Lock();
 	if (error != B_OK) {
 		// something failed -- free the chunks
@@ -1330,7 +1330,7 @@ MemoryManager::_AllocateArea(uint32 flags, Area*& _area)
 
 	mutex_unlock(&sLock);
 
-	size_t pagesNeededToMap = 0;
+	size_t reservedMemory = 0;
 	void* areaBase;
 	Area* area;
 	VMArea* vmArea = NULL;
@@ -1350,16 +1350,11 @@ MemoryManager::_AllocateArea(uint32 flags, Area*& _area)
 		area = _AreaForAddress((addr_t)areaBase);
 
 		// map the memory for the administrative structure
-		VMAddressSpace* addressSpace = VMAddressSpace::Kernel();
-		VMTranslationMap* translationMap = addressSpace->TranslationMap();
-
-		pagesNeededToMap = translationMap->MaxPagesNeededToMap(
-			(addr_t)area, (addr_t)areaBase + SLAB_AREA_SIZE - 1);
+		reservedMemory = kAreaAdminSize;
 
 		vmArea = VMAreas::Lookup(areaID);
 		vmArea->protection = B_KERNEL_READ_AREA | B_KERNEL_WRITE_AREA;
-		status_t error = _MapChunk(vmArea, (addr_t)area, kAreaAdminSize,
-			pagesNeededToMap, flags);
+		status_t error = _MapChunk(vmArea, (addr_t)area, reservedMemory, flags);
 		if (error != B_OK) {
 			delete_area(areaID);
 			mutex_lock(&sLock);
@@ -1385,7 +1380,7 @@ MemoryManager::_AllocateArea(uint32 flags, Area*& _area)
 
 	// init the area structure
 	area->vmArea = vmArea;
-	area->reserved_memory_for_mapping = pagesNeededToMap * B_PAGE_SIZE;
+	area->reserved_memory_for_mapping = reservedMemory;
 	area->usedMetaChunkCount = 0;
 	area->fullyMapped = vmArea == NULL;
 
@@ -1483,8 +1478,7 @@ MemoryManager::_PopFreeArea()
 
 
 /*static*/ status_t
-MemoryManager::_MapChunk(VMArea* vmArea, addr_t address, size_t size,
-	size_t reserveAdditionalMemory, uint32 flags)
+MemoryManager::_MapChunk(VMArea* vmArea, addr_t address, size_t size, uint32 flags)
 {
 	TRACE("MemoryManager::_MapChunk(%p, %#" B_PRIxADDR ", %#" B_PRIxSIZE
 		")\n", vmArea, address, size);
@@ -1502,7 +1496,6 @@ MemoryManager::_MapChunk(VMArea* vmArea, addr_t address, size_t size,
 	// reserve memory for the chunk
 	int priority = (flags & CACHE_PRIORITY_VIP) != 0
 		? VM_PRIORITY_VIP : VM_PRIORITY_SYSTEM;
-	size_t reservedMemory = size + reserveAdditionalMemory;
 	status_t error = vm_try_reserve_memory(size, priority,
 		(flags & CACHE_DONT_WAIT_FOR_MEMORY) != 0 ? 0 : 1000000);
 	if (error != B_OK)
@@ -1514,7 +1507,7 @@ MemoryManager::_MapChunk(VMArea* vmArea, addr_t address, size_t size,
 	vm_page_reservation reservation;
 	if ((flags & CACHE_DONT_WAIT_FOR_MEMORY) != 0) {
 		if (!vm_page_try_reserve_pages(&reservation, reservedPages, priority)) {
-			vm_unreserve_memory(reservedMemory);
+			vm_unreserve_memory(size);
 			return B_WOULD_BLOCK;
 		}
 	} else

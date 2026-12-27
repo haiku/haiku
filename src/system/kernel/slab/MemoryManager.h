@@ -171,8 +171,7 @@ private:
 									uint32 flags);
 
 	static	status_t			_MapChunk(VMArea* vmArea, addr_t address,
-									size_t size, size_t reserveAdditionalMemory,
-									uint32 flags);
+									size_t size, uint32 flags);
 	static	status_t			_UnmapChunk(VMArea* vmArea, addr_t address,
 									size_t size, uint32 flags);
 
