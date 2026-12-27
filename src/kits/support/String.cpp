@@ -1755,7 +1755,7 @@ BString::IReplace(const char* replaceThis, const char* withThis,
 	int32 maxReplaceCount, int32 fromOffset)
 {
 	if (replaceThis == NULL || maxReplaceCount <= 0
-		|| FindFirst(replaceThis) < 0)
+		|| IFindFirst(replaceThis) < 0)
 		return *this;
 
 	if (_MakeWritable() != B_OK)
@@ -2402,9 +2402,12 @@ BString::_OpenAtBy(int32 offset, int32 length)
 	if (_MakeWritable() != B_OK)
 		return NULL;
 
+	if (_Resize(oldLength + length) == NULL)
+		return NULL;
+
 	memmove(fPrivateData + offset + length, fPrivateData + offset,
 		oldLength - offset);
-	return _Resize(oldLength + length);
+	return fPrivateData;
 }
 
 
@@ -2678,7 +2681,7 @@ BString::_ReplaceAtPositions(const PosVect* positions, int32 searchLength,
 	int32 length = Length();
 	uint32 count = positions->CountItems();
 	int32 newLength = length + count * (withLength - searchLength);
-	if (!newLength) {
+	if (newLength == 0) {
 		_Resize(0);
 		return;
 	}
