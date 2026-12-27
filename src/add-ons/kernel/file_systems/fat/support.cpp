@@ -1366,7 +1366,7 @@ sync_clusters(vnode* bsdNode)
 	} else {
 		status_t fatStatus = B_OK;
 		while ((IS_DATA_CLUSTER(cluster)) && status == B_OK && fatStatus == B_OK) {
-			off_t cachedBlock = BLOCK_TO_SECTOR(fatVolume, cntobn(fatVolume, cluster));
+			off_t cachedBlock = BLOCK_TO_SECTOR(fatVolume, cntobn(fatVolume, (off_t)cluster));
 				// changed from de_cn2bn
 			status = block_cache_sync_etc(bsdVolume->mnt_cache, cachedBlock,
 				SECTORS_PER_CLUSTER(fatVolume));
@@ -1405,7 +1405,7 @@ discard_clusters(vnode* bsdNode, off_t newLength)
 	}
 
 	while ((IS_DATA_CLUSTER(cluster)) && status == B_OK) {
-		off_t cachedBlock = BLOCK_TO_SECTOR(fatVolume, cntobn(fatVolume, cluster));
+		off_t cachedBlock = BLOCK_TO_SECTOR(fatVolume, cntobn(fatVolume, (off_t)cluster));
 		block_cache_discard(bsdVolume->mnt_cache, cachedBlock, SECTORS_PER_CLUSTER(fatVolume));
 		status = B_FROM_POSIX_ERROR(fatentry(FAT_GET, fatVolume, cluster, &cluster, 0));
 	}
