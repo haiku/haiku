@@ -246,15 +246,20 @@ i2c_elan_support(device_node *parent)
 	}
 
 	const char *name = nullptr;
-	if (sDeviceManager->get_attr_string(parent, ACPI_DEVICE_HID_ITEM, &name,
-					    false) == B_OK && is_elan_name(name)) {
-		TRACE("i2c_elan_support found an elan i2c device\n");
+	if (sDeviceManager->get_attr_string(parent, ACPI_DEVICE_CID_ITEM, &name,
+			false) == B_OK && is_elan_name(name)) {
+		TRACE("i2c_elan_support found a compatible elan i2c device\n");
 		return 0.6;
 	}
 
-	if (sDeviceManager->get_attr_string(parent, ACPI_DEVICE_CID_ITEM, &name,
-		false) == B_OK && is_elan_name(name)) {
-		TRACE("i2c_elan_support found a compatible elan i2c device\n");
+	if (name != NULL && strcmp(name, "PNP0C50") == 0) {
+		// Uses i2c_hid instead
+		return 0.0;
+	}
+
+	if (sDeviceManager->get_attr_string(parent, ACPI_DEVICE_HID_ITEM, &name,
+			false) == B_OK && is_elan_name(name)) {
+		TRACE("i2c_elan_support found an elan i2c device\n");
 		return 0.6;
 	}
 
