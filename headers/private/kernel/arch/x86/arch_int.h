@@ -34,7 +34,7 @@ arch_int_disable_interrupts_inline(void)
 
 	asm volatile("pushf;\n"
 		"pop %0;\n"
-		"cli" : "=g" (flags));
+		"cli" : "=g" (flags) : : "memory");
 	return (flags & 0x200) != 0;
 }
 
@@ -53,7 +53,7 @@ arch_int_are_interrupts_enabled_inline(void)
 	size_t flags;
 
 	asm volatile("pushf;\n"
-		"pop %0;\n" : "=g" (flags));
+		"pop %0;\n" : "=g" (flags) : : "memory");
 	return (flags & 0x200) != 0;
 }
 
