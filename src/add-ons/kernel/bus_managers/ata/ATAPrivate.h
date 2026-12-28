@@ -335,6 +335,7 @@ private:
 			uint32				fSGElementsLeft;
 			const physical_entry *fCurrentSGElement;
 			uint32				fCurrentSGOffset;
+
 			bool				fHasOddByte;
 			uint8				fOddByte;
 };

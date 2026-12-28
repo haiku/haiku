@@ -97,7 +97,11 @@ ATARequest::Start(scsi_ccb *ccb)
 	fCCB = ccb;
 	fStatus = SCSI_REQ_CMP;
 	fCCB->device_status = SCSI_STATUS_GOOD;
+	fTimeout = 0;
+	fBytesLeft = 0;
 	fIsWrite = false;
+	fUseDMA = false;
+	fHasOddByte = false;
 	return B_OK;
 }
 
