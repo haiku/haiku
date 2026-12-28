@@ -22,10 +22,12 @@ BBufferIO::BBufferIO(BPositionIO* stream, size_t bufferSize, bool ownsStream)
 	fBufferUsed(0),
 	fBufferIsDirty(false),
 	fOwnsStream(ownsStream)
-
 {
 	fBufferSize = max_c(bufferSize, 512);
-	fPosition = stream->Position();
+	if (stream != NULL)
+		fPosition = stream->Position();
+	else
+		fPosition = -1;
 
 	// What can we do if this malloc fails ?
 	// I think R5 uses new, but doesn't catch the thrown exception
@@ -39,7 +41,7 @@ BBufferIO::~BBufferIO()
 {
 	if (fBufferIsDirty) {
 		// Write pending changes to the stream
-		Flush();
+		BBufferIO::Flush();
 	}
 
 	free(fBuffer);
