@@ -103,19 +103,20 @@ public:
 	bool Add(int32 pos)
 	{
 		if (fBuffer == NULL || fSize == fBufferSize) {
+			int32 newBufferSize = fBufferSize;
 			if (fBuffer != NULL)
-				fBufferSize *= 2;
+				newBufferSize *= 2;
 
 			int32* newBuffer =
-				(int32*)realloc(fBuffer, fBufferSize * sizeof(int32));
+				(int32*)realloc(fBuffer, newBufferSize * sizeof(int32));
 			if (newBuffer == NULL)
 				return false;
 
 			fBuffer = newBuffer;
+			fBufferSize = newBufferSize;
 		}
 
 		fBuffer[fSize++] = pos;
-
 		return true;
 	}
 
@@ -2268,10 +2269,10 @@ BString::_MakeWritable()
 	if (atomic_get(&_ReferenceCount()) > 1) {
 		// It might be shared, and this requires special treatment
 		char* newData = _Clone(fPrivateData, Length());
-		_ReleasePrivateData();
 		if (newData == NULL)
 			return B_NO_MEMORY;
 
+		_ReleasePrivateData();
 		fPrivateData = newData;
 	}
 
@@ -2588,11 +2589,16 @@ BString::_DoCharacterEscape(const char* string, const char* setOfCharsToEscape,
 	int32 pos;
 	for (int32 offset = 0; offset < length; offset += pos + 1) {
 		pos = strcspn(fPrivateData + offset, setOfCharsToEscape);
-		if (pos < length - offset && !positions.Add(offset + pos))
+		if (pos < length - offset && !positions.Add(offset + pos)) {
+			_Resize(0);
 			return *this;
+		}
 	}
 
 	uint32 count = positions.CountItems();
+	if (count == 0)
+		return *this;
+
 	int32 newLength = length + count;
 	if (!newLength) {
 		_Resize(0);
@@ -2600,31 +2606,34 @@ BString::_DoCharacterEscape(const char* string, const char* setOfCharsToEscape,
 	}
 
 	char* newData = _Allocate(newLength);
-	if (newData) {
-		char* oldString = fPrivateData;
-		char* newString = newData;
-		int32 lastPos = 0;
-
-		for (uint32 i = 0; i < count; ++i) {
-			pos = positions.ItemAt(i);
-			length = pos - lastPos;
-			if (length > 0) {
-				memcpy(newString, oldString, length);
-				oldString += length;
-				newString += length;
-			}
-			*newString++ = escapeChar;
-			*newString++ = *oldString++;
-			lastPos = pos + 1;
-		}
-
-		length = Length() + 1 - lastPos;
-		if (length > 0)
-			memcpy(newString, oldString, length);
-
-		_FreePrivateData();
-		fPrivateData = newData;
+	if (newData == NULL) {
+		_Resize(0);
+		return *this;
 	}
+
+	char* oldString = fPrivateData;
+	char* newString = newData;
+	int32 lastPos = 0;
+
+	for (uint32 i = 0; i < count; ++i) {
+		pos = positions.ItemAt(i);
+		length = pos - lastPos;
+		if (length > 0) {
+			memcpy(newString, oldString, length);
+			oldString += length;
+			newString += length;
+		}
+		*newString++ = escapeChar;
+		*newString++ = *oldString++;
+		lastPos = pos + 1;
+	}
+
+	length = Length() + 1 - lastPos;
+	if (length > 0)
+		memcpy(newString, oldString, length);
+
+	_FreePrivateData();
+	fPrivateData = newData;
 	return *this;
 }
 
@@ -2666,7 +2675,8 @@ BString::_DoReplace(const char* findThis, const char* replaceWith,
 	for (int32 srcPos = 0; maxReplaceCount > 0
 		&& (srcPos = (this->*findMethod)(findThis, lastSrcPos, findLen)) >= 0;
 			maxReplaceCount--) {
-		positions.Add(srcPos);
+		if (!positions.Add(srcPos))
+			return *this;
 		lastSrcPos = srcPos + findLen;
 	}
 	_ReplaceAtPositions(&positions, findLen, replaceWith, replaceLen);
