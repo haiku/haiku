@@ -5,8 +5,10 @@
 #ifndef	_SUPPORT_STACKORHEAPARRAY_H
 #define	_SUPPORT_STACKORHEAPARRAY_H
 
+
 #include <cstddef>
 #include <new>
+
 
 template <typename Type, int StackSize>
 class BStackOrHeapArray {
@@ -36,8 +38,13 @@ public:
 	}
 
 private:
+	BStackOrHeapArray(const BStackOrHeapArray&);
+	BStackOrHeapArray& operator=(const BStackOrHeapArray&);
+
+private:
 	Type	fStackData[StackSize];
 	Type*	fData;
 };
+
 
 #endif
