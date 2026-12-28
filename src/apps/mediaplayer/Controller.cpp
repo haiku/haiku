@@ -130,6 +130,7 @@ Controller::Controller()
 	fCurrentFrame(0),
 	fDuration(0),
 	fVideoFrameRate(25.0),
+	fVideoRotation(0),
 
 	fPendingSeekRequests(0),
 	fSeekFrame(-1),
@@ -276,6 +277,7 @@ Controller::SetTo(const PlaylistItemRef& item)
 	fCurrentFrame = 0;
 	fDuration = 0;
 	fVideoFrameRate = 25.0;
+	fVideoRotation = 0;
 
 	fPendingSeekRequests = 0;
 	fSeekFrame = -1;
@@ -321,7 +323,9 @@ Controller::SetTo(const PlaylistItemRef& item)
 		fVideoView->DisableOverlay();
 
 	// get video properties (if there is video at all)
-	bool useOverlays = fVideoView ? fVideoView->UseOverlays() : true;
+	// can't use hardware overlays if video has to be rotated
+	bool useOverlays = (fVideoView ? fVideoView->UseOverlays() : true)
+		&& fVideoRotation == 0;
 
 	int width;
 	int height;
@@ -434,6 +438,14 @@ Controller::GetSize(int *width, int *height, int* _widthAspect,
 
 
 int
+Controller::VideoRotation()
+{
+	BAutolock _(this);
+	return fVideoRotation;
+}
+
+
+int
 Controller::AudioTrackCount()
 {
 	BAutolock _(this);
@@ -538,6 +550,17 @@ Controller::SelectVideoTrack(int n)
 		printf("Controller::SelectVideoTrack(%d) - invalid video frame rate: %.1f\n",
 			n, fVideoFrameRate);
 		fVideoFrameRate = 25.0;
+	}
+
+	fVideoRotation = 0;
+	BMessage metaData;
+	if (fItem->GetTrackSupplier()->GetVideoMetaData(n, &metaData) == B_OK) {
+		int32 rotation = 0;
+		if (metaData.FindInt32("rotation", &rotation) == B_OK) {
+			// Only quarters turns are supported, round to the nearest one
+			rotation = ((rotation % 360) + 360) % 360;
+			fVideoRotation = ((rotation + 45) / 90 * 90) % 360;
+		}
 	}
 
 	DurationChanged();

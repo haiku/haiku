@@ -51,6 +51,7 @@ public:
 			void				SetFullscreen(bool fullScreen);
 			void				SetFullscreenControlsVisible(bool visible);
 			void				SetVideoFrame(const BRect& frame);
+			void				SetRotation(int degrees);
 
 			void				SetSubTitle(const char* text);
 			void				SetSubTitleMaxBottom(float bottom);
@@ -64,6 +65,7 @@ private:
 
 private:
 			BRect				fVideoFrame;
+			int					fRotation;
 			bool				fOverlayMode;
 			overlay_restrictions fOverlayRestrictions;
 			rgb_color			fOverlayKeyColor;

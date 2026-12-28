@@ -340,6 +340,17 @@ VideoView::SetVideoFrame(const BRect& frame)
 
 
 void
+VideoView::SetRotation(int degrees)
+{
+	if (fRotation == degrees)
+		return;
+
+	fRotation = degrees;
+	Invalidate(fVideoFrame);
+}
+
+
+void
 VideoView::SetSubTitle(const char* text)
 {
 	BRect oldSubtitleFrame = fSubtitleFrame;
@@ -395,7 +406,26 @@ VideoView::_DrawBitmap(const BBitmap* bitmap)
 	if (fUseBilinearScaling)
 		options |= B_FILTER_BITMAP_BILINEAR;
 
-	DrawBitmapAsync(bitmap, bitmap->Bounds(), fVideoFrame, options);
+	if (fRotation == 0) {
+		DrawBitmapAsync(bitmap, bitmap->Bounds(), fVideoFrame, options);
+		return;
+	}
+	// Rotate bitmap around the center of the video frame
+	BPoint center((fVideoFrame.left + fVideoFrame.right) / 2,
+		(fVideoFrame.top + fVideoFrame.bottom) / 2);
+	float width = fVideoFrame.Width();
+	float height = fVideoFrame.Height();
+	BRect destination = fVideoFrame;
+	if (fRotation != 180) {
+		destination = BRect(center.x - height / 2, center.y - width / 2,
+			center.x + height / 2, center.y + width / 2);
+	}
+	PushState();
+	BAffineTransform transform;
+	transform.RotateBy(center, fRotation * M_PI / 180.0);
+	SetTransform(transform);
+	DrawBitmapAsync(bitmap, bitmap->Bounds(), destination, options);
+	PopState();
 }
 
 

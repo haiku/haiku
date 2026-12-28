@@ -81,6 +81,7 @@ public:
 			void				GetSize(int *width, int *height,
 									int* widthAspect = NULL,
 									int* heightAspect = NULL);
+			int					VideoRotation();
 
 			int					AudioTrackCount();
 			int					VideoTrackCount();
@@ -200,6 +201,7 @@ private:
 	mutable	int64				fCurrentFrame;
 			bigtime_t			fDuration;
 			float				fVideoFrameRate;
+			int					fVideoRotation;
 
 	mutable	int32				fPendingSeekRequests;
 	mutable int64				fSeekFrame;

@@ -167,6 +167,7 @@ private:
 			int					fSourceHeight;
 			int					fWidthAspect;
 			int					fHeightAspect;
+			int					fVideoRotation;
 			int					fMenuBarWidth;
 			int					fMenuBarHeight;
 			int					fControlsHeight;

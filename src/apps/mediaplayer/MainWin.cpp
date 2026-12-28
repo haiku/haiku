@@ -266,6 +266,7 @@ MainWin::MainWin(bool isFirstWindow, BMessage* message)
 	fSourceHeight(-1),
 	fWidthAspect(0),
 	fHeightAspect(0),
+	fVideoRotation(0),
 	fSavedFrame(),
 	fNoVideoFrame(),
 
@@ -1682,22 +1683,27 @@ MainWin::_SetupWindow()
 	int previousSourceHeight = fSourceHeight;
 	int previousWidthAspect = fWidthAspect;
 	int previousHeightAspect = fHeightAspect;
+	int previousRotation = fVideoRotation;
 	if (fHasVideo) {
 		fController->GetSize(&fSourceWidth, &fSourceHeight,
 			&fWidthAspect, &fHeightAspect);
+		fVideoRotation = fController->VideoRotation();
 	} else {
 		fSourceWidth = 0;
 		fSourceHeight = 0;
 		fWidthAspect = 1;
 		fHeightAspect = 1;
+		fVideoRotation = 0;
 	}
+	fVideoView->SetRotation(fVideoRotation);
 	_UpdateControlsEnabledStatus();
 
 	// Adopt the size and window layout if necessary
 	if (previousSourceWidth != fSourceWidth
 		|| previousSourceHeight != fSourceHeight
 		|| previousWidthAspect != fWidthAspect
-		|| previousHeightAspect != fHeightAspect) {
+		|| previousHeightAspect != fHeightAspect
+		|| previousRotation != fVideoRotation) {
 
 		_SetWindowSizeLimits();
 
@@ -2007,20 +2013,31 @@ MainWin::_GetMinimumWindowSize(int& width, int& height) const
 void
 MainWin::_GetUnscaledVideoSize(int& videoWidth, int& videoHeight) const
 {
-	if (fWidthAspect != 0 && fHeightAspect != 0) {
-		videoWidth = fSourceHeight * fWidthAspect / fHeightAspect;
-		videoHeight = fSourceWidth * fHeightAspect / fWidthAspect;
+	int sourceWidth = fSourceWidth;
+	int sourceHeight = fSourceHeight;
+	int widthAspect = fWidthAspect;
+	int heightAspect = fHeightAspect;
+	if (fVideoRotation == 90 || fVideoRotation == 270) {
+		// swap height/width and heightAspect/widthAspect,
+		// the video is displayed by its side
+		std::swap(sourceHeight, sourceWidth);
+		std::swap(heightAspect, widthAspect);
+	}
+
+	if (widthAspect != 0 && heightAspect != 0) {
+		videoWidth = sourceHeight * widthAspect / heightAspect;
+		videoHeight = sourceWidth * heightAspect / widthAspect;
 		// Use the scaling which produces an enlarged view.
-		if (videoWidth > fSourceWidth) {
+		if (videoWidth > sourceWidth) {
 			// Enlarge width
-			videoHeight = fSourceHeight;
+			videoHeight = sourceHeight;
 		} else {
 			// Enlarge height
-			videoWidth = fSourceWidth;
+			videoWidth = sourceWidth;
 		}
 	} else {
-		videoWidth = fSourceWidth;
-		videoHeight = fSourceHeight;
+		videoWidth = sourceWidth;
+		videoHeight = sourceHeight;
 	}
 }
 
