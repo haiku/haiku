@@ -12,8 +12,8 @@
 #include <string.h>
 
 #include <ByteOrder.h>
+#include <BufferIO.h>
 
-#include "StreamBuffer.h"
 #include "PCXTranslator.h"
 
 
@@ -72,7 +72,7 @@ pcx_header::SwapFromHost()
 
 
 static status_t
-convert_data_to_bits(pcx_header &header, StreamBuffer &source,
+convert_data_to_bits(pcx_header &header, BBufferIO &source,
 	BPositionIO &target)
 {
 	uint16 bitsPerPixel = header.bitsPerPixel;
@@ -256,7 +256,7 @@ PCX::identify(BMessage *settings, BPositionIO &stream, uint8 &type, int32 &bitsP
 status_t
 PCX::convert_pcx_to_bits(BMessage *settings, BPositionIO &source, BPositionIO &target)
 {
-	StreamBuffer sourceBuf(&source, 2048);
+	BBufferIO sourceBuf(&source, 2048, false);
 	if (sourceBuf.InitCheck() != B_OK)
 		return B_IO_ERROR;
 

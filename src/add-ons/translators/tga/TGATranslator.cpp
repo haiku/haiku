@@ -31,11 +31,11 @@
 #include <string.h>
 #include <stdio.h>
 
+#include <BufferIO.h>
 #include <Catalog.h>
 
 #include "TGATranslator.h"
 #include "TGAView.h"
-#include "StreamBuffer.h"
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TGATranslator"
@@ -1666,7 +1666,7 @@ TGATranslator::translate_from_tganmrle_to_bits(BPositionIO *inSource,
 	memset(bitsRowData, 0xff, bitsRowBytes);
 	uint8 *pbitspixel = bitsRowData;
 	uint8 packethead;
-	StreamBuffer sbuf(inSource, TGA_STREAM_BUFFER_SIZE);
+	BBufferIO sbuf(inSource, TGA_STREAM_BUFFER_SIZE, false);
 	ssize_t rd = 0;
 	if (sbuf.InitCheck() == B_OK)
 		rd = sbuf.Read(&packethead, 1);
@@ -1971,7 +1971,7 @@ TGATranslator::translate_from_tgamrle_to_bits(BPositionIO *inSource,
 	memset(bitsRowData, 0xff, bitsRowBytes);
 	uint8 *pbitspixel = bitsRowData;
 	uint8 packethead;
-	StreamBuffer sbuf(inSource, TGA_STREAM_BUFFER_SIZE);
+	BBufferIO sbuf(inSource, TGA_STREAM_BUFFER_SIZE, false);
 	ssize_t rd = 0;
 	if (sbuf.InitCheck() == B_OK)
 		rd = sbuf.Read(&packethead, 1);

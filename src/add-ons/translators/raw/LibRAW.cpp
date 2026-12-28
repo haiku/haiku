@@ -6,6 +6,7 @@
 
 #include "LibRAW.h"
 
+#include <BufferIO.h>
 #include <Message.h>
 #include <TranslationErrors.h>
 
@@ -15,8 +16,6 @@
 #include <string.h>
 
 #include <libraw/libraw.h>
-
-#include "StreamBuffer.h"
 
 
 //#define TRACE(x...) printf(x)
@@ -58,7 +57,7 @@ public:
 	virtual void *make_jas_stream();
 
 private:
-	StreamBuffer *buffer;
+	BBufferIO *buffer;
 	off_t	fSize;
 	status_t iseof;
 };
@@ -68,7 +67,7 @@ LibRaw_haiku_datastream::LibRaw_haiku_datastream(BPositionIO* stream)
 {
 	CALLED();
 	iseof = 0;
-	buffer = new StreamBuffer(stream, 2048);
+	buffer = new BBufferIO(stream, 2048, false);
 	fStream = stream;
 	fStream->GetSize(&fSize);
 }
