@@ -772,6 +772,10 @@ cut_area(VMAddressSpace* addressSpace, VMArea* area, addr_t address,
 		return B_OK;
 	}
 
+	// Areas with a non-default memory type can't be cut.
+	if (area->MemoryType() != 0)
+		return B_NOT_SUPPORTED;
+
 	int priority;
 	uint32 allocationFlags;
 	if (addressSpace == VMAddressSpace::Kernel()) {
