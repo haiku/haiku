@@ -35,8 +35,7 @@ public:
 
 			SummandList*		LeftSide();
 
-			bool				SetLeftSide(SummandList* summands,
-									bool deleteOldSummands);
+			bool				SetLeftSide(SummandList* summands);
 			
 			bool				SetLeftSide(double coeff1, Variable* var1);
 			bool				SetLeftSide(double coeff1, Variable* var1,
@@ -70,7 +69,7 @@ public:
 								~Constraint();
 
 protected:
-								Constraint(LinearSpec* ls,
+								Constraint(
 									SummandList* summands, OperatorType op,
 									double rightSide,
 									double penaltyNeg = -1,

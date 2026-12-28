@@ -87,12 +87,12 @@ Constraint::LeftSide()
 
 /**
  * Sets the summands on the left side of the constraint.
- * The old summands are NOT deleted.
+ * The old summands are deleted.
  *
- * @param summands	a BList containing the Summand objects that make up the new left side
+ * @param summands a BList containing the Summand objects that make up the new left side
  */
 bool
-Constraint::SetLeftSide(SummandList* summands, bool deleteOldSummands)
+Constraint::SetLeftSide(SummandList* summands)
 {
 	if (summands == NULL)
 		debugger("Invalid summands");
@@ -105,15 +105,13 @@ Constraint::SetLeftSide(SummandList* summands, bool deleteOldSummands)
 			if (summand->Var() == nextSummand->Var()) {
 				summand->SetCoeff(summand->Coeff() + nextSummand->Coeff());
 				summands->RemoveItem(nextSummand);
-				delete nextSummand;
 				a--;	
 			}
 		}
 	}
 
 	if (fLS == NULL) {
-		if (deleteOldSummands)
-			delete fLeftSide;
+		delete fLeftSide;
 		fLeftSide = summands;
 		return true;
 	}
@@ -122,16 +120,11 @@ Constraint::SetLeftSide(SummandList* summands, bool deleteOldSummands)
 	SummandList oldSummands;
 	if (fLeftSide != NULL)
 		oldSummands = *fLeftSide;
-	if (deleteOldSummands)
-		delete fLeftSide;
+	delete fLeftSide;
 	fLeftSide = summands;
 	if (fLS != NULL)
 		fLS->UpdateLeftSide(this, &oldSummands);
 
-	if (deleteOldSummands) {
-		for (int32 i = 0; i < oldSummands.CountItems(); i++)
-			delete oldSummands.ItemAt(i);
-	}
 	return true;
 }
 
@@ -141,7 +134,7 @@ Constraint::SetLeftSide(double coeff1, Variable* var1)
 {
 	SummandList* list = new SummandList;
 	list->AddItem(new(std::nothrow) Summand(coeff1, var1));
-	return SetLeftSide(list, true);
+	return SetLeftSide(list);
 }
 
 
@@ -152,7 +145,7 @@ Constraint::SetLeftSide(double coeff1, Variable* var1,
 	SummandList* list = new SummandList;
 	list->AddItem(new(std::nothrow) Summand(coeff1, var1));
 	list->AddItem(new(std::nothrow) Summand(coeff2, var2));
-	return SetLeftSide(list, true);
+	return SetLeftSide(list);
 }
 
 
@@ -165,7 +158,7 @@ Constraint::SetLeftSide(double coeff1, Variable* var1,
 	list->AddItem(new(std::nothrow) Summand(coeff1, var1));
 	list->AddItem(new(std::nothrow) Summand(coeff2, var2));
 	list->AddItem(new(std::nothrow) Summand(coeff3, var3));
-	return SetLeftSide(list, true);
+	return SetLeftSide(list);
 }
 
 
@@ -180,7 +173,7 @@ Constraint::SetLeftSide(double coeff1, Variable* var1,
 	list->AddItem(new(std::nothrow) Summand(coeff2, var2));
 	list->AddItem(new(std::nothrow) Summand(coeff3, var3));
 	list->AddItem(new(std::nothrow) Summand(coeff4, var4));
-	return SetLeftSide(list, true);
+	return SetLeftSide(list);
 }
 
 
@@ -369,17 +362,17 @@ Constraint::PrintToStream()
 /**
  * Constructor.
  */
-Constraint::Constraint(LinearSpec* ls, SummandList* summands, OperatorType op,
+Constraint::Constraint(SummandList* summands, OperatorType op,
 	double rightSide, double penaltyNeg, double penaltyPos)
 	:
-	fLS(ls),
+	fLS(NULL),
 	fLeftSide(NULL),
 	fOp(op),
 	fRightSide(rightSide),
 	fPenaltyNeg(penaltyNeg),
 	fPenaltyPos(penaltyPos)
 {
-	SetLeftSide(summands, false);
+	SetLeftSide(summands);
 }
 
 

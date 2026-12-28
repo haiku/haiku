@@ -556,7 +556,7 @@ Constraint*
 LinearSpec::_AddConstraint(SummandList* leftSide, OperatorType op,
 	double rightSide, double penaltyNeg, double penaltyPos)
 {
-	Constraint* constraint = new(std::nothrow) Constraint(this, leftSide,
+	Constraint* constraint = new(std::nothrow) Constraint(leftSide,
 		op, rightSide, penaltyNeg, penaltyPos);
 	if (constraint == NULL)
 		return NULL;
