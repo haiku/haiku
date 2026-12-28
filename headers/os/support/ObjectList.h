@@ -534,8 +534,11 @@ template<class T, bool Owning>
 bool
 BObjectList<T, Owning>::ReplaceItem(int32 index, T* item)
 {
-	if (Owning)
-		delete ItemAt(index);
+	if (Owning) {
+		T* oldItem = ItemAt(index);
+		if (oldItem != item)
+			delete oldItem;
+	}
 
 	return _PointerList_::ReplaceItem(index, (void*)item);
 }
