@@ -87,7 +87,7 @@ x86_write_cr4(size_t value)
 	asm volatile("mov    %0,%%dr3" : : "r" (value))
 
 #define invalidate_TLB(va) \
-	asm volatile("invlpg (%0)" : : "r" (va))
+	asm volatile("invlpg (%0)" : : "r" (va) : "memory")
 
 #define wbinvd() \
 	__asm__ volatile ("wbinvd" : : : "memory")
