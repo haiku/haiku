@@ -50,7 +50,7 @@ typedef struct __siginfo_t {
 								   this signal */
 	pid_t			si_pid;		/* sending process ID */
 	uid_t			si_uid;		/* real user ID of sending process */
-	void*			si_addr;	/* address of faulting instruction */
+	void*			si_addr;	/* fault address */
 	int				si_status;	/* exit value or signal */
 	long			si_band;	/* band event for SIGPOLL */
 	union sigval	si_value;	/* signal value */

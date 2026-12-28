@@ -28,7 +28,7 @@ class VMAddressSpace;
 
 // should only be used by VM internals
 
-status_t vm_page_fault(addr_t address, addr_t faultAddress, bool isWrite,
+status_t vm_page_fault(addr_t address, addr_t instructionAddress, bool isWrite,
 	bool isExecute, bool isUser, addr_t *newip);
 status_t vm_soft_fault(VMAddressSpace* addressSpace, addr_t address,
 	bool isWrite, bool isExecute, bool isUser, vm_page** wirePage);

@@ -3736,13 +3736,13 @@ forbid_page_faults()
 
 
 status_t
-vm_page_fault(addr_t address, addr_t faultAddress, bool isWrite, bool isExecute,
+vm_page_fault(addr_t address, addr_t instructionAddress, bool isWrite, bool isExecute,
 	bool isUser, addr_t* newIP)
 {
 	FTRACE(("vm_page_fault: page fault at 0x%lx, ip 0x%lx\n", address,
-		faultAddress));
+		instructionAddress));
 
-	TPF(PageFaultStart(address, isWrite, isUser, faultAddress));
+	TPF(PageFaultStart(address, isWrite, isUser, instructionAddress));
 
 	addr_t pageAddress = ROUNDDOWN(address, B_PAGE_SIZE);
 	VMAddressSpace* addressSpace = NULL;
@@ -3788,7 +3788,7 @@ vm_page_fault(addr_t address, addr_t faultAddress, bool isWrite, bool isExecute,
 		if (!isUser) {
 			dprintf("vm_page_fault: vm_soft_fault returned error '%s' on fault at "
 				"0x%lx, ip 0x%lx, write %d, kernel, exec %d, thread %" B_PRId32 "\n",
-				strerror(status), address, faultAddress, isWrite, isExecute,
+				strerror(status), address, instructionAddress, isWrite, isExecute,
 				thread_get_current_thread_id());
 
 			Thread* thread = thread_get_current_thread();
@@ -3800,7 +3800,7 @@ vm_page_fault(addr_t address, addr_t faultAddress, bool isWrite, bool isExecute,
 			} else {
 				// unhandled page fault in the kernel
 				panic("vm_page_fault: unhandled page fault in kernel space at "
-					"0x%lx, ip 0x%lx\n", address, faultAddress);
+					"0x%lx, ip 0x%lx\n", address, instructionAddress);
 			}
 		} else {
 			Thread* thread = thread_get_current_thread();
@@ -3809,7 +3809,7 @@ vm_page_fault(addr_t address, addr_t faultAddress, bool isWrite, bool isExecute,
 			VMArea* area = NULL;
 			if (addressSpace != NULL) {
 				addressSpace->ReadLock();
-				area = addressSpace->LookupArea(faultAddress);
+				area = addressSpace->LookupArea(instructionAddress);
 			}
 
 			dprintf("vm_page_fault: thread \"%s\" (%" B_PRId32 ") in team "
@@ -3817,7 +3817,7 @@ vm_page_fault(addr_t address, addr_t faultAddress, bool isWrite, bool isExecute,
 				"(\"%s\" +%#lx)\n", thread->name, thread->id,
 				thread->team->Name(), thread->team->id,
 				isWrite ? "write" : (isExecute ? "execute" : "read"), address,
-				faultAddress, area ? area->name : "???", faultAddress - (area ?
+				instructionAddress, area ? area->name : "???", instructionAddress - (area ?
 					area->Base() : 0x0));
 
 			if (addressSpace != NULL)
