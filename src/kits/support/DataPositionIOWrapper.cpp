@@ -71,9 +71,9 @@ BDataPositionIOWrapper::Seek(off_t position, uint32 seekMode)
 {
 	switch (seekMode) {
 		case SEEK_CUR:
-			return position == 0 ? B_OK : B_NOT_SUPPORTED;
+			return position == 0 ? fPosition : B_NOT_SUPPORTED;
 		case SEEK_SET:
-			return position == fPosition ? B_OK : B_NOT_SUPPORTED;
+			return position == fPosition ? fPosition : B_NOT_SUPPORTED;
 		case SEEK_END:
 			return B_NOT_SUPPORTED;
 		default:
