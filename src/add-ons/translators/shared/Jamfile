@@ -5,7 +5,6 @@ for architectureObject in [ MultiArchSubDirSetup ] {
 	on $(architectureObject) {
 		StaticLibrary [ MultiArchDefaultGristFiles libtranslatorsutils.a ] :
 			BaseTranslator.cpp
-			StreamBuffer.cpp
 			TranslatorSettings.cpp
 			TranslatorWindow.cpp
 		;
