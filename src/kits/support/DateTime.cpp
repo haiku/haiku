@@ -59,9 +59,7 @@ BTime::BTime(const BTime& other)
 /*!
 	Constructs a BTime object with \c hour \c minute, \c second, \c microsecond.
 
-	\c hour must be between 0 and 23, \c minute and \c second must be between
-	0 and 59 and \c microsecond should be in the range of 0 and 999999. If the
-	specified time is invalid, the time is not set and IsValid() returns false.
+	If the pecified time is invalid, the time is not set and IsValid() returns false.
 */
 BTime::BTime(int32 hour, int32 minute, int32 second, int32 microsecond)
 	:
@@ -146,25 +144,7 @@ BTime::IsValid(int32 hour, int32 minute, int32 second, int32 microsecond)
 BTime
 BTime::CurrentTime(time_type type)
 {
-	struct timeval tv;
-	if (gettimeofday(&tv, NULL) != 0) {
-		// gettimeofday failed?
-		time(&tv.tv_sec);
-	}
-
-	struct tm result;
-	struct tm* timeinfo;
-	if (type == B_GMT_TIME)
-		timeinfo = gmtime_r(&tv.tv_sec, &result);
-	else
-		timeinfo = localtime_r(&tv.tv_sec, &result);
-
-	if (timeinfo == NULL)
-		return BTime();
-
-	int32 sec = timeinfo->tm_sec;
-	return BTime(timeinfo->tm_hour, timeinfo->tm_min, (sec > 59) ? 59 : sec,
-		tv.tv_usec);
+	return BDateTime::CurrentDateTime(type).Time();
 }
 
 
@@ -193,10 +173,8 @@ BTime::SetTime(const BTime& time)
 /*!
 	Set the time to \c hour \c minute, \c second and \c microsecond.
 
-	\c hour must be between 0 and 23, \c minute and \c second must be between
-	0 and 59 and \c microsecond should be in the range of 0 and 999999. Returns
-	true if the time is valid; otherwise false. If the specified time is
-	invalid, the time is not set and the function returns false.
+	Returns true if the time is valid; otherwise false. If the specified time
+	is invalid, the time is not set and the function returns false.
 */
 bool
 BTime::SetTime(int32 hour, int32 minute, int32 second, int32 microsecond)
@@ -301,7 +279,6 @@ BTime::Second() const
 int32
 BTime::Millisecond() const
 {
-
 	return Microsecond() / 1000;
 }
 
@@ -1314,7 +1291,30 @@ BDateTime::IsValid() const
 BDateTime
 BDateTime::CurrentDateTime(time_type type)
 {
-	return BDateTime(BDate::CurrentDate(type), BTime::CurrentTime(type));
+	struct timeval tv;
+	if (gettimeofday(&tv, NULL) != 0) {
+		// gettimeofday failed?
+		time(&tv.tv_sec);
+	}
+
+	struct tm result;
+	struct tm* timeinfo;
+	if (type == B_GMT_TIME)
+		timeinfo = gmtime_r(&tv.tv_sec, &result);
+	else
+		timeinfo = localtime_r(&tv.tv_sec, &result);
+
+	if (timeinfo == NULL)
+		return BDateTime();
+
+	int32 sec = timeinfo->tm_sec;
+	BTime time(timeinfo->tm_hour, timeinfo->tm_min, (sec > 59) ? 59 : sec,
+		tv.tv_usec);
+
+	BDate date(timeinfo->tm_year + 1900, timeinfo->tm_mon + 1,
+		timeinfo->tm_mday);
+
+	return BDateTime(date, time);
 }
 
 
