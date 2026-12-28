@@ -226,6 +226,12 @@ MMCBus::_WorkerThread(void* cookie)
 			// Do not check for SDHC support in this case
 			hcs = 0;
 
+			TRACE("Reset the bus again...\n");
+			result = bus->ExecuteCommand(0, GO_IDLE_STATE, 0, NULL);
+			TRACE("CMD0 result: %s\n", strerror(result));
+			bus->SetClock(400);
+			bus->SetBusWidth(1);
+
 			TRACE("Trying MMC CMD1 initialization...\n");
 			do {
 				status = bus->ExecuteCommand(0, MMC_SEND_OP_COND, 0xFF8000, &ocr);

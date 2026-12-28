@@ -74,6 +74,166 @@ struct mmc_disk_csd {
 };
 
 
+struct mmc_disk_ext_csd {
+	// Specified in JEDEC 84-B50, section 7.4, table 82
+	// Modes segment
+	uint8 reserved23[16];
+	uint8 secure_removal_type;
+	uint8 product_state_awareness_enablement;
+	uint8 max_pre_loading_data_size[4];
+	uint8 pre_loading_data_size[4];
+	uint8 ffu_status;
+	uint8 reserved22[2];
+	uint8 mode_operation_codes;
+	uint8 mode_config;
+	uint8 reserved21;
+	uint8 flush_cache;
+	uint8 cache_ctrl;
+	uint8 power_off_notification;
+	uint8 packed_failure_index;
+	uint8 packed_command_status;
+	uint8 context_conf[15];
+	uint8 ext_partition_attribute[2];
+	uint8 exception_events_status[2];
+	uint8 exception_events_ctrl[2];
+	uint8 dyncap_needed;
+	uint8 class_6_ctrl;
+	uint8 ini_timeout_emu;
+	uint8 data_sector_size;
+	uint8 use_native_sector;
+	uint8 native_sector_size;
+	uint8 vendor_specific_field[64];
+	uint8 reserved20[2];
+	uint8 program_cid_csd_ddr_support;
+	uint8 periodic_wakeup;
+	uint8 tcase_support;
+	uint8 production_state_awareness;
+	uint8 sec_bad_blk_mgmnt;
+	uint8 reserved19;
+	uint8 enh_start_mult[4];
+	uint8 enh_size_mult[3];
+	uint8 gp_size_mult[12];
+	uint8 partitions_setting_completed;
+	uint8 partitions_attribute;
+	uint8 max_enh_size_mult[3];
+	uint8 partitioning_support;
+	uint8 hpi_mgmt;
+	uint8 rst_n_function;
+	uint8 bkops_en;
+	uint8 bkops_start;
+	uint8 sanitize_start;
+	uint8 wp_rel_param;
+	uint8 wp_rel_set;
+	uint8 rpmb_size_mult;
+	uint8 fw_config;
+	uint8 reserved18;
+	uint8 user_wp;
+	uint8 reserved17;
+	uint8 boot_wp;
+	uint8 boot_wp_status;
+	uint8 erase_group_def;
+	uint8 reserved16;
+	uint8 boot_bus_conditions;
+	uint8 boot_config_prot;
+	uint8 partition_config;
+	uint8 reserved15;
+	uint8 erased_mem_cont;
+	uint8 reserved14;
+	uint8 bus_width;
+	uint8 reserved13;
+	uint8 hs_timing;
+	uint8 reserved12;
+	uint8 power_class;
+	uint8 reserved11;
+	uint8 cmd_set_revision;
+	uint8 reserved10;
+	uint8 cmd_set;
+
+	// Properties segment
+	uint8 ext_csd_rev;
+	uint8 reserved9;
+	uint8 csd_structure;
+	uint8 reserved8;
+	uint8 device_type;
+	uint8 driver_strength;
+	uint8 out_of_interrupt_time;
+	uint8 partition_switch_time;
+	uint8 pwr_cl_52_195;
+	uint8 pwr_cl_26_195;
+	uint8 pwr_cl_52_360;
+	uint8 pwr_cl_26_360;
+	uint8 reserved7;
+	uint8 min_perf_r_4_26;
+	uint8 min_perf_w_4_26;
+	uint8 min_perf_r_8_26_4_52;
+	uint8 min_perf_w_8_26_4_52;
+	uint8 min_perf_r_8_52;
+	uint8 min_perf_w_8_52;
+	uint8 reserved6;
+	uint8 sec_count[4];
+	uint8 sleep_notification_time;
+	uint8 s_a_timeout;
+	uint8 production_state_awareness_timeout;
+	uint8 s_c_vccq;
+	uint8 s_c_vcc;
+	uint8 hc_wp_sec_size;
+	uint8 rel_wr_sec_c;
+	uint8 erase_timeout_mult;
+	uint8 hc_erase_grp_size;
+	uint8 acc_size;
+	uint8 boot_size_multi;
+	uint8 reserved5;
+	uint8 boot_info;
+	uint8 sec_trim_mult;
+	uint8 sec_erase_mult;
+	uint8 sec_feature_support;
+	uint8 trim_mult;
+	uint8 reserved4;
+	uint8 min_perf_ddr_r_8_52;
+	uint8 min_perf_ddr_w_8_52;
+	uint8 pwr_cl_200_130;
+	uint8 pwr_cl_200_195;
+	uint8 pwr_cl_ddr_52_195;
+	uint8 pwr_cl_ddr_52_360;
+	uint8 reserved3;
+	uint8 ini_timeout_ap;
+	uint8 correctly_prg_sectors_num[4];
+	uint8 bkops_status;
+	uint8 power_off_long_time;
+	uint8 generic_cmd6_time;
+	uint8 cache_size[4];
+	uint8 pwr_cl_ddr_200_360;
+	uint8 firmware_version[8];
+	uint8 device_version[2];
+	uint8 optimal_trim_unit_size;
+	uint8 optimal_write_size;
+	uint8 optimal_read_size;
+	uint8 pre_eol_info;
+	uint8 device_life_time_est_typ_a;
+	uint8 device_life_time_est_typ_b;
+	uint8 vendor_proprierary_health_report[32];
+	uint8 number_of_fw_sectors_correctly_programmed[4];
+	uint8 reserved2[181];
+	uint8 ffu_arg[4];
+	uint8 operation_code_time_out;
+	uint8 ffu_features;
+	uint8 supported_modes;
+	uint8 ext_support;
+	uint8 large_unit_size_m1;
+	uint8 context_capabilities;
+	uint8 tag_res_size;
+	uint8 tag_unit_size;
+	uint8 data_tag_support;
+	uint8 max_packed_writes;
+	uint8 max_packed_reads;
+	uint8 bkops_support;
+	uint8 hpi_features;
+	uint8 ext_cmd_set;
+	uint8 ext_security_err;
+	uint8 reserved[6];
+};
+
+
 static float
 mmc_disk_supports_device(device_node* parent)
 {
@@ -166,7 +326,7 @@ mmc_block_get_geometry(mmc_disk_driver_info* info, device_geometry* geometry)
 
 	TRACE("CSD: %" PRIx64 " %" PRIx64 "\n", csd.bits[0], csd.bits[1]);
 
-	if (csd.structure_version() >= 3) {
+	if (csd.structure_version() > 3) {
 		TRACE("unknown CSD version %d\n", csd.structure_version());
 		return B_NOT_SUPPORTED;
 	}
@@ -179,6 +339,20 @@ mmc_block_get_geometry(mmc_disk_driver_info* info, device_geometry* geometry)
 	geometry->removable = true; // TODO detect eMMC which isn't
 	geometry->read_only = false; // TODO check write protect switch?
 	geometry->write_once = false;
+
+	if (csd.structure_version() == 3) {
+		uint32 response;
+		mmc_disk_ext_csd extCsd;
+		error = info->mmc->execute_command(info->parent, info->parentCookie, info->rca,
+			MMC_SEND_EXT_CSD, 0, &response, 512, (uint8*)&extCsd);
+		if (error != B_OK) {
+			TRACE("Could not get extended CSD! %s\n", strerror(error));
+			return error;
+		}
+		geometry->bytes_per_sector = 512;
+		geometry->sectors_per_track = *(uint32*)&extCsd.sec_count;
+		geometry->cylinder_count = 1;
+	}
 
 	// This function will be called before all data transfers, so we use this
 	// opportunity to switch the card to 4-bit data transfers (instead of the
