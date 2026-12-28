@@ -42,6 +42,7 @@ private:
 								// BJobStateListener
 	virtual	void				JobSucceeded(BJob* job);
 	virtual	void				JobFailed(BJob* job);
+	virtual	void				JobAborted(BJob* job);
 
 private:
 			struct JobPriorityLess;
