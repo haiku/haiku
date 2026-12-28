@@ -10,17 +10,18 @@
 #include <user_mutex.h>
 #include <user_mutex_defs.h>
 
+#include <util/AutoLock.h>
+#include <util/ThreadAutoLock.h>
+#include <util/AtomicsHashTable.h>
+
+#include <arch/generic/user_memory.h>
 #include <condition_variable.h>
 #include <kernel.h>
 #include <lock.h>
 #include <smp.h>
 #include <syscall_restart.h>
-#include <util/AutoLock.h>
-#include <util/ThreadAutoLock.h>
-#include <util/OpenHashTable.h>
 #include <vm/vm.h>
 #include <vm/VMArea.h>
-#include <arch/generic/user_memory.h>
 
 
 /*! One UserMutexEntry corresponds to one mutex address.
@@ -53,6 +54,11 @@ struct UserMutexHashDefinition {
 		return HashKey(value->address);
 	}
 
+	generic_addr_t Key(const UserMutexEntry* value) const
+	{
+		return value->address;
+	}
+
 	bool Compare(generic_addr_t key, const UserMutexEntry* value) const
 	{
 		return value->address == key;
@@ -64,7 +70,7 @@ struct UserMutexHashDefinition {
 	}
 };
 
-typedef BOpenHashTable<UserMutexHashDefinition> UserMutexTable;
+typedef AtomicsHashTable<UserMutexHashDefinition> UserMutexTable;
 
 
 struct user_mutex_context {
@@ -269,14 +275,8 @@ get_user_mutex_entry(struct user_mutex_context* context,
 	} else if (noInsert)
 		return entry;
 
+	// We don't need to hold the lock while we're allocating the entry.
 	tableReadLocker.Unlock();
-	WriteLocker tableWriteLocker(context->lock);
-
-	entry = context->table.Lookup(address);
-	if (entry != NULL) {
-		atomic_add(&entry->ref_count, 1);
-		return entry;
-	}
 
 	entry = new(std::nothrow) UserMutexEntry;
 	if (entry == NULL) {
@@ -289,7 +289,15 @@ get_user_mutex_entry(struct user_mutex_context* context,
 	rw_lock_init(&entry->lock, "UserMutexEntry lock");
 	entry->condition.Init(entry, kUserMutexEntryType);
 
-	context->table.Insert(entry);
+	tableReadLocker.Lock();
+
+	UserMutexEntry* existingEntry = context->table.InsertAtomic(entry);
+	if (existingEntry != NULL) {
+		atomic_add(&existingEntry->ref_count, 1);
+		tableReadLocker.Unlock();
+		delete entry;
+		entry = existingEntry;
+	}
 	return entry;
 }
 
