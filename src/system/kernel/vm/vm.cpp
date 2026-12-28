@@ -3724,6 +3724,7 @@ vm_init_post_modules(kernel_args* args)
 void
 permit_page_faults()
 {
+	memory_full_barrier();
 	thread_get_current_thread()->page_faults_allowed++;
 }
 
@@ -3732,6 +3733,7 @@ void
 forbid_page_faults()
 {
 	thread_get_current_thread()->page_faults_allowed--;
+	memory_full_barrier();
 }
 
 
