@@ -2271,13 +2271,16 @@ _vm_map_file(team_id team, const char* name, void** _address,
 	TRACE(("_vm_map_file(fd = %d, offset = %" B_PRIdOFF ", size = %lu, mapping "
 		"%" B_PRIu32 ")\n", fd, offset, size, mapping));
 
+	if ((offset % B_PAGE_SIZE) != 0)
+		return B_BAD_VALUE;
+
+	size = PAGE_ALIGN(size);
+	if (size == 0)
+		return B_BAD_VALUE;
+
 	status_t status = check_protection(team, &protection);
 	if (status != B_OK)
 		return status;
-
-	if ((offset % B_PAGE_SIZE) != 0)
-		return B_BAD_VALUE;
-	size = PAGE_ALIGN(size);
 
 	if (mapping == REGION_NO_PRIVATE_MAP)
 		protection |= B_SHARED_AREA;
