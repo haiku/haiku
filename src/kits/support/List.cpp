@@ -208,7 +208,7 @@ BList::RemoveItems(int32 index, int32 count)
 {
 	bool result = (index >= 0 && index <= fItemCount);
 	if (result) {
-		if (index + count > fItemCount)
+		if (count > fItemCount - index)
 			count = fItemCount - index;
 		if (count > 0) {
 			move_items(fObjectList + index + count, -count,
@@ -490,11 +490,14 @@ BList::_ResizeArray(int32 count)
 	} else if (targetSize <= fResizeThreshold)
 		newSize = fResizeThreshold;
 
+	if (newSize < count)
+		return false;
+
 	// resize if necessary
 	bool result = true;
 	if (newSize != fPhysicalSize) {
 		void** newObjectList
-			= (void**)realloc(fObjectList, newSize * sizeof(void*));
+			= (void**)reallocarray(fObjectList, newSize, sizeof(void*));
 		if (newObjectList) {
 			fObjectList = newObjectList;
 			fPhysicalSize = newSize;
