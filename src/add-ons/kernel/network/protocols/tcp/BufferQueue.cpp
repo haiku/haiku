@@ -42,11 +42,16 @@ BufferQueue::BufferQueue(size_t maxBytes)
 BufferQueue::~BufferQueue()
 {
 	// free up any buffers left in the queue
+	_MakeEmpty();
+}
 
+
+void
+BufferQueue::_MakeEmpty()
+{
 	net_buffer *buffer;
-	while ((buffer = fList.RemoveHead()) != NULL) {
+	while ((buffer = fList.RemoveHead()) != NULL)
 		gBufferModule->free(buffer);
-	}
 }
 
 
@@ -63,9 +68,10 @@ BufferQueue::SetInitialSequence(tcp_sequence sequence)
 	TRACE(("BufferQueue@%p::SetInitialSequence(%" B_PRIu32 ")\n", this,
 		sequence.Number()));
 
+	_MakeEmpty();
 	fFirstSequence = fLastSequence = sequence;
+	fPushPointer = 0;
 }
-
 
 
 void
