@@ -592,6 +592,8 @@ ATAChannel::SendRequest(ATARequest *request, uint32 flags)
 
 	if (request->UseDMA())
 		_WriteControl(0); // enable interrupts
+	else
+		_WriteControl(ATA_DEVICE_CONTROL_DISABLE_INTS);
 
 	if (device->Select() != B_OK) {
 		TRACE_ERROR("device selection failed\n");
