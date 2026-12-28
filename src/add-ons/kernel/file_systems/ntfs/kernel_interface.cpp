@@ -787,14 +787,14 @@ fs_create(fs_volume* _volume, fs_vnode* _directory, const char* name,
 		return B_UNSUPPORTED;
 #endif
 
-	status = fs_generic_create(_volume, directory, name, S_IFREG | (mode & 07777), _vnodeID);
-	if (status != B_OK)
-		return status;
-
 	file_cookie* cookie = new file_cookie;
 	if (cookie == NULL)
 		return B_NO_MEMORY;
 	ObjectDeleter<file_cookie> cookieDeleter(cookie);
+
+	status = fs_generic_create(_volume, directory, name, S_IFREG | (mode & 07777), _vnodeID);
+	if (status != B_OK)
+		return status;
 
 	cookie->open_mode = openMode;
 
