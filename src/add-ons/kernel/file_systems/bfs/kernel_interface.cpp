@@ -1198,6 +1198,8 @@ bfs_rename(fs_volume* _volume, fs_vnode* _oldDir, const char* oldName,
 		status = newDirectory->CheckPermissions(W_OK);
 	if (status != B_OK)
 		return status;
+	if (newDirectory->IsDeleted())
+		return B_ENTRY_NOT_FOUND;
 
 	// Get the directory's tree, and a pointer to the inode which should be
 	// changed
