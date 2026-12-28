@@ -158,7 +158,7 @@ MailProtocolConfigView::MailProtocolConfigView(uint32 optionsMask)
 			.Add(fShowPasswordButton)
 			.View();
 
-		BStringView* label = new BStringView("label", B_TRANSLATE("Passwort:"));
+		BStringView* label = new BStringView("label", B_TRANSLATE("Password:"));
 		label->SetExplicitAlignment(BAlignment(B_ALIGN_RIGHT, B_ALIGN_MIDDLE));
 		int32 row = layout->CountRows();
 		layout->AddView(label, 0, row);
