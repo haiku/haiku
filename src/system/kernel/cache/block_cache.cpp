@@ -1512,7 +1512,7 @@ BlockPrefetcher::Allocate()
 	for (size_t i = 0; i < finalNumBlocks; ++i) {
 		cached_block* block = fCache->NewBlock(fBlockNumber + i);
 		if (block == NULL) {
-			_RemoveAllocated(0, i);
+			_RemoveAllocated(i, i);
 			return B_NO_MEMORY;
 		}
 		fCache->hash.Insert(block);
@@ -1520,6 +1520,7 @@ BlockPrefetcher::Allocate()
 		block->unused = true;
 		fCache->unused_blocks.Add(block);
 		fCache->unused_block_count++;
+		mark_block_busy_reading(fCache, block);
 
 		fBlocks[i] = block;
 	}
@@ -1543,7 +1544,6 @@ BlockPrefetcher::ReadAsync(WriteLocker& cacheLocker)
 	for (size_t i = 0; i < fNumAllocated; ++i) {
 		vecs[i].base = reinterpret_cast<generic_addr_t>(fBlocks[i]->current_data);
 		vecs[i].length = blockSize;
-		mark_block_busy_reading(fCache, fBlocks[i]);
 	}
 
 	IORequest* request = new IORequest;
