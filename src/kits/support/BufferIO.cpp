@@ -29,10 +29,6 @@ BBufferIO::BBufferIO(BPositionIO* stream, size_t bufferSize, bool ownsStream)
 	else
 		fPosition = -1;
 
-	// What can we do if this malloc fails ?
-	// I think R5 uses new, but doesn't catch the thrown exception
-	// (if you specify a very big buffer, the application just
-	// terminates with abort).
 	fBuffer = (char*)malloc(fBufferSize);
 }
 
@@ -48,6 +44,13 @@ BBufferIO::~BBufferIO()
 
 	if (fOwnsStream)
 		delete fStream;
+}
+
+
+status_t
+BBufferIO::InitCheck() const
+{
+	return fBuffer == NULL ? B_NO_MEMORY : B_OK;
 }
 
 

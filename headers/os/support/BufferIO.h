@@ -16,6 +16,8 @@ public:
 									bool ownsStream = true);
 	virtual						~BBufferIO();
 
+			status_t			InitCheck() const;
+
 	// BPositionIO interface
 	virtual	ssize_t				ReadAt(off_t pos, void* buffer, size_t size);
 	virtual	ssize_t				WriteAt(off_t pos, const void* buffer,
