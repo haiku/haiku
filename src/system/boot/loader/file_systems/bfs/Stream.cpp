@@ -77,11 +77,11 @@ CachedBlock::SetTo(Volume& volume, off_t block)
 	if (block == fBlockNumber)
 		return fBlock;
 
-	fBlockNumber = block;
 	if (read_pos(fVolume->Device(), block << BlockShift(), fBlock, BlockSize())
 			< (ssize_t)BlockSize())
 		return NULL;
 
+	fBlockNumber = block;
 	return fBlock;
 }
 
