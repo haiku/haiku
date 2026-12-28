@@ -43,12 +43,13 @@
 #define KERNEL_PMAP_BASE		0xffffff0000000000
 #define KERNEL_PMAP_SIZE		0x8000000000
 
-// Userspace address space layout.
-// There is a 2MB hole just before the end of the bottom half of the address
-// space. This means that if userland passes in a buffer that crosses into the
-// uncanonical address region, it will be caught through a page fault.
+// Userspace address space layout:
+// There are holes at 0 of 1MB (to prevent NULL from being mapped), and
+// at the end of the user address space of 2MB before the kernel address space,
+// to guard against adjoining buffers on either end. Additionally, addresses
+// below 4GB will not be mapped unless explicitly requested.
 #define USER_BASE				0x100000
-#define USER_BASE_ANY			USER_BASE
+#define USER_BASE_ANY			0x100000000ULL
 #define USER_SIZE				(0x800000000000 - (0x200000 + USER_BASE))
 #define USER_TOP				(USER_BASE + (USER_SIZE - 1))
 
