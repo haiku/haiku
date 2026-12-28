@@ -510,8 +510,12 @@ BIOSDrive::ReadAt(void *cookie, off_t pos, void *buffer, size_t bufferSize)
 			regs.esi = (addr_t)packet - kDataSegmentBase;
 			call_bios(0x13, &regs);
 
-			if (regs.flags & CARRY_FLAG)
+			if (regs.flags & CARRY_FLAG) {
+				if (fParameters.sectors_per_track == 0 || fParameters.heads == 0)
+					return B_ERROR;
+
 				goto chs_read;
+			}
 		} else {
 	chs_read:
 			// Old style CHS read routine
@@ -519,6 +523,11 @@ BIOSDrive::ReadAt(void *cookie, off_t pos, void *buffer, size_t bufferSize)
 			// We can only read up to 64 kB this way, but since scratchSize
 			// is actually lower than this value, we don't have to take care
 			// of this here.
+
+			if (fParameters.sectors_per_track == 0 || fParameters.heads == 0) {
+				TRACE(("no sectors_per_track or heads\n"));
+				return B_NO_INIT;
+			}
 
 			uint32 sector = pos % fParameters.sectors_per_track + 1;
 				// sectors start countint at 1 (unlike head and cylinder)
