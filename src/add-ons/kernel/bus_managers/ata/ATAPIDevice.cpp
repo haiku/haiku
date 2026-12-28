@@ -237,11 +237,15 @@ status_t
 ATAPIDevice::_FillTaskFilePacket(ATARequest *request)
 {
 	scsi_ccb *ccb = request->CCB();
+	uint32 byteCount = ccb->data_length;
+	if (byteCount >= UINT16_MAX)
+		byteCount = (byteCount / BlockSize()) * BlockSize();
+
 	fRegisterMask = ATA_MASK_FEATURES | ATA_MASK_BYTE_COUNT;
 	fTaskFile.packet.dma = request->UseDMA() ? 1 : 0;
 	fTaskFile.packet.ovl = 0;
-	fTaskFile.packet.byte_count_0_7 = ccb->data_length & 0xff;
-	fTaskFile.packet.byte_count_8_15 = ccb->data_length >> 8;
+	fTaskFile.packet.byte_count_0_7 = byteCount & 0xff;
+	fTaskFile.packet.byte_count_8_15 = byteCount >> 8;
 	fTaskFile.packet.command = ATA_COMMAND_PACKET;
 	return B_OK;
 }
