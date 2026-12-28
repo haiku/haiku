@@ -128,9 +128,13 @@ BMediaNode::~BMediaNode()
 	// be convenient to call it sometime before you delete your node instance,
 	// depending on your implementation and circumstances.
 
-	// First we remove the time source
-	if (fTimeSource) {
-		fTimeSource->RemoveMe(this);
+	if ((fKinds & NODE_KIND_SHADOW_TIMESOURCE) == 0) {
+		if (fNodeID != NODE_UNREGISTERED_ID)
+			debugger("BMediaNode: Trying to delete a still-registered node!");
+	}
+
+	if (fTimeSource != NULL) {
+		// We shouldn't need to remove ourselves: UnregisterNode already will have.
 		fTimeSource->Release();
 		fTimeSource = NULL;
 	}
@@ -151,7 +155,7 @@ BMediaNode*
 BMediaNode::Acquire()
 {
 	CALLED();
-	if (atomic_add(&fRefCount,1) == 0) {
+	if (atomic_add(&fRefCount, 1) == 0) {
 		status_t status = B_ERROR;
 		BMediaRoster* roster = BMediaRoster::Roster(&status);
 		if (roster != NULL && status == B_OK)

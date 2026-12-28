@@ -2259,6 +2259,8 @@ BMediaRoster::UnregisterNode(BMediaNode* node)
 			node->ID(), node->Name(), node->fRefCount);
 		// no return here, we continue and unregister!
 	}
+	if (node->fTimeSource != NULL)
+		node->fTimeSource->RemoveMe(node);
 
 	// Calling BMediaAddOn::GetConfigurationFor(BMediaNode *node,
 	// BMessage *config) if this node was instanciated by an add-on needs to
