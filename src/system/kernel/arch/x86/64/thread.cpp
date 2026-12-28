@@ -388,7 +388,8 @@ arch_setup_signal_frame(Thread* thread, struct sigaction* action,
 			gInitialState.user_fpu_state, userFPUSaveLength);
 	}
 
-	signalFrameData->context.uc_mcontext.fpu.fp_fxsave.fault_address = x86_read_cr2();
+	signalFrameData->context.uc_mcontext.fpu.fp_fxsave.fault_address
+		= (addr_t)signalFrameData->info.si_addr;
 	signalFrameData->context.uc_mcontext.fpu.fp_fxsave.error_code = frame->error_code;
 	signalFrameData->context.uc_mcontext.fpu.fp_fxsave.cs = frame->cs;
 	signalFrameData->context.uc_mcontext.fpu.fp_fxsave.ss = frame->ss;

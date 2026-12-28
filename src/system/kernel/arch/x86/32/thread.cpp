@@ -324,7 +324,8 @@ arch_setup_signal_frame(Thread* thread, struct sigaction* action,
 	// Fill in signalFrameData->context.uc_stack
 	signal_get_user_stack(frame->user_sp, &signalFrameData->context.uc_stack);
 
-	signalFrameData->context.uc_mcontext.xregs.state.new_format.fault_address = x86_read_cr2();
+	signalFrameData->context.uc_mcontext.xregs.state.new_format.fault_address
+		= (addr_t)signalFrameData->info.si_addr;
 	signalFrameData->context.uc_mcontext.xregs.state.new_format.error_code = frame->error_code;
 	signalFrameData->context.uc_mcontext.xregs.state.new_format.cs = frame->cs;
 	signalFrameData->context.uc_mcontext.xregs.state.new_format.ds = frame->ds;
