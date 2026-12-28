@@ -549,32 +549,35 @@ BMallocIO::Position() const
 status_t
 BMallocIO::SetSize(off_t size)
 {
-	status_t error = B_OK;
-	if (size == 0) {
+	if (size <= 0) {
 		// size == 0, free the memory
 		free(fData);
 		fData = NULL;
 		fMallocSize = 0;
-	} else {
-		// size != 0, see, if necessary to resize
-		size_t newSize = (size + fBlockSize - 1) / fBlockSize * fBlockSize;
-		if (size != (off_t)fMallocSize) {
-			// we need to resize
-			if (char* newData = static_cast<char*>(realloc(fData, newSize))) {
-				// set the new area to 0
-				if (newSize > fMallocSize)
-					memset(newData + fMallocSize, 0, newSize - fMallocSize);
-				fData = newData;
-				fMallocSize = newSize;
-			} else	// couldn't alloc the memory
-				error = B_NO_MEMORY;
-		}
+		fLength = 0;
+		return B_OK;
 	}
 
-	if (error == B_OK)
-		fLength = size;
+	// size != 0, see, if necessary to resize
+	size_t newSize = (size + fBlockSize - 1) / fBlockSize * fBlockSize;
+	if (size != (off_t)fMallocSize) {
+		// we need to resize
+		char* newData = static_cast<char*>(realloc(fData, newSize));
+		if (newData == NULL)
+			return B_NO_MEMORY;
 
-	return error;
+		// set the new area to 0
+		if (newSize > fMallocSize)
+			memset(newData + fMallocSize, 0, newSize - fMallocSize);
+		fData = newData;
+		fMallocSize = newSize;
+	}
+
+	if ((size_t)size < fLength && (size_t)size != fMallocSize)
+		memset(fData + size, 0, min_c(fLength, fMallocSize) - size);
+
+	fLength = size;
+	return B_OK;
 }
 
 
