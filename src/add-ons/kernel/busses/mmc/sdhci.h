@@ -512,7 +512,8 @@ struct registers {
 	// ADMA2
 	volatile uint8_t adma_error_status;
 	volatile uint8_t padding[3];
-	volatile uint64_t adma_system_address;
+	volatile uint32_t adma_system_address;
+	volatile uint32_t adma_system_address_high;
 
 	// Preset values
 	volatile uint64_t preset_value[2];
