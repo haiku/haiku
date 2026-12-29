@@ -138,6 +138,9 @@ BList::AddItem(void* item)
 bool
 BList::AddList(const BList* list, int32 index)
 {
+	if (list == this)
+		return false;
+
 	bool result = (list && index >= 0 && index <= fItemCount);
 	if (result && list->fItemCount > 0) {
 		int32 count = list->fItemCount;
