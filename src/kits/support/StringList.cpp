@@ -91,6 +91,9 @@ BStringList::Add(const BString& _string)
 bool
 BStringList::Add(const BStringList& list, int32 index)
 {
+	if (&list == this)
+		return false;
+
 	if (!fStrings.AddList(&list.fStrings, index))
 		return false;
 
@@ -102,11 +105,7 @@ BStringList::Add(const BStringList& list, int32 index)
 bool
 BStringList::Add(const BStringList& list)
 {
-	if (!fStrings.AddList(&list.fStrings))
-		return false;
-
-	list._IncrementRefCounts();
-	return true;
+	return Add(list, CountStrings());
 }
 
 
