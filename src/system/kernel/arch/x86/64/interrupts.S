@@ -219,32 +219,17 @@ STATIC_FUNCTION(intr_bottom):
 	// exception.
 	orq		$X86_EFLAGS_RESUME, IFRAME_flags(%rbp)
 
-	// xsave needs a 64-byte alignment
-	andq	$~63, %rsp
-	movq	(gFPUSaveLength), %rcx
-	subq	%rcx, %rsp
-	leaq	(%rsp), %rdi
-	shrq	$3, %rcx
-	movq	$0, %rax
-	rep stosq
-	movl	(gXsaveMask), %eax
-	movl	(gXsaveMask+4), %edx
-	movq	%rsp, %rdi
-	CODEPATCH_START
-	fxsaveq	(%rdi)
-	CODEPATCH_END(ALTCODEPATCH_TAG_XSAVE)
+	// We don't use AVX in kernel mode; only save x87/SSE state.
+	subq	$512, %rsp
+	andq	$~15, %rsp
+	fxsaveq	(%rsp)
 
 	// Call the interrupt handler.
 	movq	%rbp, %rdi
 	movq	IFRAME_vector(%rbp), %rax
 	call	*gInterruptHandlerTable(, %rax, 8)
 
-	movl	(gXsaveMask), %eax
-	movl	(gXsaveMask+4), %edx
-	movq	%rsp, %rdi
-	CODEPATCH_START
-	fxrstorq	(%rdi)
-	CODEPATCH_END(ALTCODEPATCH_TAG_XRSTOR)
+	fxrstorq	(%rsp)
 	movq	%rbp, %rsp
 
 	// Restore the saved registers.

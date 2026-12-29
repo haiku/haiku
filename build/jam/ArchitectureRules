@@ -449,11 +449,18 @@ rule KernelArchitectureSetup architecture
 			# model.
 			HAIKU_KERNEL_PIC_CCFLAGS = -fno-pic -mcmodel=kernel ;
 
-			# Disable the red zone, which cannot be used in kernel code due to
-			# interrupts, and always enable the frame pointer so stack traces
-			# are correct.
-			HAIKU_KERNEL_CCFLAGS += -mno-red-zone -fno-omit-frame-pointer ;
-			HAIKU_KERNEL_C++FLAGS += -mno-red-zone -fno-omit-frame-pointer ;
+			# The red zone cannot be used in the kernel due to interrupt frames.
+			HAIKU_KERNEL_CCFLAGS += -mno-red-zone ;
+			HAIKU_KERNEL_C++FLAGS += -mno-red-zone ;
+
+			# The kernel interrupt handler only saves x87/SSE state.
+			HAIKU_KERNEL_CCFLAGS += -mno-avx ;
+			HAIKU_KERNEL_C++FLAGS += -mno-avx ;
+
+			# Always enable the frame pointer so stack traces are correct.
+			HAIKU_KERNEL_CCFLAGS += -fno-omit-frame-pointer ;
+			HAIKU_KERNEL_C++FLAGS += -fno-omit-frame-pointer ;
+
 			HAIKU_KERNEL_PIC_LINKFLAGS += -z max-page-size=0x1000 ;
 			HAIKU_KERNEL_ADDON_LINKFLAGS += -z max-page-size=0x1000 ;
 
