@@ -3024,7 +3024,6 @@ vm_copy_area(team_id team, const char* name, void** _address,
 	VMArea* source;
 	AreaCacheLocker cacheLocker;
 	status_t status;
-	bool sharedArea;
 
 	page_num_t wiredPages = 0;
 	vm_page_reservation wiredPagesReservation;
@@ -3041,33 +3040,41 @@ vm_copy_area(team_id team, const char* name, void** _address,
 		}
 		if (status != B_OK)
 			return status;
-
 		cacheLocker.SetTo(cache, true);	// already locked
 
-		sharedArea = (source->protection & B_SHARED_AREA) != 0;
+		if (addressSpec == B_CLONE_ADDRESS) {
+			addressSpec = B_EXACT_ADDRESS;
+			*_address = (void*)source->Base();
+		}
+
+		if ((source->protection & B_SHARED_AREA) != 0) {
+			// Unlock and let vm_clone_area do the work.
+			uint32 protection = source->protection;
+			cacheLocker.Unlock();
+			locker.Unset();
+
+			return vm_clone_area(team, name, _address, addressSpec,
+				protection, REGION_NO_PRIVATE_MAP, sourceID, true);
+		}
 
 		page_num_t oldWiredPages = wiredPages;
 		wiredPages = 0;
 
-		// If the source area isn't shared, count the number of wired pages in
-		// the cache and reserve as many pages.
-		if (!sharedArea) {
-			wiredPages = cache->WiredPagesCount();
+		// Count the number of wired pages in the cache and reserve that many.
+		wiredPages = cache->WiredPagesCount();
 
-			if (wiredPages > oldWiredPages) {
-				cacheLocker.Unlock();
-				locker.Unlock();
+		if (wiredPages > oldWiredPages) {
+			cacheLocker.Unlock();
+			locker.Unlock();
 
-				if (oldWiredPages > 0)
-					vm_page_unreserve_pages(&wiredPagesReservation);
+			if (oldWiredPages > 0)
+				vm_page_unreserve_pages(&wiredPagesReservation);
 
-				vm_page_reserve_pages(&wiredPagesReservation, wiredPages,
-					VM_PRIORITY_USER);
+			vm_page_reserve_pages(&wiredPagesReservation, wiredPages,
+				VM_PRIORITY_USER);
 
-				restart = true;
-			}
-		} else if (oldWiredPages > 0)
-			vm_page_unreserve_pages(&wiredPagesReservation);
+			restart = true;
+		}
 	} while (restart);
 
 	// unreserve pages later
@@ -3098,11 +3105,6 @@ vm_copy_area(team_id team, const char* name, void** _address,
 		}
 	}
 
-	if (addressSpec == B_CLONE_ADDRESS) {
-		addressSpec = B_EXACT_ADDRESS;
-		*_address = (void*)source->Base();
-	}
-
 	// First, create a cache on top of the source area, respectively use the
 	// existing one, if this is a shared area.
 
@@ -3113,8 +3115,8 @@ vm_copy_area(team_id team, const char* name, void** _address,
 	status = vm_map_cache(targetAddressSpace, cache, source->cache_offset,
 		name, source->Size(), source->wiring, source->protection,
 		source->protection_max,
-		sharedArea ? REGION_NO_PRIVATE_MAP : REGION_PRIVATE_MAP,
-		(!sharedArea && writableCopy) ? 0 : CREATE_AREA_DONT_COMMIT_MEMORY,
+		REGION_PRIVATE_MAP,
+		writableCopy ? 0 : CREATE_AREA_DONT_COMMIT_MEMORY,
 		&addressRestrictions, true, &target, _address);
 	if (status < B_OK) {
 		free_etc(targetPageProtections, HEAP_DONT_LOCK_KERNEL_SPACE);
@@ -3124,22 +3126,14 @@ vm_copy_area(team_id team, const char* name, void** _address,
 	if (targetPageProtections != NULL) {
 		target->page_protections = targetPageProtections;
 
-		if (!sharedArea) {
-			// Shrink the commitment (this should never fail).
-			AreaCacheLocker locker(target);
-			const size_t newPageCommitment = compute_area_page_commitment(target);
-			target->cache->Commit(newPageCommitment * B_PAGE_SIZE, VM_PRIORITY_USER);
-		}
-	}
-
-	if (sharedArea) {
-		// The new area uses the old area's cache, but vm_map_cache()
-		// hasn't acquired a ref. So we have to do that now.
-		cache->AcquireRefLocked();
+		// Shrink the commitment (this should never fail).
+		AreaCacheLocker locker(target);
+		const size_t newPageCommitment = compute_area_page_commitment(target);
+		target->cache->Commit(newPageCommitment * B_PAGE_SIZE, VM_PRIORITY_USER);
 	}
 
 	// If the source area is writable, we need to move it one layer up as well.
-	if (!sharedArea && writableCopy) {
+	if (writableCopy) {
 		status_t status = vm_copy_on_write_area(cache,
 			wiredPages > 0 ? &wiredPagesReservation : NULL);
 		if (status != B_OK) {
