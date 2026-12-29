@@ -58,6 +58,8 @@ JobQueue::JobQueue(bool ownsJobs)
 	:
 	fLock("job queue"),
 	fNextTicketNumber(1),
+	fQueuedJobs(NULL),
+	fHaveRunnableJobSem(-1),
 	fOwnsJobs(ownsJobs)
 {
 	fInitStatus = _Init();
