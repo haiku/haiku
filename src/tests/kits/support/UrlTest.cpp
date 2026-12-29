@@ -891,13 +891,14 @@ public:
 
 	void TestAuthorityBadPort()
 	{
-		BUrl url("anything://host:aaa", true);
-		CPPUNIT_ASSERT(url.IsValid());
-		CPPUNIT_ASSERT(!url.HasUserName());
-		CPPUNIT_ASSERT(!url.HasPassword());
-		CPPUNIT_ASSERT(url.HasHost());
-		CPPUNIT_ASSERT(url.Host() == "host");
-		CPPUNIT_ASSERT(!url.HasPort());
+		BUrl invalidPortUrl("anything://host:aaa", true);
+		CPPUNIT_ASSERT(!invalidPortUrl.IsValid());
+		BUrl invalidPort2Url("anything://host:55aaa", true);
+		CPPUNIT_ASSERT(!invalidPort2Url.IsValid());
+		BUrl validPortUrl("anything://host:55", true);
+		CPPUNIT_ASSERT(validPortUrl.IsValid());
+		BUrl validPortUrl2("anything://host:", true);
+		CPPUNIT_ASSERT(validPortUrl2.IsValid());
 	}
 
 	void TestWhitespaceBefore()
