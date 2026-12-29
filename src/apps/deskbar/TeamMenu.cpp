@@ -40,6 +40,7 @@ All rights reserved.
 #include <strings.h>
 
 #include <Application.h>
+#include <Bitmap.h>
 #include <Collator.h>
 #include <ControlLook.h>
 #include <Debug.h>
@@ -205,6 +206,19 @@ TTeamMenu::MessageReceived(BMessage* message)
 	TTeamMenuItem* item = NULL;
 
 	switch (message->what) {
+		case B_SOME_APP_LAUNCHED:
+		{
+			BList* teams;
+			if (message->FindPointer("teams", (void**)&teams) == B_OK)
+				delete teams;
+
+			BBitmap* icon;
+			if (message->FindPointer("icon", (void**)&icon) == B_OK)
+				delete icon;
+
+			break;
+		}
+
 		case B_SOME_APP_QUIT:
 		case kRemoveTeam:
 		{

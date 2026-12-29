@@ -513,22 +513,25 @@ TSwitchManager::MessageReceived(BMessage* message)
 
 		case B_SOME_APP_LAUNCHED:
 		{
-			const char* name;
-			uint32 flags;
 			const char* signature;
-			BList* teams;
-
 			if (message->FindString("sig", &signature) != B_OK)
 				break;
 
+			uint32 flags;
 			if (message->FindInt32("flags", (int32*)&flags) != B_OK)
 				break;
 
+			const char* name;
 			if (message->FindString("name", &name) != B_OK)
 				break;
 
+			BList* teams;
 			if (message->FindPointer("teams", (void**)&teams) != B_OK)
 				break;
+
+			BBitmap* icon;
+			if (message->FindPointer("icon", (void**)&icon) == B_OK)
+				delete icon;
 
 			TTeamGroup* group = new TTeamGroup(teams, flags, strdup(name),
 				signature);
