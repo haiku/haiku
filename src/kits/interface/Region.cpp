@@ -167,6 +167,9 @@ BRegion::MoveFrom(BRegion& other)
 		return;
 	}
 
+	if (fData != &fBounds)
+		free(fData);
+
 	fCount = other.fCount;
 	fDataSize = other.fDataSize;
 	fBounds = other.fBounds;
