@@ -43,7 +43,7 @@ typedef struct net_timer {
 	struct list_link link;
 	net_timer_func	hook;
 	void*			data;
-	bigtime_t		due;
+	int64			_due; // private
 	uint32			flags;
 } net_timer;
 

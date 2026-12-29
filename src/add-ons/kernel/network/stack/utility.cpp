@@ -16,6 +16,7 @@
 #include <net_buffer.h>
 #include <syscall_restart.h>
 #include <util/AutoLock.h>
+#include <util/SplayTree.h>
 
 #include "stack_private.h"
 
@@ -28,7 +29,33 @@
 #endif
 
 
-static struct list sTimers;
+struct TimersTreeDefinition {
+	typedef const net_timer* KeyType;
+	typedef net_timer NodeType;
+
+	static const net_timer* GetKey(const net_timer* node)
+	{
+		return node;
+	}
+
+	static SplayTreeLink<net_timer>* GetLink(net_timer* node)
+	{
+		STATIC_ASSERT(sizeof(struct list_link) == sizeof(SplayTreeLink<net_timer>));
+		return (SplayTreeLink<net_timer>*)&node->link;
+	}
+
+	static int Compare(const net_timer* key, const net_timer* node)
+	{
+		if (key->_due != node->_due)
+			return (key->_due < node->_due) ? -1 : 1;
+		if (key != node)
+			return (addr_t)key < (addr_t)node ? -1 : 1;
+		return 0;
+	}
+};
+
+
+static SplayTree<TimersTreeDefinition> sTimers;
 static mutex sTimerLock;
 static sem_id sTimerWaitSem;
 static ConditionVariable sWaitForTimerCondition;
@@ -336,32 +363,27 @@ timer_thread(void* /*data*/)
 			// scan timers for new timeout and/or execute a timer
 			mutex_lock(&sTimerLock);
 
-			struct net_timer* timer = NULL;
 			while (true) {
-				timer = (net_timer*)list_get_next_item(&sTimers, timer);
+				struct net_timer* timer = sTimers.FindMin();
 				if (timer == NULL)
 					break;
 
-				if (timer->due < system_time()) {
-					// execute timer
-					list_remove_item(&sTimers, timer);
-					timer->due = -1;
-					sCurrentTimer = timer;
-
-					mutex_unlock(&sTimerLock);
-					timer->hook(timer, timer->data);
-					mutex_lock(&sTimerLock);
-
-					sCurrentTimer = NULL;
-					sWaitForTimerCondition.NotifyAll();
-
-					timer = NULL;
-						// restart scanning as we unlocked the list
-				} else {
-					// calculate new timeout
-					if (timer->due < timeout)
-						timeout = timer->due;
+				if (timer->_due > system_time()) {
+					timeout = timer->_due;
+					break;
 				}
+
+				// execute timer
+				sTimers.Remove(timer);
+				timer->_due = -1;
+				sCurrentTimer = timer;
+
+				mutex_unlock(&sTimerLock);
+				timer->hook(timer, timer->data);
+				mutex_lock(&sTimerLock);
+
+				sCurrentTimer = NULL;
+				sWaitForTimerCondition.NotifyAll();
 			}
 
 			sTimerTimeout = timeout;
@@ -390,7 +412,7 @@ init_timer(net_timer* timer, net_timer_func hook, void* data)
 {
 	timer->hook = hook;
 	timer->data = data;
-	timer->due = 0;
+	timer->_due = 0;
 	timer->flags = 0;
 }
 
@@ -410,21 +432,19 @@ set_timer(net_timer* timer, bigtime_t delay)
 
 	TRACE("set_timer %p, hook %p, data %p\n", timer, timer->hook, timer->data);
 
-	if (timer->due > 0 && delay < 0) {
+	if (timer->_due > 0) {
 		// this timer is scheduled, cancel it
-		list_remove_item(&sTimers, timer);
-		timer->due = 0;
+		sTimers.Remove(timer);
+		timer->_due = 0;
 	}
 
 	if (delay >= 0) {
-		// reschedule or add this timer
-		if (timer->due <= 0)
-			list_add_item(&sTimers, timer);
-
-		timer->due = system_time() + delay;
+		// add this timer
+		timer->_due = system_time() + delay;
+		sTimers.Insert(timer);
 
 		// notify timer about the change if necessary
-		if (sTimerTimeout > timer->due)
+		if (sTimerTimeout > timer->_due)
 			release_sem(sTimerWaitSem);
 	}
 }
@@ -438,12 +458,12 @@ cancel_timer(struct net_timer* timer)
 	TRACE("cancel_timer %p, hook %p, data %p\n", timer, timer->hook,
 		timer->data);
 
-	if (timer->due <= 0)
+	if (timer->_due <= 0)
 		return false;
 
 	// this timer is scheduled, cancel it
-	list_remove_item(&sTimers, timer);
-	timer->due = 0;
+	sTimers.Remove(timer);
+	timer->_due = 0;
 	return true;
 }
 
@@ -459,7 +479,7 @@ wait_for_timer(struct net_timer* timer)
 	while (true) {
 		MutexLocker locker(sTimerLock);
 
-		if (timer->due <= 0 && sCurrentTimer != timer)
+		if (timer->_due <= 0 && sCurrentTimer != timer)
 			return B_OK;
 
 		// we actually need to wait for this timer
@@ -478,7 +498,7 @@ wait_for_timer(struct net_timer* timer)
 bool
 is_timer_active(net_timer* timer)
 {
-	return timer->due > 0;
+	return timer->_due > 0;
 }
 
 
@@ -494,14 +514,15 @@ dump_timer(int argc, char** argv)
 {
 	kprintf("timer       hook        data        due in\n");
 
-	struct net_timer* timer = NULL;
+	struct net_timer* timer = sTimers.FindMax();
 	while (true) {
-		timer = (net_timer*)list_get_next_item(&sTimers, timer);
 		if (timer == NULL)
 			break;
 
 		kprintf("%p  %p  %p  %" B_PRId64 "\n", timer, timer->hook, timer->data,
-			timer->due > 0 ? timer->due - system_time() : -1);
+			timer->_due > 0 ? timer->_due - system_time() : -1);
+
+		timer = sTimers.PreviousDontSplay(timer);
 	}
 
 	return 0;
@@ -511,7 +532,6 @@ dump_timer(int argc, char** argv)
 status_t
 init_timers(void)
 {
-	list_init(&sTimers);
 	sTimerTimeout = B_INFINITE_TIMEOUT;
 
 	status_t status = B_OK;
