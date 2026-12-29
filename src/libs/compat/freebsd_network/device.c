@@ -549,7 +549,9 @@ driver_t *
 __haiku_probe_drivers(device_t device, driver_t *drivers[])
 {
 	driver_t *selected = NULL;
-	int best = 0;
+
+	// The lowest value wins (see comments in sys/bus.h.)
+	int best = BUS_PROBE_GENERIC;
 
 	if (drivers == NULL)
 		return NULL;
@@ -563,7 +565,7 @@ __haiku_probe_drivers(device_t device, driver_t *drivers[])
 			= resolve_device_method(drivers[i], ID_device_probe);
 
 		int result = device->methods.device_probe(device);
-		if (result >= 0 && (selected == NULL || result > best)) {
+		if (result >= 0 && (selected == NULL || result < best)) {
 			selected = drivers[i];
 			best = result;
 		}
