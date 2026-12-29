@@ -156,9 +156,13 @@ tunnel_read(void* _cookie, off_t position, void* data, size_t* _length)
 {
 	tunnel_cookie* cookie = (tunnel_cookie*)_cookie;
 
+	bigtime_t timeout = B_INFINITE_TIMEOUT;
+	if ((cookie->flags & O_NONBLOCK) != 0)
+		timeout = 0;
+
 	net_buffer* buffer = NULL;
 	status_t status = gStackModule->fifo_dequeue_buffer(
-		&cookie->device->send_queue, 0, B_INFINITE_TIMEOUT, &buffer);
+		&cookie->device->send_queue, 0, timeout, &buffer);
 	if (status != B_OK)
 		return status;
 
