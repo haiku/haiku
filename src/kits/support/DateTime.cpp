@@ -1031,7 +1031,7 @@ BDate::LongMonthName(int32 month)
 	const BLocale* locale = BLocaleRoster::Default()->GetDefaultLocale();
 	BDateFormat format(locale);
 	BString out;
-	if (format.GetMonthName(month, out, B_LONG_DATE_FORMAT) != B_OK)
+	if (format.GetMonthName(month, out, B_FULL_DATE_FORMAT) != B_OK)
 		return BString();
 
 	return out;
