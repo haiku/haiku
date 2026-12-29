@@ -485,8 +485,10 @@ fs_read_pages(fs_volume* _volume, fs_vnode* _node, void*,
 
 	if (pos < 0 || pos >= ni->data_size)
 		return B_BAD_VALUE;
+	if (IS_USER_ADDRESS(vecs[0].iov_base))
+		return B_NOT_SUPPORTED;
 
-	size_t bytesLeft = min_c(*_numBytes, size_t(ni->data_size - pos));
+	size_t bytesLeft = min_c(*_numBytes, ni->data_size - pos);
 	*_numBytes = 0;
 	for (size_t i = 0; i < count && bytesLeft > 0; i++) {
 		const size_t ioSize = min_c(bytesLeft, vecs[i].iov_len);
@@ -525,8 +527,10 @@ fs_write_pages(fs_volume* _volume, fs_vnode* _node, void*,
 
 	if (pos < 0 || pos >= ni->data_size)
 		return B_BAD_VALUE;
+	if (IS_USER_ADDRESS(vecs[0].iov_base))
+		return B_NOT_SUPPORTED;
 
-	size_t bytesLeft = min_c(*_numBytes, size_t(ni->data_size - pos));
+	size_t bytesLeft = min_c(*_numBytes, ni->data_size - pos);
 	*_numBytes = 0;
 	for (size_t i = 0; i < count && bytesLeft > 0; i++) {
 		const size_t ioSize = min_c(bytesLeft, vecs[i].iov_len);
