@@ -18,7 +18,6 @@ public:
 
 			void*				Push(void* source, size_t size);
 			status_t			Pad(size_t length);
-			status_t			PadToNext(size_t length);
 
 			status_t			Status() const
 									{ return fStatus; }

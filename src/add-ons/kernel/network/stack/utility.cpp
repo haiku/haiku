@@ -115,13 +115,6 @@ UserBuffer::Pad(size_t length)
 }
 
 
-status_t
-UserBuffer::PadToNext(size_t length)
-{
-	return Pad((BytesConsumed() + length - 1) / length - BytesConsumed());
-}
-
-
 // #pragma mark -
 
 
