@@ -274,11 +274,17 @@ ICUTimeConversion::_Mktime(const TimeZone* icuTimeZone,
 	calendar.setLenient(TRUE);
 	calendar.set(inOutTm->tm_year + 1900, inOutTm->tm_mon, inOutTm->tm_mday,
 		inOutTm->tm_hour, inOutTm->tm_min, inOutTm->tm_sec);
+	calendar.set(UCAL_MILLISECOND, 0);
 
-	UDate timeInMillis = calendar.getTime(icuStatus);
+	int64_t timeInMillis = (int64_t)calendar.getTime(icuStatus);
 	if (!U_SUCCESS(icuStatus))
 		return B_ERROR;
-	timeOut = (time_t)((int64_t)timeInMillis / 1000);
+	timeOut = (time_t)(timeInMillis / 1000);
+
+	if (timeInMillis < 0 && (timeInMillis % 1000) != 0) {
+		// Dividing rounds towards zero, so we need to subtract 1 in this case.
+		timeOut -= 1;
+	}
 
 	return _FillTmValues(icuTimeZone, &timeOut, inOutTm);
 }
