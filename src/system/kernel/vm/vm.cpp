@@ -2500,8 +2500,19 @@ vm_clone_area(team_id team, const char* name, void** address,
 		if (status != B_OK)
 			return status;
 
-		if (!kernel && (sourceArea->protection & B_KERNEL_AREA) != 0)
-			return B_NOT_ALLOWED;
+		if (!kernel) {
+			if ((sourceArea->protection & B_KERNEL_AREA) != 0)
+				return B_NOT_ALLOWED;
+			if (sourceArea->address_space->ID() != team
+					&& (sourceArea->protection & B_CLONEABLE_AREA) == 0) {
+#if KDEBUG
+				Team* team = thread_get_current_thread()->team;
+				dprintf("team \"%s\" (%" B_PRId32 ") attempted to clone area \"%s\" (%"
+					B_PRId32 ")!\n", team->Name(), team->id, sourceArea->name, sourceID);
+#endif
+				return B_NOT_ALLOWED;
+			}
+		}
 
 		sourceArea->protection |= B_SHARED_AREA;
 		protection |= B_SHARED_AREA;
@@ -2528,23 +2539,14 @@ vm_clone_area(team_id team, const char* name, void** address,
 	if (sourceArea == NULL)
 		return B_BAD_VALUE;
 
-	if (!kernel && (sourceArea->protection & B_KERNEL_AREA) != 0)
-		return B_NOT_ALLOWED;
-
 	AreaCacheLocker cacheLocker(sourceArea);
 	VMCache* cache = cacheLocker.Get();
 
-	int protectionMax = sourceArea->protection_max;
-	if (!kernel && sourceAddressSpace != targetAddressSpace) {
-		if ((sourceArea->protection & B_CLONEABLE_AREA) == 0) {
-#if KDEBUG
-			Team* team = thread_get_current_thread()->team;
-			dprintf("team \"%s\" (%" B_PRId32 ") attempted to clone area \"%s\" (%"
-				B_PRId32 ")!\n", team->Name(), team->id, sourceArea->name, sourceID);
-#endif
-			return B_NOT_ALLOWED;
-		}
+	if (sourceArea->cache_type == CACHE_TYPE_NULL)
+		return B_NOT_ALLOWED;
 
+	int protectionMax = sourceArea->protection_max;
+	if (!kernel) {
 		if (protectionMax == 0)
 			protectionMax = B_USER_PROTECTION;
 		if ((sourceArea->protection & (B_WRITE_AREA | B_KERNEL_WRITE_AREA)) == 0)
@@ -2559,8 +2561,6 @@ vm_clone_area(team_id team, const char* name, void** address,
 			return B_NOT_ALLOWED;
 		}
 	}
-	if (sourceArea->cache_type == CACHE_TYPE_NULL)
-		return B_NOT_ALLOWED;
 
 	uint32 mappingFlags = 0;
 	if (mapping != REGION_PRIVATE_MAP)
