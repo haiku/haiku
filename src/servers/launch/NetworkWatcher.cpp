@@ -117,8 +117,10 @@ NetworkWatcher::Unregister(NetworkListener* listener)
 	BAutolock lock(sLocker);
 	sWatcher->RemoveListener(listener);
 
-	if (sWatcher->CountListeners() == 0)
+	if (sWatcher->CountListeners() == 0) {
 		delete sWatcher;
+		sWatcher = NULL;
+	}
 }
 
 

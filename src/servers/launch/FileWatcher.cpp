@@ -130,6 +130,8 @@ FileWatcher::Unregister(FileListener* listener, BPath& path)
 	BPathMonitor::StopWatching(path.Path(), sWatcher);
 	sWatcher->RemoveListener(listener);
 
-	if (sWatcher->CountListeners() == 0)
+	if (sWatcher->CountListeners() == 0) {
 		delete sWatcher;
+		sWatcher = NULL;
+	}
 }
