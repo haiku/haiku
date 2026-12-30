@@ -976,11 +976,13 @@ ShowImageWindow::MessageReceived(BMessage* message)
 			if (item->IsMarked()) {
 				item->SetMarked(false);
 				_StopSlideShow();
+				fImageView->SetNoBackground(false);
 				fToolBar->SetActionPressed(MSG_SLIDE_SHOW, false);
 			} else if (_ClosePrompt()) {
 				item->SetMarked(true);
 				if (!fFullScreen && fullScreen)
 					_ToggleFullScreen();
+				fImageView->SetNoBackground(true);
 				_StartSlideShow();
 				fToolBar->SetActionPressed(MSG_SLIDE_SHOW, true);
 			}

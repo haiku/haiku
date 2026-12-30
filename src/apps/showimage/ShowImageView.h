@@ -46,6 +46,7 @@ public:
 
 	virtual void				MessageReceived(BMessage* message);
 	virtual void				WindowActivated(bool active);
+	virtual void				ScrollTo(BPoint where);
 
 			void				SetTrackerMessenger(
 									const BMessenger& trackerMessenger);
