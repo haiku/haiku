@@ -966,23 +966,24 @@ void
 BFont::GetTruncatedStrings(const char* stringArray[], int32 numStrings,
 	uint32 mode, float width, BString resultArray[]) const
 {
-	if (stringArray != NULL && numStrings > 0) {
-		// the width of the "…" glyph
-		float ellipsisWidth = StringWidth(B_UTF8_ELLIPSIS);
+	if (stringArray == NULL || numStrings <= 0)
+		return;
 
-		for (int32 i = 0; i < numStrings; i++) {
-			resultArray[i] = stringArray[i];
-			int32 numChars = resultArray[i].CountChars();
+	// the width of the "…" glyph
+	float ellipsisWidth = StringWidth(B_UTF8_ELLIPSIS);
 
-			// get the escapement of each glyph in font units
-			float* escapementArray = new float[numChars];
-			GetEscapements(stringArray[i], numChars, NULL, escapementArray);
+	for (int32 i = 0; i < numStrings; i++) {
+		resultArray[i] = stringArray[i];
+		int32 numChars = resultArray[i].CountChars();
 
-			truncate_string(resultArray[i], mode, width, escapementArray,
-				fSize, ellipsisWidth, numChars);
+		// get the escapement of each glyph in font units
+		float* escapementArray = new float[numChars];
+		GetEscapements(stringArray[i], numChars, NULL, escapementArray);
 
-			delete[] escapementArray;
-		}
+		truncate_string(resultArray[i], mode, width, escapementArray,
+			fSize, ellipsisWidth, numChars);
+
+		delete[] escapementArray;
 	}
 }
 
@@ -991,17 +992,16 @@ void
 BFont::GetTruncatedStrings(const char* stringArray[], int32 numStrings,
 	uint32 mode, float width, char* resultArray[]) const
 {
-	if (stringArray != NULL && numStrings > 0) {
-		for (int32 i = 0; i < numStrings; i++) {
-			BString* strings = new BString[numStrings];
-			GetTruncatedStrings(stringArray, numStrings, mode, width, strings);
+	if (stringArray == NULL || numStrings <= 0)
+		return;
 
-			for (int32 i = 0; i < numStrings; i++)
-				strcpy(resultArray[i], strings[i].String());
+	BString* strings = new BString[numStrings];
+	GetTruncatedStrings(stringArray, numStrings, mode, width, strings);
 
-			delete[] strings;
-		}
-	}
+	for (int32 i = 0; i < numStrings; i++)
+		strcpy(resultArray[i], strings[i].String());
+
+	delete[] strings;
 }
 
 
