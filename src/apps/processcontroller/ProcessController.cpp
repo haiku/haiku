@@ -26,6 +26,7 @@
 #include <PopUpMenu.h>
 #include <Roster.h>
 #include <Screen.h>
+#include <StackOrHeapArray.h>
 #include <TextView.h>
 
 #include <scheduler.h>
@@ -328,8 +329,7 @@ ProcessController::MessageReceived(BMessage *message)
 
 	switch (message->what) {
 		case 'Puls':
-			Update ();
-			DoDraw (false);
+			Update();
 			break;
 
 		case 'QtTm':
@@ -760,14 +760,21 @@ ProcessController::DoDraw(bool force)
 void
 ProcessController::Update()
 {
+	bool changed = false;
+
 	system_info info;
 	get_system_info(&info);
 	bigtime_t now = system_time();
 
-	cpu_info* cpuInfos = new cpu_info[gCPUcount];
+	BStackOrHeapArray<cpu_info, 16> cpuInfos(gCPUcount);
 	get_cpu_info(0, gCPUcount, cpuInfos);
 
-	fMemoryUsage = float(info.used_pages) / float(info.max_pages);
+	float newMemoryUsage = float(info.used_pages) / float(info.max_pages);
+	if (fabs(newMemoryUsage - fMemoryUsage) >= 0.01) {
+		fMemoryUsage = newMemoryUsage;
+		changed = true;
+	}
+
 	// Calculate work done since last call to Update() for each CPU
 	for (unsigned int x = 0; x < gCPUcount; x++) {
 		bigtime_t load = cpuInfos[x].active_time - fPrevActive[x];
@@ -781,11 +788,16 @@ ProcessController::Update()
 			cpuTime = 0;
 		if (cpuTime > 1)
 			cpuTime = 1;
-		fCPUTimes[x] = cpuTime;
+
+		if (fabs(fCPUTimes[x] - cpuTime) >= 0.01) {
+			fCPUTimes[x] = cpuTime;
+			changed = true;
+		}
 	}
 	fPrevTime = now;
 
-	delete[] cpuInfos;
+	if (changed)
+		Invalidate();
 }
 
 
