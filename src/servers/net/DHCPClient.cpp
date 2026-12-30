@@ -622,8 +622,6 @@ DHCPClient::_Negotiate()
 		return errno;
 	}
 
-	bigtime_t previousLeaseTime = fLeaseTime;
-
 	status_t status = B_OK;
 	while (state != BOUND && fNegotiateThread != -1) {
 		status = _StateTransition(socket, state);
@@ -634,14 +632,15 @@ DHCPClient::_Negotiate()
 	close(socket);
 
 	if (fLeaseTime == 0)
-		fLeaseTime = previousLeaseTime;
-	if (fLeaseTime == 0)
-		fLeaseTime = 60;
+		fLeaseTime = 60 * 1000000LL;
 
-	if (fRenewalTime == 0)
-		fRenewalTime = fLeaseTime / 2;
-	if (fRebindingTime == 0)
+	if (fRebindingTime == 0 || fRebindingTime > fLeaseTime)
 		fRebindingTime = fLeaseTime * 7 / 8;
+	if (fRenewalTime == 0 || fRenewalTime > fRebindingTime) {
+		fRenewalTime = fLeaseTime / 2;
+		if (fRenewalTime > fRebindingTime)
+			fRenewalTime = fRebindingTime;
+	}
 	fLeaseTime += fRequestTime;
 	fRenewalTime += fRequestTime;
 	fRebindingTime += fRequestTime;
@@ -826,6 +825,8 @@ void
 DHCPClient::_ParseOptions(dhcp_message& message, BMessage& address,
 	BMessage& resolverConfiguration)
 {
+	fLeaseTime = fRenewalTime = fRebindingTime = 0;
+
 	dhcp_option_cookie cookie;
 	message_option option;
 	const uint8* data;
