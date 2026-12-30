@@ -395,6 +395,12 @@ arch_setup_signal_frame(Thread* thread, struct sigaction* action,
 	signalFrameData->context.uc_mcontext.fpu.fp_fxsave.ss = frame->ss;
 	signalFrameData->context.uc_mcontext.fpu.fp_fxsave.trap_number = frame->vector;
 
+	// Mask off any BV bits for state we didn't copy.
+	if (userFPUSaveLength == 832) {
+		signalFrameData->context.uc_mcontext.fpu.fp_xstate.bv
+			&= IA32_XCR0_X87 | IA32_XCR0_SSE | IA32_XCR0_AVX;
+	}
+
 	// Fill in signalFrameData->context.uc_stack.
 	signal_get_user_stack(frame->user_sp, &signalFrameData->context.uc_stack);
 
