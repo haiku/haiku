@@ -1294,10 +1294,6 @@ socket_send(net_socket* socket, msghdr* header, const void* data, size_t length,
 	const bool nosignal = ((flags & MSG_NOSIGNAL) != 0);
 	flags &= ~MSG_NOSIGNAL;
 
-	size_t bytesLeft = length;
-	if (length > SSIZE_MAX)
-		return B_BAD_VALUE;
-
 	ancillary_data_container* ancillaryData = NULL;
 	CObjectDeleter<
 		ancillary_data_container, void, delete_ancillary_data_container>
@@ -1342,6 +1338,23 @@ socket_send(net_socket* socket, msghdr* header, const void* data, size_t length,
 		return EDESTADDRREQ;
 	}
 
+	size_t bytesLeft = length;
+
+	// By convention, if a header is given, the (data, length) equals the first
+	// iovec. So drop the header, if it is the only iovec. Otherwise compute
+	// the size of the remaining ones.
+	if (header != NULL) {
+		if (header->msg_iovlen <= 1) {
+			header = NULL;
+		} else {
+			for (int i = 1; i < header->msg_iovlen; i++)
+				bytesLeft += header->msg_iov[i].iov_len;
+		}
+	}
+
+	if (bytesLeft > SSIZE_MAX)
+		return B_BAD_VALUE;
+
 	bool atomic = (socket->first_info->flags & NET_PROTOCOL_ATOMIC_MESSAGES) != 0;
 	if (atomic && bytesLeft > socket->send.buffer_size)
 		return EMSGSIZE;
@@ -1370,18 +1383,6 @@ socket_send(net_socket* socket, msghdr* header, const void* data, size_t length,
 		if (written > 0)
 			ancillaryDataDeleter.Detach();
 		return written;
-	}
-
-	// By convention, if a header is given, the (data, length) equals the first
-	// iovec. So drop the header, if it is the only iovec. Otherwise compute
-	// the size of the remaining ones.
-	if (header != NULL) {
-		if (header->msg_iovlen <= 1) {
-			header = NULL;
-		} else {
-			for (int i = 1; i < header->msg_iovlen; i++)
-				bytesLeft += header->msg_iov[i].iov_len;
-		}
 	}
 
 	ssize_t bytesSent = 0;
