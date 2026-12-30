@@ -752,6 +752,10 @@ void
 CanvasCallbacks::SetOrigin(const BPoint& pt)
 {
 	fCanvas->CurrentState()->SetOrigin(pt);
+
+	// Update the drawing engine draw state, since some stuff
+	// (for example transforms) needs to be recalculated.
+	fCanvas->ResyncDrawState();
 }
 
 
@@ -824,10 +828,10 @@ void
 CanvasCallbacks::SetScale(float scale)
 {
 	fCanvas->CurrentState()->SetScale(scale);
-	fCanvas->ResyncDrawState();
 
 	// Update the drawing engine draw state, since some stuff
 	// (for example the pen size) needs to be recalculated.
+	fCanvas->ResyncDrawState();
 }
 
 
@@ -1032,8 +1036,9 @@ CanvasCallbacks::ClipToShape(int32 opCount, const uint32 opList[],
 	shapeData.ptSize = ptCount * sizeof(BPoint);
 
 	fCanvas->ClipToShape(&shapeData, inverse);
-	fCanvas->CurrentState()->GetAlphaMask()->SetCanvasGeometry(BPoint(0, 0),
-		fCanvas->Bounds());
+	AlphaMask* mask = fCanvas->CurrentState()->GetAlphaMask();
+	if (mask != NULL)
+		mask->SetCanvasGeometry(BPoint(0, 0), fCanvas->Bounds());
 	fCanvas->ResyncDrawState();
 
 	free(shapeData.opList);
