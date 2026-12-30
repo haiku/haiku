@@ -126,7 +126,7 @@ public:
 
 	virtual void Stop()
 	{
-		safe_closesocket(fFD);
+		close(fFD);
 	}
 
 private:
@@ -417,7 +417,7 @@ ServerManager::_InitBroadcastListener()
 	if (bind(fBroadcastListenerSocket, (sockaddr*)&addr, sizeof(addr)) < 0) {
 		ERROR("ServerManager::_InitBroadcastListener(): ERROR: bind()ing the "
 			"broadcasting socket failed: %s\n", strerror(errno));
-		safe_closesocket(fBroadcastListenerSocket);
+		close(fBroadcastListenerSocket);
 		return errno;
 	}
 	// spawn the thread
@@ -437,7 +437,7 @@ ServerManager::_InitBroadcastListener()
 void
 ServerManager::_TerminateBroadcastListener()
 {
-	safe_closesocket(fBroadcastListenerSocket);
+	close(fBroadcastListenerSocket);
 	if (fBroadcastListener >= 0) {
 		int32 result;
 		wait_for_thread(fBroadcastListener, &result);

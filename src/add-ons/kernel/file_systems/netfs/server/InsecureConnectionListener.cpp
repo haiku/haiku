@@ -28,7 +28,7 @@ InsecureConnectionListener::InsecureConnectionListener()
 // destructor
 InsecureConnectionListener::~InsecureConnectionListener()
 {
-	safe_closesocket(fSocket);
+	close(fSocket);
 }
 
 // Init
@@ -95,7 +95,7 @@ InsecureConnectionListener::Listen(Connection** _connection)
 void
 InsecureConnectionListener::StopListening()
 {
-	safe_closesocket(fSocket);
+	close(fSocket);
 }
 
 // FinishInitialization

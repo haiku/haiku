@@ -224,7 +224,7 @@ NetFSServer::~NetFSServer()
 
 	// terminate the broadcaster
 	if (fBroadcaster >= 0) {
-		safe_closesocket(fBroadcastingSocket);
+		close(fBroadcastingSocket);
 
 		// interrupt the thread in case it is currently snoozing
 		suspend_thread(fBroadcaster);
@@ -1082,8 +1082,7 @@ NetFSServer::_InitServerInfoConnectionListener()
 void
 NetFSServer::_ExitServerInfoConnectionListener()
 {
-	// close the socket
-	safe_closesocket(fServerInfoConnectionListenerSocket);
+	close(fServerInfoConnectionListenerSocket);
 	// wait for the listener
 	if (fServerInfoConnectionListener >= 0) {
 		int32 result;
@@ -1227,8 +1226,7 @@ NetFSServer::_Broadcaster()
 		update = atomic_and(&fServerInfoUpdated, 0);
 	}
 
-	// close the socket
-	safe_closesocket(fBroadcastingSocket);
+	close(fBroadcastingSocket);
 	return B_OK;
 }
 

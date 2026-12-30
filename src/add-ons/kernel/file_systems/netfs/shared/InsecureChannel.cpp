@@ -42,7 +42,7 @@ void
 InsecureChannel::Close()
 {
 	fClosed = true;
-	safe_closesocket(fSocket);
+	close(fSocket);
 }
 
 // Send
