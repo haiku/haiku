@@ -13,6 +13,8 @@
 #include "Painter.h"
 #include "SystemPalette.h"
 
+#include <StackOrHeapArray.h>
+
 
 template<class BlendType>
 struct DrawBitmapNoScale {
@@ -152,7 +154,10 @@ struct Bgr32Alpha : public DrawBitmapNoScale<Bgr32Alpha>
 	{
 		uint32* d = (uint32*)dst;
 		int32 bytes = numPixels * 4;
-		uint8 buffer[bytes];
+		BStackOrHeapArray<uint8, 16384> buffer(bytes);
+		if (!buffer.IsValid())
+			return;
+
 		uint8* b = buffer;
 		while (numPixels--) {
 			if (src[3] == 255) {
@@ -176,7 +181,9 @@ struct Bgr32CopyMasked : public DrawBitmapNoScale<Bgr32CopyMasked>
 {
 	void BlendRow(uint8* dst, const uint8* src, int32 numPixels)
 	{
-		uint8 covers[numPixels];
+		BStackOrHeapArray<uint8, 16384> covers(numPixels);
+		if (!covers.IsValid())
+			return;
 		fAlphaMask->get_hspan(fRect.left, fRect.top, covers, numPixels);
 
 		uint32* destination = (uint32*)dst;

@@ -10,6 +10,8 @@
 
 #include "Painter.h"
 
+#include <StackOrHeapArray.h>
+
 
 struct DrawBitmapNearestNeighborCopy {
 	static void
@@ -31,6 +33,9 @@ struct DrawBitmapNearestNeighborCopy {
 		if (clippingRegion.Frame().IntegerHeight() + 1 < (int32)dstHeight)
 			dstHeight = clippingRegion.Frame().IntegerHeight() + 1;
 
+		if ((int32)dstWidth <= 0 || (int32)dstHeight <= 0)
+			return;
+
 		// When calculating less filter weights than specified by
 		// destinationRect, we need to compensate the offset.
 		uint32 filterWeightXIndexOffset = 0;
@@ -44,10 +49,10 @@ struct DrawBitmapNearestNeighborCopy {
 				- destinationRect.top);
 		}
 
-		// should not pose a problem with stack overflows
-		// (needs around 6Kb for 1920x1200)
-		uint16 xIndices[dstWidth];
-		uint16 yIndices[dstHeight];
+		BStackOrHeapArray<uint16, 4096> xIndices(dstWidth);
+		BStackOrHeapArray<uint16, 4096> yIndices(dstHeight);
+		if (!xIndices.IsValid() || !yIndices.IsValid())
+			return;
 
 		// Extract the cropping information for the source bitmap,
 		// If only a part of the source bitmap is to be drawn with scale,
