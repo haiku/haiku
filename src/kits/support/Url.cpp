@@ -464,7 +464,7 @@ BUrl::IsValid() const
 	if (!fHasProtocol)
 		return false;
 
-	if (HasPort() && (fPort < 0 || fPort > 65535))
+	if (HasPort() && fPort < 0)
 		return false;
 
 	if (!_IsProtocolValid())
@@ -1230,13 +1230,18 @@ BUrl::SetAuthority(const BString& _authority)
 			{
 				if (authority_c[offset] == ':') {
 					offset++;
-					int32 end_port = char_offset_until_fn_false(
-						authority_c, length, offset, _IsDigit);
-					int port = atoi(&authority_c[offset]);
-					offset = end_port;
-					if (offset < length || port > 65536)
-						port = 65536;
-					SetPort(port);
+					if (offset < length) {
+						int32 end_port = char_offset_until_fn_false(
+							authority_c, length, offset, _IsDigit);
+						int port = -1;
+						if (end_port == length) {
+							port = atoi(&authority_c[offset]);
+							if (port <= 0)
+								port = -1;
+						}
+						offset = end_port;
+						SetPort(port);
+					}
 				}
 
 				state = AUTHORITY_COMPLETE;
