@@ -169,9 +169,8 @@ Window::Window(const BRect& frame, const char *name,
 
 Window::~Window()
 {
-	if (fTopView.IsSet()) {
+	if (fTopView.IsSet())
 		fTopView->DetachedFromWindow();
-	}
 
 	DetachFromWindowStack(false);
 
