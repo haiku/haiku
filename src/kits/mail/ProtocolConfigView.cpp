@@ -340,8 +340,6 @@ MailProtocolConfigView::SaveInto(BMailAddOnSettings& settings) const
 void
 MailProtocolConfigView::AttachedToWindow()
 {
-	printf("AttachedToWindow(): %s\n", Name());
-
 	if (fAuthenticationField != NULL)
 		fAuthenticationField->Menu()->SetTargetForItems(this);
 
