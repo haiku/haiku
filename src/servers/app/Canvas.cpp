@@ -300,10 +300,18 @@ OffscreenCanvas::ResyncDrawState()
 void
 OffscreenCanvas::UpdateCurrentDrawingRegion()
 {
-	if (fDrawState->HasClipping()) {
-		fDrawState->GetCombinedClippingRegion(&fCurrentDrawingRegion);
-		fDrawingEngine->ConstrainClippingRegion(&fCurrentDrawingRegion);
-	}
+	bool hasDrawStateClipping = fDrawState->GetCombinedClippingRegion(
+		&fCurrentDrawingRegion);
+
+	BRegion bitmapRegion;
+	bitmapRegion.Set((clipping_rect)fBounds);
+
+	if (hasDrawStateClipping)
+		fCurrentDrawingRegion.IntersectWith(&bitmapRegion);
+	else
+		fCurrentDrawingRegion = bitmapRegion;
+
+	fDrawingEngine->ConstrainClippingRegion(&fCurrentDrawingRegion);
 }
 
 
