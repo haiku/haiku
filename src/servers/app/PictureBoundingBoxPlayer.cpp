@@ -121,11 +121,11 @@ private:
 		for (uint32 i = 0; i < 4; i++) {
 			if (transformedShape[i].x < minX)
 				minX = transformedShape[i].x;
-			else if (transformedShape[i].x > maxX)
+			if (transformedShape[i].x > maxX)
 				maxX = transformedShape[i].x;
 			if (transformedShape[i].y < minY)
 				minY = transformedShape[i].y;
-			else if (transformedShape[i].y > maxY)
+			if (transformedShape[i].y > maxY)
 				maxY = transformedShape[i].y;
 		}
 
