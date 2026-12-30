@@ -61,8 +61,6 @@ private:
 									const BPoint& hotSpot, float scale);
 			void				_LoadCursor(ServerCursor*& cursorMember,
 									const CursorSet& set, BCursorID id);
-			ServerCursor*		_FindCursor(team_id cientTeam,
-									const uint8* cursorData);
 			void				_RemoveCursor(ServerCursor* cursor);
 
 private:
