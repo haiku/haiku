@@ -76,6 +76,9 @@ void
 LinkSender::SetPort(port_id port)
 {
 	fPort = port;
+
+	fCurrentStatus = B_OK;
+	fCurrentEnd = fCurrentStart = 0;
 }
 
 

@@ -1387,6 +1387,9 @@ BApplication::_InitGUIContext()
 status_t
 BApplication::_ConnectToServer()
 {
+	BPrivate::AppServerLink link;
+		// for the lock
+
 	status_t status
 		= create_desktop_connection(fServerLink, "a<app_server", 100);
 	if (status != B_OK)
@@ -1453,8 +1456,9 @@ BApplication::_ReconnectToServer()
 		return;
 	}
 
-	// the sender port belongs to the app_server
+	delete_port(fServerLink->SenderPort());
 	delete_port(fServerLink->ReceiverPort());
+	fServerLink->SetTargetTeam(-1);
 
 	if (_ConnectToServer() != B_OK)
 		debugger("Can't reconnect to app server!");
@@ -1464,13 +1468,15 @@ BApplication::_ReconnectToServer()
 		return;
 
 	uint32 count = gLooperList.CountLoopers();
-	for (uint32 i = 0; i < count ; i++) {
+	for (uint32 i = 0; i < count; i++) {
 		BWindow* window = dynamic_cast<BWindow*>(gLooperList.LooperAt(i));
 		if (window == NULL)
 			continue;
-		BMessenger windowMessenger(window);
-		windowMessenger.SendMessage(kMsgAppServerStarted);
+		window->PostMessage(kMsgAppServerStarted);
 	}
+
+	BPrivate::AppServerLink link;
+		// for the lock
 
 	reconnect_bitmaps_to_app_server();
 	reconnect_pictures_to_app_server();
