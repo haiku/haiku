@@ -504,13 +504,15 @@ bfs_write_pages(fs_volume* _volume, fs_vnode* _node, void*,
 static status_t
 bfs_io(fs_volume* _volume, fs_vnode* _node, void* _cookie, io_request* request)
 {
-#if KDEBUG_RW_LOCK_DEBUG
-	// bfs_io depends on read-locks being implicitly transferrable across threads.
-	return B_UNSUPPORTED;
-#endif
-
 	Volume* volume = (Volume*)_volume->private_volume;
 	Inode* inode = (Inode*)_node->private_node;
+
+	// We depend on read-locks being implicitly transferrable across threads,
+	// which they aren't if we own the write lock, or under RW_LOCK_DEBUG.
+#if !KDEBUG_RW_LOCK_DEBUG
+	if (inode->Lock().holder == find_thread(NULL))
+#endif
+		return B_UNSUPPORTED;
 
 #ifndef FS_SHELL
 	if (io_request_is_write(request) && volume->IsReadOnly()) {
