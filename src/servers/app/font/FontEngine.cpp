@@ -621,19 +621,25 @@ FontEngine::WriteGlyphTo(uint8* data) const
 bool
 FontEngine::GetKerning(uint32 first, uint32 second, double* x, double* y)
 {
-	if (fFace && first && second && FT_HAS_KERNING(fFace)) {
-		FT_Vector delta;
-		FT_Get_Kerning(fFace, first, second, FT_KERNING_DEFAULT, &delta);
+	if (fFace == NULL || first == 0 || second == 0 || !FT_HAS_KERNING(fFace))
+		return false;
 
-		double dx = int26p6_to_dbl(delta.x);
-		double dy = int26p6_to_dbl(delta.y);
+	int32 firstIndex = GlyphIndexForGlyphCode(first);
+	int32 secondIndex = GlyphIndexForGlyphCode(second);
+	if (firstIndex == 0 || secondIndex == 0)
+		return false;
 
-		*x += dx;
-		*y += dy;
+	FT_Vector delta;
+	if (FT_Get_Kerning(fFace, firstIndex, secondIndex, FT_KERNING_DEFAULT, &delta) != 0)
+		return false;
 
-		return true;
-	}
-	return false;
+	double dx = int26p6_to_dbl(delta.x);
+	double dy = int26p6_to_dbl(delta.y);
+
+	*x += dx;
+	*y += dy;
+
+	return true;
 }
 
 
