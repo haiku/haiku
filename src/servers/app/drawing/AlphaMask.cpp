@@ -119,24 +119,19 @@ AlphaMask::SetCanvasGeometry(IntPoint origin, IntRect bounds)
 {
 	RecursiveLocker locker(fLock);
 
-	if (origin == fCanvasOrigin && bounds.Width() == fCanvasBounds.Width()
-		&& bounds.Height() == fCanvasBounds.Height())
+	if (origin == fCanvasOrigin && bounds == fCanvasBounds)
 		return fCanvasOrigin;
 
 	IntPoint oldOrigin = fCanvasOrigin;
 	fCanvasOrigin = origin;
 	IntRect oldBounds = fCanvasBounds;
-	fCanvasBounds = IntRect(0, 0, bounds.Width(), bounds.Height());
+	fCanvasBounds = bounds;
 
 	if (fPreviousMask != NULL)
 		fPreviousMask->SetCanvasGeometry(origin, bounds);
 
-	if (fClippedToCanvas && (fCanvasBounds.Width() > oldBounds.Width()
-		|| fCanvasBounds.Height() > oldBounds.Height())) {
-		// The canvas is now larger than before and we previously
-		// drew the alpha mask clipped to the (old) bounds of the
-		// canvas. So we now have to redraw the alpha mask with the
-		// new size.
+	if (fClippedToCanvas && !oldBounds.Contains(fCanvasBounds)) {
+		// The canvas exposes an area that was previously clipped away.
 		_Generate();
 	}
 
