@@ -374,7 +374,7 @@ private:
 
 			Window*				fMouseEventWindow;
 			const Window*		fWindowUnderMouse;
-			const Window*		fLockedFocusWindow;
+			bool				fFocusLocked;
 			int32				fViewUnderMouse;
 			BPoint				fLastMousePosition;
 			int32				fLastMouseButtons;

@@ -438,7 +438,7 @@ Desktop::Desktop(uid_t userID, const char* targetScreen)
 
 	fMouseEventWindow(NULL),
 	fWindowUnderMouse(NULL),
-	fLockedFocusWindow(NULL),
+	fFocusLocked(false),
 	fViewUnderMouse(B_NULL_TOKEN),
 	fLastMousePosition(B_ORIGIN),
 	fLastMouseButtons(0),
@@ -758,8 +758,8 @@ Desktop::SetLastMouseState(const BPoint& position, int32 buttons,
 	fLastMousePosition = position;
 	fLastMouseButtons = buttons;
 
-	if (fLastMouseButtons == 0 && fLockedFocusWindow) {
-		fLockedFocusWindow = NULL;
+	if (fLastMouseButtons == 0 && fFocusLocked) {
+		fFocusLocked = false;
 		if (fSettings->FocusFollowsMouse())
 			SetFocusWindow(windowUnderMouse);
 	}
@@ -1442,11 +1442,6 @@ Desktop::HideWindow(Window* window, bool fromMinimize)
 		fMouseEventWindow = NULL;
 	}
 
-	if (fLockedFocusWindow == window) {
-		// Remove the focus lock so the focus can be changed below
-		fLockedFocusWindow = NULL;
-	}
-
 	if (window->InWorkspace(fCurrentWorkspace)) {
 		_UpdateSubsetWorkspaces(window);
 		_HideWindow(window);
@@ -1454,8 +1449,10 @@ Desktop::HideWindow(Window* window, bool fromMinimize)
 	} else
 		_WindowChanged(window);
 
-	if (FocusWindow() == window)
+	if (FocusWindow() == window) {
+		fFocusLocked = false;
 		SetFocusWindow();
+	}
 
 	_WindowRemoved(window);
 
@@ -2082,7 +2079,7 @@ Desktop::SetFocusWindow(Window* nextFocus)
 		return;
 
 	// test for B_LOCK_WINDOW_FOCUS
-	if (fLockedFocusWindow && nextFocus != fLockedFocusWindow) {
+	if (fFocusLocked) {
 		UnlockAllWindows();
 		return;
 	}
@@ -2191,6 +2188,9 @@ Desktop::SetFocusLocked(const Window* window)
 {
 	AutoWriteLocker _(fWindowLock);
 
+	if (fFocus != window)
+		return;
+
 	if (window != NULL) {
 		// Don't allow this to be set when no mouse buttons
 		// are pressed. (BView::SetMouseEventMask() should only be called
@@ -2199,7 +2199,7 @@ Desktop::SetFocusLocked(const Window* window)
 			return;
 	}
 
-	fLockedFocusWindow = window;
+	fFocusLocked = true;
 }
 
 
