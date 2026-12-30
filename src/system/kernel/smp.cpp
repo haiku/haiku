@@ -1413,7 +1413,7 @@ call_single_cpu(uint32 targetCPU, void (*func)(void*, int), void* cookie, bool s
 	if (targetCPU == (uint32)smp_get_current_cpu()) {
 		cpu_status state = disable_interrupts();
 		if (func != NULL)
-			func(cookie, smp_get_current_cpu());
+			func(cookie, targetCPU);
 		restore_interrupts(state);
 		thread_unpin_from_current_cpu(thread_get_current_thread());
 		return;
