@@ -78,12 +78,8 @@ StackAndTile::ListenerRegistered(Desktop* desktop)
 void
 StackAndTile::ListenerUnregistered()
 {
-	for (SATWindowMap::iterator it = fSATWindowMap.begin();
-		it != fSATWindowMap.end(); it++) {
-		SATWindow* satWindow = it->second;
-		delete satWindow;
-	}
-	fSATWindowMap.clear();
+	while (!fSATWindowMap.empty())
+		WindowRemoved(fSATWindowMap.begin()->first);
 }
 
 
@@ -123,8 +119,13 @@ StackAndTile::WindowRemoved(Window* window)
 	if (it == fSATWindowMap.end())
 		return;
 
+	_StopSAT();
+
 	SATWindow* satWindow = it->second;
-	// delete SATWindow
+
+	if (fCurrentSATWindow == satWindow)
+		fCurrentSATWindow = NULL;
+
 	delete satWindow;
 	fSATWindowMap.erase(it);
 }

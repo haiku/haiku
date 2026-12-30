@@ -353,6 +353,8 @@ WindowArea::PropagateToGroup(SATGroup* group)
 		SATWindow* window = fWindowList.ItemAt(i);
 		if (oldGroup->fSATWindowList.RemoveItem(window) == false)
 			return false;
+		if (oldGroup->fActiveWindow == window)
+			oldGroup->fActiveWindow = NULL;
 		if (group->fSATWindowList.AddItem(window) == false) {
 			_UninitConstraints();
 			return false;
@@ -911,6 +913,9 @@ SATGroup::RemoveWindow(SATWindow* window, bool stayBelowMouse)
 {
 	if (!fSATWindowList.RemoveItem(window))
 		return false;
+
+	if (fActiveWindow == window)
+		fActiveWindow = NULL;
 
 	// We need the area a little bit longer because the area could hold the
 	// last reference to the group.
