@@ -156,8 +156,10 @@ kevent(int kq,
 				info.events = -1;
 
 				status_t status = _kern_event_queue_select(kq, &info, 1);
-				if (status == B_OK)
+				if (status == B_OK) {
 					waitInfo->events |= (info.events & otherEvents);
+					waitInfo->user_data = info.user_data;
+				}
 			}
 		}
 
