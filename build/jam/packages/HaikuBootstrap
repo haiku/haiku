@@ -56,6 +56,7 @@ AddFilesToPackage add-ons kernel generic :
 	dpc
 	mpu401
 	scsi_periph
+	smbios@x86,x86_64
 	<module>tty
 	;
 AddFilesToPackage add-ons kernel partitioning_systems :
