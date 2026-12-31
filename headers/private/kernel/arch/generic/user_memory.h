@@ -18,6 +18,19 @@
 namespace {
 
 
+#if __has_builtin(__builtin_setjmp)
+// Note that the builtin setjmp/longjmp are incompatible with the standard versions.
+typedef intptr_t __fault_handler_jmp_buf[5];
+#	define FAULT_HANDLER_JMP_BUF	__fault_handler_jmp_buf
+#	define FAULT_HANDLER_SETJMP		__builtin_setjmp
+#	define FAULT_HANDLER_LONGJMP	__builtin_longjmp
+#else
+#	define FAULT_HANDLER_JMP_BUF	jmp_buf
+#	define FAULT_HANDLER_SETJMP		setjmp
+#	define FAULT_HANDLER_LONGJMP	longjmp
+#endif
+
+
 struct FaultHandlerGuard {
 	FaultHandlerGuard()
 	{
@@ -42,11 +55,12 @@ struct FaultHandlerGuard {
 
 	[[noreturn]] static void HandleFault()
 	{
-		longjmp(*(jmp_buf*)thread_get_current_thread()->fault_handler_cookie, 1);
+		FAULT_HANDLER_LONGJMP(*(FAULT_HANDLER_JMP_BUF*)
+			thread_get_current_thread()->fault_handler_cookie, 1);
 	}
 
 public:
-	jmp_buf		state;
+	FAULT_HANDLER_JMP_BUF		state;
 
 private:
 	void 		(*old_handler)(void);
@@ -58,11 +72,7 @@ template<typename Function> bool
 user_access(Function function)
 {
 	FaultHandlerGuard guard;
-	// TODO: try { } catch (...) { } would be much nicer, wouldn't it?
-	// And faster... And world wouldn't end in a terrible disaster if function()
-	// or anything it calls created on stack an object with non-trivial
-	// destructor.
-	auto fail = setjmp(guard.state);
+	auto fail = FAULT_HANDLER_SETJMP(guard.state);
 	if (fail == 0) {
 		arch_cpu_enable_user_access();
 		function();
@@ -72,6 +82,14 @@ user_access(Function function)
 	arch_cpu_disable_user_access();
 	return false;
 }
+
+
+#undef FAULT_HANDLER_JMP_BUF
+#undef FAULT_HANDLER_SETJMP
+#undef FAULT_HANDLER_LONGJMP
+
+
+// #pragma mark - arch_cpu routines
 
 
 inline status_t
