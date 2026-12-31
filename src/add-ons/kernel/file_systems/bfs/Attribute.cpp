@@ -167,6 +167,11 @@ Attribute::Open(const char* name, int openMode, attr_cookie** _cookie)
 	cookie->open_mode = openMode;
 	cookie->create = false;
 
+	if (fSmall != NULL)
+		cookie->type = fSmall->Type();
+	else
+		cookie->type = fAttribute->Type();
+
 	// Should we truncate the attribute?
 	if ((openMode & O_TRUNC) != 0)
 		_Truncate();
