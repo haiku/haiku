@@ -286,7 +286,7 @@ struct Thread : TeamThreadIteratorEntry<thread_id>, KernelReferenceable {
 			// others, the other fields are protected by write_sem/read_sem
 
 	void			(*fault_handler)(void);
-	jmp_buf			fault_handler_state;
+	void*			fault_handler_cookie;
 	int16			page_faults_allowed;
 	int16			page_fault_waits_allowed;
 

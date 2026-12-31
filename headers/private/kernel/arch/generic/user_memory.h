@@ -21,49 +21,48 @@ namespace {
 struct FaultHandlerGuard {
 	FaultHandlerGuard()
 	{
-		old_handler = thread_get_current_thread()->fault_handler;
-		if (old_handler != nullptr) {
-			memcpy(old_handler_state,
-				thread_get_current_thread()->fault_handler_state,
-				sizeof(jmp_buf));
-		}
-		thread_get_current_thread()->fault_handler = HandleFault;
+		Thread* thread = thread_get_current_thread();
+		old_handler = thread->fault_handler;
+		old_handler_cookie = thread->fault_handler_cookie;
+
+		thread->fault_handler = HandleFault;
+		thread->fault_handler_cookie = &state;
+
 		std::atomic_signal_fence(std::memory_order_acq_rel);
 	}
-
 
 	~FaultHandlerGuard()
 	{
 		std::atomic_signal_fence(std::memory_order_acq_rel);
-		thread_get_current_thread()->fault_handler = old_handler;
-		if (old_handler != nullptr) {
-			memcpy(thread_get_current_thread()->fault_handler_state,
-				old_handler_state,
-				sizeof(jmp_buf));
-		}
 
+		Thread* thread = thread_get_current_thread();
+		thread->fault_handler = old_handler;
+		thread->fault_handler_cookie = old_handler_cookie;
 	}
-
 
 	[[noreturn]] static void HandleFault()
 	{
-		longjmp(thread_get_current_thread()->fault_handler_state, 1);
+		longjmp(*(jmp_buf*)thread_get_current_thread()->fault_handler_cookie, 1);
 	}
 
+public:
+	jmp_buf		state;
+
+private:
 	void 		(*old_handler)(void);
-	jmp_buf		old_handler_state;
+	void*		old_handler_cookie;
 };
 
 
-template<typename Function>
-bool user_access(Function function)
+template<typename Function> bool
+user_access(Function function)
 {
 	FaultHandlerGuard guard;
 	// TODO: try { } catch (...) { } would be much nicer, wouldn't it?
 	// And faster... And world wouldn't end in a terrible disaster if function()
 	// or anything it calls created on stack an object with non-trivial
 	// destructor.
-	auto fail = setjmp(thread_get_current_thread()->fault_handler_state);
+	auto fail = setjmp(guard.state);
 	if (fail == 0) {
 		arch_cpu_enable_user_access();
 		function();
@@ -97,7 +96,8 @@ arch_cpu_user_strlcpy(char* src, const char* dst, size_t n)
 		? result : B_ERROR;
 }
 
-}
+
+} // anonymous namespace
+
 
 #endif	// _KERNEL_ARCH_GENERIC_USER_MEMORY_H
-
