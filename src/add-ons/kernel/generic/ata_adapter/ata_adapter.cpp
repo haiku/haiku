@@ -223,7 +223,7 @@ ata_adapter_inthand(void *arg)
 			// we check this late so that potential spurious interrupts
 			// are acknoledged above
 			TRACE_INT("ata_adapter_inthand: no DMA transfer active\n");
-			return B_UNHANDLED_INTERRUPT;
+			return B_HANDLED_INTERRUPT;
 		}
 
 		// signal interrupt to ATA stack
