@@ -174,9 +174,6 @@ int64 __ppc_get_time_base(void);
 
 extern void ppc_context_switch(void **_oldStackPointer, void *newStackPointer);
 
-extern bool ppc_set_fault_handler(addr_t *handlerLocation, addr_t handler)
-	__attribute__((noinline));
-
 
 static inline void
 arch_cpu_pause(void)

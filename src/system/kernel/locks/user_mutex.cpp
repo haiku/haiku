@@ -14,7 +14,7 @@
 #include <util/ThreadAutoLock.h>
 #include <util/AtomicsHashTable.h>
 
-#include <arch/generic/user_memory.h>
+#include <arch/user_memory.h>
 #include <condition_variable.h>
 #include <kernel.h>
 #include <lock.h>
