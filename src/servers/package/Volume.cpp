@@ -1326,7 +1326,7 @@ Volume::_SetLatestState(VolumeState* state, bool isActive)
 {
 	AutoLocker<BLocker> locker(fLock);
 
-	bool sendNotification = fRoot->IsSystemRoot();
+	bool sendNotification = fRoot != NULL && fRoot->IsSystemRoot();
 		// Send a notification, if this is a system root volume.
 	BStringList addedPackageNames;
 	BStringList removedPackageNames;
