@@ -2208,7 +2208,7 @@ thread_exit(void)
 		bigtime_t now = system_time();
 
 		InterruptsSpinLocker signalLocker(kernelTeam->signal_lock);
-		SpinLocker teamTimeLocker(kernelTeam->time_lock);
+		SpinLocker teamTimeLocker(team->time_lock);
 		SpinLocker threadTimeLocker(thread->time_lock);
 
 		thread->kernel_time += now - thread->last_time;
