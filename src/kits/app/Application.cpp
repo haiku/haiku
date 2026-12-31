@@ -1437,7 +1437,7 @@ BApplication::_ConnectToServer()
 
 	area_id area;
 	uint8* base;
-	status = fServerAllocator->AddArea(sharedReadOnlyArea, area, base, true);
+	status = fServerAllocator->AddArea(sharedReadOnlyArea, area, base, 0, true);
 	if (status < B_OK)
 		return status;
 

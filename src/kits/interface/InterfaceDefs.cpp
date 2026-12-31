@@ -1321,14 +1321,14 @@ ui_color(color_which which)
 	}
 
 	if (be_app != NULL) {
-		server_read_only_memory* shared
+		const server_read_only_memory* shared
 			= BApplication::Private::ServerReadOnlyMemory();
 		if (shared != NULL) {
-			// check for unset colors
-			if (shared->colors[index] == B_TRANSPARENT_COLOR)
-				shared->colors[index] = _kDefaultColors[index];
+			rgb_color color = shared->colors[index];
 
-			return shared->colors[index];
+			// check for unset colors
+			if (color != B_TRANSPARENT_COLOR)
+				return color;
 		}
 	}
 

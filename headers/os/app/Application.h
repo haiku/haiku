@@ -158,7 +158,7 @@ private:
 			uint32				fInitialWorkspace;
 			BMessageRunner*		fPulseRunner;
 			status_t			fInitError;
-			void*				fServerReadOnlyMemory;
+			const void*			fServerReadOnlyMemory;
 			uint32				_reserved[12];
 
 			bool				fReadyToRunCalled;
