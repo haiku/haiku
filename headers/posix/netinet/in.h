@@ -189,6 +189,8 @@ struct group_source_req {
 #define IN_EXPERIMENTAL(i)			(((in_addr_t)(i) & 0xf0000000) == 0xf0000000)
 #define IN_BADCLASS(i)				(((in_addr_t)(i) & 0xf0000000) == 0xf0000000)
 
+#define IN_LINKLOCAL(i)				(((in_addr_t)(i) & 0xffff0000) == 0xa9fe0000)
+
 #define IP_MAX_MEMBERSHIPS			20
 
 /* maximal length of the string representation of an IPv4 address */

@@ -750,7 +750,7 @@ BNetworkAddress::IsMulticast() const
 {
 	switch (fAddress.ss_family) {
 		case AF_INET:
-			return IN_MULTICAST(((sockaddr_in&)fAddress).sin_addr.s_addr);
+			return IN_MULTICAST(ntohl(((sockaddr_in&)fAddress).sin_addr.s_addr));
 
 		case AF_INET6:
 			return IN6_IS_ADDR_MULTICAST(&((sockaddr_in6&)fAddress).sin6_addr);
@@ -833,8 +833,10 @@ BNetworkAddress::IsMulticastOrgLocal() const
 bool
 BNetworkAddress::IsLinkLocal() const
 {
-	// TODO: ipv4
 	switch (fAddress.ss_family) {
+		case AF_INET:
+			return IN_LINKLOCAL(ntohl(((sockaddr_in&)fAddress).sin_addr.s_addr));
+
 		case AF_INET6:
 			return IN6_IS_ADDR_LINKLOCAL(&((sockaddr_in6&)fAddress).sin6_addr);
 
