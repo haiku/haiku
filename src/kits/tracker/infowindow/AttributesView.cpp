@@ -39,7 +39,7 @@ AttributesView::AttributesView(Model* model)
 	float valueMaxWidth = StringWidth("W") * 64 + 16;
 	float valueWidth = StringWidth("(94.00, 95.00) (1920, 1080)") + 16;
 	BStringColumn* nameColumn = new BStringColumn(B_TRANSLATE("Name"),
-		nameWidth, nameWidth, nameWidth, 0);
+		nameWidth, nameWidth, valueMaxWidth, 0);
 	BStringColumn* typeColumn = new BStringColumn(B_TRANSLATE("Type"),
 		typeWidth, typeWidth, typeMaxWidth, 0);
 	BStringColumn* valueColumn = new BStringColumn(B_TRANSLATE("Value"),
