@@ -966,7 +966,7 @@ ShowImageWindow::MessageReceived(BMessage* message)
 
 		case MSG_SLIDE_SHOW:
 		{
-			bool fullScreen = false;
+			bool fullScreen = fFullScreen;
 			message->FindBool("full screen", &fullScreen);
 
 			BMenuItem* item = fBar->FindItem(message->what);
@@ -982,7 +982,7 @@ ShowImageWindow::MessageReceived(BMessage* message)
 				item->SetMarked(true);
 				if (!fFullScreen && fullScreen)
 					_ToggleFullScreen();
-				fImageView->SetNoBackground(true);
+				fImageView->SetNoBackground(fFullScreen);
 				_StartSlideShow();
 				fToolBar->SetActionPressed(MSG_SLIDE_SHOW, true);
 			}
