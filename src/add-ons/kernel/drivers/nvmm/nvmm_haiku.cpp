@@ -64,7 +64,12 @@ extern "C" int
 haiku_get_xsave_mask()
 {
 	// NVMM doesn't support any registers beyond SSE (yet).
-	return IA32_XCR0_X87 | IA32_XCR0_SSE;
+	// TODO: Once it does, save_fpu and restore_fpu will need to use XSAVE.
+	if (x86_check_feature(IA32_FEATURE_EXT_XSAVE, FEATURE_EXT))
+		return IA32_XCR0_X87 | IA32_XCR0_SSE;
+
+	// If XSAVE isn't supported, don't return any XCR0 flags.
+	return 0;
 }
 
 
@@ -97,36 +102,14 @@ haiku_curthread_restore_fpu()
 extern "C" void
 haiku_save_fpu(void* area, uint64_t xsave_features)
 {
-	switch (xsave_features) {
-		case IA32_XCR0_X87:
-			asm volatile("fnsave %0" : "=m" (*(char*)area));
-			break;
-
-		case IA32_XCR0_X87 | IA32_XCR0_SSE:
-			asm volatile("fxsaveq %0" : "=m" (*(char*)area));
-			break;
-
-		default:
-			panic("nvmm save_fpu: unimplemented xsave_features state");
-	}
+	asm volatile("fxsaveq %0" : "=m" (*(char*)area));
 }
 
 
 extern "C" void
 haiku_restore_fpu(const void* area, uint64_t xsave_features)
 {
-	switch (xsave_features) {
-		case IA32_XCR0_X87:
-			asm volatile("frstor %0" :: "m" (*(const char*)area));
-			break;
-
-		case IA32_XCR0_X87 | IA32_XCR0_SSE:
-			asm volatile("fxrstorq %0" :: "m" (*(const char*)area));
-			break;
-
-		default:
-			panic("nvmm restore_fpu: unimplemented xsave_features state");
-	}
+	asm volatile("fxrstorq %0" :: "m" (*(const char*)area));
 }
 
 
